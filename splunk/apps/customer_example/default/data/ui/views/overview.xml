@@ -45,7 +45,7 @@
     "md_005": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "Nine challenges from our workshop — each with a dashboard, and the data it needs.",
+        "markdown": "10 challenges from our workshop — each with a dashboard, and the data it needs.",
         "fontColor": "#9AA4B2",
         "fontSize": "custom",
         "customFontSize": 15
@@ -55,7 +55,7 @@
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
-        "strokeColor": "#262C36",
+        "strokeColor": "#16A3B0",
         "strokeWidth": 1,
         "rx": 12
       }
@@ -72,7 +72,7 @@
     "md_008": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "**1**",
+        "markdown": "**10**",
         "fontColor": "#16A3B0",
         "fontSize": "custom",
         "customFontSize": 16
@@ -81,13 +81,76 @@
     "md_009": {
       "type": "splunk.markdown",
       "options": {
+        "markdown": "**Patient Journey** — NEXUS · KISIM",
+        "fontColor": "#E6EDF3",
+        "fontSize": "custom",
+        "customFontSize": 19
+      }
+    },
+    "md_010": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Registration → treatment → discharge → invoice, with bed and staff utilization — one view for the executive board.",
+        "fontColor": "#9AA4B2",
+        "fontSize": "custom",
+        "customFontSize": 14
+      }
+    },
+    "md_011": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[Open dashboard →](/app/customer_example/patient_journey)",
+        "fontColor": "#E6EDF3",
+        "fontSize": "custom",
+        "customFontSize": 13
+      }
+    },
+    "md_012": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**NEW**",
+        "fontColor": "#16A3B0",
+        "fontSize": "custom",
+        "customFontSize": 12
+      }
+    },
+    "bg_013": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#161B22",
+        "strokeColor": "#262C36",
+        "strokeWidth": 1,
+        "rx": 12
+      }
+    },
+    "bg_014": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#12343A",
+        "strokeColor": "#16A3B0",
+        "strokeWidth": 1,
+        "rx": 20
+      }
+    },
+    "md_015": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**1**",
+        "fontColor": "#16A3B0",
+        "fontSize": "custom",
+        "customFontSize": 16
+      }
+    },
+    "md_016": {
+      "type": "splunk.markdown",
+      "options": {
         "markdown": "**Medical Device IP Drift**",
         "fontColor": "#E6EDF3",
         "fontSize": "custom",
         "customFontSize": 17
       }
     },
-    "md_010": {
+    "md_017": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "X-ray unit lost its reserved IP to DHCP",
@@ -96,7 +159,7 @@
         "customFontSize": 13
       }
     },
-    "md_011": {
+    "md_018": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/dhcp_asset_drift)",
@@ -105,7 +168,7 @@
         "customFontSize": 13
       }
     },
-    "bg_012": {
+    "bg_019": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -114,7 +177,7 @@
         "rx": 12
       }
     },
-    "bg_013": {
+    "bg_020": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -123,7 +186,7 @@
         "rx": 20
       }
     },
-    "md_014": {
+    "md_021": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**2**",
@@ -132,7 +195,7 @@
         "customFontSize": 16
       }
     },
-    "md_015": {
+    "md_022": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**Database Failover Insight**",
@@ -141,7 +204,7 @@
         "customFontSize": 17
       }
     },
-    "md_016": {
+    "md_023": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "Redundant DB failed over — nobody knew why",
@@ -150,7 +213,7 @@
         "customFontSize": 13
       }
     },
-    "md_017": {
+    "md_024": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/db_failover_monitoring)",
@@ -159,7 +222,7 @@
         "customFontSize": 13
       }
     },
-    "bg_018": {
+    "bg_025": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -168,7 +231,7 @@
         "rx": 12
       }
     },
-    "bg_019": {
+    "bg_026": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -177,7 +240,7 @@
         "rx": 20
       }
     },
-    "md_020": {
+    "md_027": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**3**",
@@ -186,7 +249,7 @@
         "customFontSize": 16
       }
     },
-    "md_021": {
+    "md_028": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**IoT Fleet Health**",
@@ -195,7 +258,7 @@
         "customFontSize": 17
       }
     },
-    "md_022": {
+    "md_029": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "IoT is 99% reactive, run by a partner",
@@ -204,7 +267,7 @@
         "customFontSize": 13
       }
     },
-    "md_023": {
+    "md_030": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/iot_proactive_monitoring)",
@@ -213,7 +276,7 @@
         "customFontSize": 13
       }
     },
-    "bg_024": {
+    "bg_031": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -222,7 +285,7 @@
         "rx": 12
       }
     },
-    "bg_025": {
+    "bg_032": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -231,7 +294,7 @@
         "rx": 20
       }
     },
-    "md_026": {
+    "md_033": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**4**",
@@ -240,7 +303,7 @@
         "customFontSize": 16
       }
     },
-    "md_027": {
+    "md_034": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**Network Correlation**",
@@ -249,7 +312,7 @@
         "customFontSize": 17
       }
     },
-    "md_028": {
+    "md_035": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "No correlation across ISE, DNA & switching",
@@ -258,7 +321,7 @@
         "customFontSize": 13
       }
     },
-    "md_029": {
+    "md_036": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/network_correlation_ise_dna)",
@@ -267,7 +330,7 @@
         "customFontSize": 13
       }
     },
-    "bg_030": {
+    "bg_037": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -276,7 +339,7 @@
         "rx": 12
       }
     },
-    "bg_031": {
+    "bg_038": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -285,7 +348,7 @@
         "rx": 20
       }
     },
-    "md_032": {
+    "md_039": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**5**",
@@ -294,7 +357,7 @@
         "customFontSize": 16
       }
     },
-    "md_033": {
+    "md_040": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**Environmental Device Health**",
@@ -303,7 +366,7 @@
         "customFontSize": 17
       }
     },
-    "md_034": {
+    "md_041": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "Label printer failed from rising heat",
@@ -312,7 +375,7 @@
         "customFontSize": 13
       }
     },
-    "md_035": {
+    "md_042": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/environmental_device_health)",
@@ -321,7 +384,7 @@
         "customFontSize": 13
       }
     },
-    "bg_036": {
+    "bg_043": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -330,7 +393,7 @@
         "rx": 12
       }
     },
-    "bg_037": {
+    "bg_044": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -339,7 +402,7 @@
         "rx": 20
       }
     },
-    "md_038": {
+    "md_045": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**6**",
@@ -348,7 +411,7 @@
         "customFontSize": 16
       }
     },
-    "md_039": {
+    "md_046": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**Microsegmentation Change Impact**",
@@ -357,7 +420,7 @@
         "customFontSize": 17
       }
     },
-    "md_040": {
+    "md_047": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "One click in NSX breaks the other side",
@@ -366,7 +429,7 @@
         "customFontSize": 13
       }
     },
-    "md_041": {
+    "md_048": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/nsx_microsegmentation_drift)",
@@ -375,7 +438,7 @@
         "customFontSize": 13
       }
     },
-    "bg_042": {
+    "bg_049": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -384,7 +447,7 @@
         "rx": 12
       }
     },
-    "bg_043": {
+    "bg_050": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -393,7 +456,7 @@
         "rx": 20
       }
     },
-    "md_044": {
+    "md_051": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**7**",
@@ -402,7 +465,7 @@
         "customFontSize": 16
       }
     },
-    "md_045": {
+    "md_052": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**Bed Occupancy**",
@@ -411,7 +474,7 @@
         "customFontSize": 17
       }
     },
-    "md_046": {
+    "md_053": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "Occupancy view for the executive board",
@@ -420,7 +483,7 @@
         "customFontSize": 13
       }
     },
-    "md_047": {
+    "md_054": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/bed_occupancy)",
@@ -429,7 +492,7 @@
         "customFontSize": 13
       }
     },
-    "bg_048": {
+    "bg_055": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -438,7 +501,7 @@
         "rx": 12
       }
     },
-    "bg_049": {
+    "bg_056": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -447,7 +510,7 @@
         "rx": 20
       }
     },
-    "md_050": {
+    "md_057": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**8**",
@@ -456,7 +519,7 @@
         "customFontSize": 16
       }
     },
-    "md_051": {
+    "md_058": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**Swiss Data Residency**",
@@ -465,7 +528,7 @@
         "customFontSize": 17
       }
     },
-    "md_052": {
+    "md_059": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "Cloud OK if processed in Switzerland",
@@ -474,7 +537,7 @@
         "customFontSize": 13
       }
     },
-    "md_053": {
+    "md_060": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/data_residency_compliance)",
@@ -483,7 +546,7 @@
         "customFontSize": 13
       }
     },
-    "bg_054": {
+    "bg_061": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -492,7 +555,7 @@
         "rx": 12
       }
     },
-    "bg_055": {
+    "bg_062": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#12343A",
@@ -501,7 +564,7 @@
         "rx": 20
       }
     },
-    "md_056": {
+    "md_063": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**9**",
@@ -510,7 +573,7 @@
         "customFontSize": 16
       }
     },
-    "md_057": {
+    "md_064": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "**AI Observability & Governance**",
@@ -519,7 +582,7 @@
         "customFontSize": 17
       }
     },
-    "md_058": {
+    "md_065": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "AI on hold due to uncertainty",
@@ -528,7 +591,7 @@
         "customFontSize": 13
       }
     },
-    "md_059": {
+    "md_066": {
       "type": "splunk.markdown",
       "options": {
         "markdown": "[Open dashboard →](/app/customer_example/ai_observability)",
@@ -537,7 +600,7 @@
         "customFontSize": 13
       }
     },
-    "bg_060": {
+    "bg_067": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -546,7 +609,7 @@
         "rx": 12
       }
     },
-    "viz_061": {
+    "viz_068": {
       "type": "splunk.column",
       "options": {
         "backgroundColor": "#161B22",
@@ -559,11 +622,11 @@
         "dataValuesDisplay": "all"
       },
       "dataSources": {
-        "primary": "ds_062"
+        "primary": "ds_069"
       },
       "title": "Data sources needed per use case"
     },
-    "bg_063": {
+    "bg_070": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -572,7 +635,7 @@
         "rx": 12
       }
     },
-    "viz_064": {
+    "viz_071": {
       "type": "splunk.pie",
       "options": {
         "backgroundColor": "#161B22",
@@ -591,11 +654,11 @@
         ]
       },
       "dataSources": {
-        "primary": "ds_065"
+        "primary": "ds_072"
       },
-      "title": "25 data sources by category"
+      "title": "28 data sources by category"
     },
-    "bg_066": {
+    "bg_073": {
       "type": "splunk.rectangle",
       "options": {
         "fillColor": "#161B22",
@@ -604,88 +667,95 @@
         "rx": 12
       }
     },
-    "viz_067": {
+    "viz_074": {
       "type": "splunk.table",
       "options": {
         "backgroundColor": "#161B22",
         "headerVisibility": "fixed",
         "fontSize": "small",
-        "count": 25,
+        "count": 28,
         "columnFormat": {
           "1 IP drift": {
             "rowColors": "> table | seriesByName(\"1 IP drift\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"1 IP drift\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "2 DB": {
             "rowColors": "> table | seriesByName(\"2 DB\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"2 DB\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "3 IoT": {
             "rowColors": "> table | seriesByName(\"3 IoT\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"3 IoT\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "4 Network": {
             "rowColors": "> table | seriesByName(\"4 Network\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"4 Network\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "5 Climate": {
             "rowColors": "> table | seriesByName(\"5 Climate\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"5 Climate\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "6 NSX": {
             "rowColors": "> table | seriesByName(\"6 NSX\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"6 NSX\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "7 Beds": {
             "rowColors": "> table | seriesByName(\"7 Beds\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"7 Beds\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "8 Cloud": {
             "rowColors": "> table | seriesByName(\"8 Cloud\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"8 Cloud\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
           },
           "9 AI": {
             "rowColors": "> table | seriesByName(\"9 AI\") | matchValue(dot)",
             "rowBackgroundColors": "> table | seriesByName(\"9 AI\") | matchValue(dotBg)",
             "align": "center",
             "headerAlign": "center",
-            "width": 96
+            "width": 88
+          },
+          "10 Journey": {
+            "rowColors": "> table | seriesByName(\"10 Journey\") | matchValue(dot)",
+            "rowBackgroundColors": "> table | seriesByName(\"10 Journey\") | matchValue(dotBg)",
+            "align": "center",
+            "headerAlign": "center",
+            "width": 88
           },
           "Data source": {
-            "width": 300
+            "width": 290
           },
           "Category": {
-            "width": 190,
+            "width": 170,
             "rowColors": "> table | seriesByName(\"Category\") | matchValue(muted)"
           }
         }
       },
       "dataSources": {
-        "primary": "ds_068"
+        "primary": "ds_075"
       },
       "title": "Data sources needed in Splunk — and the use cases each one serves",
       "context": {
@@ -731,33 +801,33 @@
     }
   },
   "dataSources": {
-    "ds_062": {
+    "ds_069": {
       "type": "ds.search",
-      "name": "ds_062",
+      "name": "ds_069",
       "options": {
-        "query": "| makeresults format=csv data=\"Use case,Data sources\n1 · IP drift,5\n2 · DB,4\n3 · IoT,4\n4 · Network,6\n5 · Climate,4\n6 · NSX,5\n7 · Beds,2\n8 · Cloud,5\n9 · AI,5\"\n| table \"Use case\" \"Data sources\"",
+        "query": "| makeresults format=csv data=\"Use case,Data sources\n1 · IP drift,5\n2 · DB,4\n3 · IoT,4\n4 · Network,6\n5 · Climate,4\n6 · NSX,5\n7 · Beds,4\n8 · Cloud,5\n9 · AI,5\n10 · Journey,4\"\n| table \"Use case\" \"Data sources\"",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
         }
       }
     },
-    "ds_065": {
+    "ds_072": {
       "type": "ds.search",
-      "name": "ds_065",
+      "name": "ds_072",
       "options": {
-        "query": "| makeresults format=csv data=\"Category,Sources\nNetwork,7\nServers & virtualization,5\nApplications,2\nClinical & facility,4\nIT service management,2\nCloud / security / AI,5\"\n| table Category Sources",
+        "query": "| makeresults format=csv data=\"Category,Sources\nNetwork,7\nServers & virtualization,5\nApplications,3\nClinical & facility,6\nIT service management,2\nCloud / security / AI,5\"\n| table Category Sources",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
         }
       }
     },
-    "ds_068": {
+    "ds_075": {
       "type": "ds.search",
-      "name": "ds_068",
+      "name": "ds_075",
       "options": {
-        "query": "| makeresults format=csv data=\"Data source,Category,1 IP drift,2 DB,3 IoT,4 Network,5 Climate,6 NSX,7 Beds,8 Cloud,9 AI\nDHCP server logs,Network,✓,,,✓,,,,,\nSwitch & router syslog,Network,✓,,,✓,,,,,\nSNMP (interfaces & devices),Network,,,,✓,✓,,,,\nCisco ISE,Network,✓,,,✓,,,,,\nCatalyst Center (DNA) Assurance,Network,,,,✓,,,,,\nWireless LAN controller,Network,,,✓,✓,,,,,\nFirewall / proxy egress logs,Network,,,,,,,,✓,\nDatabase & cluster logs,Servers & virtualization,,✓,,,,,,,\nOS metrics (Windows / Linux),Servers & virtualization,,✓,,,,,,,\nStorage / SAN logs,Servers & virtualization,,✓,,,,,,,\nVMware NSX Manager (DFW),Servers & virtualization,,,,,,✓,,,\nVMware vCenter events,Servers & virtualization,,,,,,✓,,,\nApplication logs & health checks,Applications,,✓,,,,✓,,,✓\nPACS / DICOM gateway logs,Applications,✓,,,,,,,,\nIoT platform / gateway,Clinical & facility,,,✓,,✓,,,,\nBuilding management (BMS),Clinical & facility,,,,,✓,,,,\nHospital information system (ADT / HL7),Clinical & facility,,,,,,,✓,,\nBed management system,Clinical & facility,,,,,,,✓,,\nCMDB / asset inventory,IT service management,✓,,✓,,✓,✓,,,\nServiceNow tickets & changes,IT service management,,,✓,,,✓,,,\nCASB / secure web gateway,Cloud / security / AI,,,,,,,,✓,\nDLP / data classification,Cloud / security / AI,,,,,,,,✓,✓\nCloud audit logs (Azure / AWS / M365),Cloud / security / AI,,,,,,,,✓,✓\nIdentity (Entra ID / AD),Cloud / security / AI,,,,,,,,✓,✓\nAI gateway / LLM proxy logs,Cloud / security / AI,,,,,,,,,✓\"\n| table \"Data source\" Category \"1 IP drift\" \"2 DB\" \"3 IoT\" \"4 Network\" \"5 Climate\" \"6 NSX\" \"7 Beds\" \"8 Cloud\" \"9 AI\"",
+        "query": "| makeresults format=csv data=\"Data source,Category,1 IP drift,2 DB,3 IoT,4 Network,5 Climate,6 NSX,7 Beds,8 Cloud,9 AI,10 Journey\nDHCP server logs,Network,✓,,,✓,,,,,,\nSwitch & router syslog,Network,✓,,,✓,,,,,,\nSNMP (interfaces & devices),Network,,,,✓,✓,,,,,\nCisco ISE,Network,✓,,,✓,,,,,,\nCatalyst Center (DNA) Assurance,Network,,,,✓,,,,,,\nWireless LAN controller,Network,,,✓,✓,,,,,,\nFirewall / proxy egress logs,Network,,,,,,,,✓,,\nDatabase & cluster logs,Servers & virtualization,,✓,,,,,,,,\nOS metrics (Windows / Linux),Servers & virtualization,,✓,,,,,,,,\nStorage / SAN logs,Servers & virtualization,,✓,,,,,,,,\nVMware NSX Manager (DFW),Servers & virtualization,,,,,,✓,,,,\nVMware vCenter events,Servers & virtualization,,,,,,✓,,,,\nApplication logs & health checks,Applications,,✓,,,,✓,,,✓,\nPACS / DICOM gateway logs,Applications,✓,,,,,,,,,\nIoT platform / gateway,Clinical & facility,,,✓,,✓,,,,,\nBuilding management (BMS),Clinical & facility,,,,,✓,,,,,\nNEXUS — ADT · scheduling · billing,Clinical & facility,,,,,,,✓,,,✓\nKISIM — treatments · orders · resources,Clinical & facility,,,,,,,,,,✓\nBed management system,Clinical & facility,,,,,,,✓,,,\nStaff roster & time tracking,Clinical & facility,,,,,,,✓,,,✓\nHL7 / FHIR interface engine,Applications,,,,,,,✓,,,✓\nCMDB / asset inventory,IT service management,✓,,✓,,✓,✓,,,,\nServiceNow tickets & changes,IT service management,,,✓,,,✓,,,,\nCASB / secure web gateway,Cloud / security / AI,,,,,,,,✓,,\nDLP / data classification,Cloud / security / AI,,,,,,,,✓,✓,\nCloud audit logs (Azure / AWS / M365),Cloud / security / AI,,,,,,,,✓,✓,\nIdentity (Entra ID / AD),Cloud / security / AI,,,,,,,,✓,✓,\nAI gateway / LLM proxy logs,Cloud / security / AI,,,,,,,,,✓,\"\n| table \"Data source\" Category \"1 IP drift\" \"2 DB\" \"3 IoT\" \"4 Network\" \"5 Climate\" \"6 NSX\" \"7 Beds\" \"8 Cloud\" \"9 AI\" \"10 Journey\"",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -780,7 +850,7 @@
         "type": "absolute",
         "options": {
           "width": 1440,
-          "height": 1726,
+          "height": 1928,
           "display": "auto-scale",
           "backgroundColor": "#0E1116"
         },
@@ -841,8 +911,8 @@
             "position": {
               "x": 24,
               "y": 152,
-              "w": 453,
-              "h": 112
+              "w": 1392,
+              "h": 96
             }
           },
           {
@@ -850,7 +920,7 @@
             "type": "block",
             "position": {
               "x": 42,
-              "y": 172,
+              "y": 180,
               "w": 40,
               "h": 40
             }
@@ -859,9 +929,9 @@
             "item": "md_008",
             "type": "block",
             "position": {
-              "x": 52,
-              "y": 180,
-              "w": 24,
+              "x": 48,
+              "y": 188,
+              "w": 30,
               "h": 24
             }
           },
@@ -870,9 +940,9 @@
             "type": "block",
             "position": {
               "x": 96,
-              "y": 168,
-              "w": 365,
-              "h": 28
+              "y": 166,
+              "w": 900,
+              "h": 30
             }
           },
           {
@@ -881,7 +951,7 @@
             "position": {
               "x": 96,
               "y": 196,
-              "w": 365,
+              "w": 1000,
               "h": 24
             }
           },
@@ -890,549 +960,619 @@
             "type": "block",
             "position": {
               "x": 96,
-              "y": 226,
-              "w": 365,
-              "h": 24
+              "y": 220,
+              "w": 300,
+              "h": 22
             }
           },
           {
-            "item": "bg_012",
+            "item": "md_012",
             "type": "block",
             "position": {
-              "x": 493,
-              "y": 152,
-              "w": 453,
-              "h": 112
+              "x": 1266,
+              "y": 166,
+              "w": 130,
+              "h": 22
             }
           },
           {
             "item": "bg_013",
             "type": "block",
             "position": {
-              "x": 511,
-              "y": 172,
-              "w": 40,
-              "h": 40
+              "x": 24,
+              "y": 264,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_014",
+            "item": "bg_014",
             "type": "block",
             "position": {
-              "x": 521,
-              "y": 180,
-              "w": 24,
-              "h": 24
+              "x": 42,
+              "y": 284,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_015",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 168,
-              "w": 365,
-              "h": 28
+              "x": 52,
+              "y": 292,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_016",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 196,
+              "x": 96,
+              "y": 280,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_017",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 226,
+              "x": 96,
+              "y": 308,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_018",
+            "item": "md_018",
             "type": "block",
             "position": {
-              "x": 962,
-              "y": 152,
-              "w": 453,
-              "h": 112
+              "x": 96,
+              "y": 338,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_019",
             "type": "block",
             "position": {
-              "x": 980,
-              "y": 172,
-              "w": 40,
-              "h": 40
+              "x": 493,
+              "y": 264,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_020",
+            "item": "bg_020",
             "type": "block",
             "position": {
-              "x": 990,
-              "y": 180,
-              "w": 24,
-              "h": 24
+              "x": 511,
+              "y": 284,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_021",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 168,
-              "w": 365,
-              "h": 28
+              "x": 521,
+              "y": 292,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_022",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 196,
+              "x": 565,
+              "y": 280,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_023",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 226,
+              "x": 565,
+              "y": 308,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_024",
+            "item": "md_024",
             "type": "block",
             "position": {
-              "x": 24,
-              "y": 280,
-              "w": 453,
-              "h": 112
+              "x": 565,
+              "y": 338,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_025",
             "type": "block",
             "position": {
-              "x": 42,
-              "y": 300,
-              "w": 40,
-              "h": 40
+              "x": 962,
+              "y": 264,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_026",
+            "item": "bg_026",
             "type": "block",
             "position": {
-              "x": 52,
-              "y": 308,
-              "w": 24,
-              "h": 24
+              "x": 980,
+              "y": 284,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_027",
             "type": "block",
             "position": {
-              "x": 96,
-              "y": 296,
-              "w": 365,
-              "h": 28
+              "x": 990,
+              "y": 292,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_028",
             "type": "block",
             "position": {
-              "x": 96,
-              "y": 324,
+              "x": 1034,
+              "y": 280,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_029",
             "type": "block",
             "position": {
-              "x": 96,
-              "y": 354,
+              "x": 1034,
+              "y": 308,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_030",
+            "item": "md_030",
             "type": "block",
             "position": {
-              "x": 493,
-              "y": 280,
-              "w": 453,
-              "h": 112
+              "x": 1034,
+              "y": 338,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_031",
             "type": "block",
             "position": {
-              "x": 511,
-              "y": 300,
-              "w": 40,
-              "h": 40
+              "x": 24,
+              "y": 392,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_032",
+            "item": "bg_032",
             "type": "block",
             "position": {
-              "x": 521,
-              "y": 308,
-              "w": 24,
-              "h": 24
+              "x": 42,
+              "y": 412,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_033",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 296,
-              "w": 365,
-              "h": 28
+              "x": 52,
+              "y": 420,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_034",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 324,
+              "x": 96,
+              "y": 408,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_035",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 354,
+              "x": 96,
+              "y": 436,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_036",
+            "item": "md_036",
             "type": "block",
             "position": {
-              "x": 962,
-              "y": 280,
-              "w": 453,
-              "h": 112
+              "x": 96,
+              "y": 466,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_037",
             "type": "block",
             "position": {
-              "x": 980,
-              "y": 300,
-              "w": 40,
-              "h": 40
+              "x": 493,
+              "y": 392,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_038",
+            "item": "bg_038",
             "type": "block",
             "position": {
-              "x": 990,
-              "y": 308,
-              "w": 24,
-              "h": 24
+              "x": 511,
+              "y": 412,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_039",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 296,
-              "w": 365,
-              "h": 28
+              "x": 521,
+              "y": 420,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_040",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 324,
+              "x": 565,
+              "y": 408,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_041",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 354,
+              "x": 565,
+              "y": 436,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_042",
+            "item": "md_042",
             "type": "block",
             "position": {
-              "x": 24,
-              "y": 408,
-              "w": 453,
-              "h": 112
+              "x": 565,
+              "y": 466,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_043",
             "type": "block",
             "position": {
-              "x": 42,
-              "y": 428,
-              "w": 40,
-              "h": 40
+              "x": 962,
+              "y": 392,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_044",
+            "item": "bg_044",
             "type": "block",
             "position": {
-              "x": 52,
-              "y": 436,
-              "w": 24,
-              "h": 24
+              "x": 980,
+              "y": 412,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_045",
             "type": "block",
             "position": {
-              "x": 96,
-              "y": 424,
-              "w": 365,
-              "h": 28
+              "x": 990,
+              "y": 420,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_046",
             "type": "block",
             "position": {
-              "x": 96,
-              "y": 452,
+              "x": 1034,
+              "y": 408,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_047",
             "type": "block",
             "position": {
-              "x": 96,
-              "y": 482,
+              "x": 1034,
+              "y": 436,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_048",
+            "item": "md_048",
             "type": "block",
             "position": {
-              "x": 493,
-              "y": 408,
-              "w": 453,
-              "h": 112
+              "x": 1034,
+              "y": 466,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_049",
             "type": "block",
             "position": {
-              "x": 511,
-              "y": 428,
-              "w": 40,
-              "h": 40
+              "x": 24,
+              "y": 520,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_050",
+            "item": "bg_050",
             "type": "block",
             "position": {
-              "x": 521,
-              "y": 436,
-              "w": 24,
-              "h": 24
+              "x": 42,
+              "y": 540,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_051",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 424,
-              "w": 365,
-              "h": 28
+              "x": 52,
+              "y": 548,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_052",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 452,
+              "x": 96,
+              "y": 536,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_053",
             "type": "block",
             "position": {
-              "x": 565,
-              "y": 482,
+              "x": 96,
+              "y": 564,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_054",
+            "item": "md_054",
             "type": "block",
             "position": {
-              "x": 962,
-              "y": 408,
-              "w": 453,
-              "h": 112
+              "x": 96,
+              "y": 594,
+              "w": 365,
+              "h": 24
             }
           },
           {
             "item": "bg_055",
             "type": "block",
             "position": {
-              "x": 980,
-              "y": 428,
-              "w": 40,
-              "h": 40
+              "x": 493,
+              "y": 520,
+              "w": 453,
+              "h": 112
             }
           },
           {
-            "item": "md_056",
+            "item": "bg_056",
             "type": "block",
             "position": {
-              "x": 990,
-              "y": 436,
-              "w": 24,
-              "h": 24
+              "x": 511,
+              "y": 540,
+              "w": 40,
+              "h": 40
             }
           },
           {
             "item": "md_057",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 424,
-              "w": 365,
-              "h": 28
+              "x": 521,
+              "y": 548,
+              "w": 24,
+              "h": 24
             }
           },
           {
             "item": "md_058",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 452,
+              "x": 565,
+              "y": 536,
               "w": 365,
-              "h": 24
+              "h": 28
             }
           },
           {
             "item": "md_059",
             "type": "block",
             "position": {
-              "x": 1034,
-              "y": 482,
+              "x": 565,
+              "y": 564,
               "w": 365,
               "h": 24
             }
           },
           {
-            "item": "bg_060",
+            "item": "md_060",
+            "type": "block",
+            "position": {
+              "x": 565,
+              "y": 594,
+              "w": 365,
+              "h": 24
+            }
+          },
+          {
+            "item": "bg_061",
+            "type": "block",
+            "position": {
+              "x": 962,
+              "y": 520,
+              "w": 453,
+              "h": 112
+            }
+          },
+          {
+            "item": "bg_062",
+            "type": "block",
+            "position": {
+              "x": 980,
+              "y": 540,
+              "w": 40,
+              "h": 40
+            }
+          },
+          {
+            "item": "md_063",
+            "type": "block",
+            "position": {
+              "x": 990,
+              "y": 548,
+              "w": 24,
+              "h": 24
+            }
+          },
+          {
+            "item": "md_064",
+            "type": "block",
+            "position": {
+              "x": 1034,
+              "y": 536,
+              "w": 365,
+              "h": 28
+            }
+          },
+          {
+            "item": "md_065",
+            "type": "block",
+            "position": {
+              "x": 1034,
+              "y": 564,
+              "w": 365,
+              "h": 24
+            }
+          },
+          {
+            "item": "md_066",
+            "type": "block",
+            "position": {
+              "x": 1034,
+              "y": 594,
+              "w": 365,
+              "h": 24
+            }
+          },
+          {
+            "item": "bg_067",
             "type": "block",
             "position": {
               "x": 24,
-              "y": 536,
+              "y": 648,
               "w": 904,
               "h": 300
             }
           },
           {
-            "item": "viz_061",
+            "item": "viz_068",
             "type": "block",
             "position": {
               "x": 30,
-              "y": 542,
+              "y": 654,
               "w": 892,
               "h": 288
             }
           },
           {
-            "item": "bg_063",
+            "item": "bg_070",
             "type": "block",
             "position": {
               "x": 944,
-              "y": 536,
+              "y": 648,
               "w": 472,
               "h": 300
             }
           },
           {
-            "item": "viz_064",
+            "item": "viz_071",
             "type": "block",
             "position": {
               "x": 950,
-              "y": 542,
+              "y": 654,
               "w": 460,
               "h": 288
             }
           },
           {
-            "item": "bg_066",
+            "item": "bg_073",
             "type": "block",
             "position": {
               "x": 24,
-              "y": 852,
+              "y": 964,
               "w": 1392,
-              "h": 850
+              "h": 940
             }
           },
           {
-            "item": "viz_067",
+            "item": "viz_074",
             "type": "block",
             "position": {
               "x": 30,
-              "y": 858,
+              "y": 970,
               "w": 1380,
-              "h": 838
+              "h": 928
             }
           }
         ]

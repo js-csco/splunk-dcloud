@@ -29,7 +29,7 @@
     "md_003": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "USE CASE 7 OF 9  ·  SPITAL AARWALD  ·  SAMPLE DATA",
+        "markdown": "USE CASE 7 OF 10  ·  SPITAL AARWALD  ·  SAMPLE DATA",
         "fontColor": "#16A3B0",
         "fontSize": "custom",
         "customFontSize": 12
@@ -452,7 +452,7 @@
     "md_036": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "Hospital information system (ADT / HL7)",
+        "markdown": "NEXUS — ADT · scheduling · billing",
         "fontColor": "#E6EDF3",
         "fontSize": "custom",
         "customFontSize": 13
@@ -471,6 +471,42 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "Bed management system",
+        "fontColor": "#E6EDF3",
+        "fontSize": "custom",
+        "customFontSize": 13
+      }
+    },
+    "bg_039": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1C2530",
+        "strokeColor": "#2D3A48",
+        "strokeWidth": 1,
+        "rx": 17
+      }
+    },
+    "md_040": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Staff roster & time tracking",
+        "fontColor": "#E6EDF3",
+        "fontSize": "custom",
+        "customFontSize": 13
+      }
+    },
+    "bg_041": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1C2530",
+        "strokeColor": "#2D3A48",
+        "strokeWidth": 1,
+        "rx": 17
+      }
+    },
+    "md_042": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "HL7 / FHIR interface engine",
         "fontColor": "#E6EDF3",
         "fontSize": "custom",
         "customFontSize": 13
@@ -853,7 +889,7 @@
             "position": {
               "x": 44,
               "y": 1116,
-              "w": 322,
+              "w": 285,
               "h": 34
             }
           },
@@ -863,7 +899,7 @@
             "position": {
               "x": 60,
               "y": 1123,
-              "w": 304,
+              "w": 267,
               "h": 22
             }
           },
@@ -871,7 +907,7 @@
             "item": "bg_037",
             "type": "block",
             "position": {
-              "x": 376,
+              "x": 339,
               "y": 1116,
               "w": 189,
               "h": 34
@@ -881,9 +917,49 @@
             "item": "md_038",
             "type": "block",
             "position": {
-              "x": 392,
+              "x": 355,
               "y": 1123,
               "w": 171,
+              "h": 22
+            }
+          },
+          {
+            "item": "bg_039",
+            "type": "block",
+            "position": {
+              "x": 538,
+              "y": 1116,
+              "w": 241,
+              "h": 34
+            }
+          },
+          {
+            "item": "md_040",
+            "type": "block",
+            "position": {
+              "x": 554,
+              "y": 1123,
+              "w": 223,
+              "h": 22
+            }
+          },
+          {
+            "item": "bg_041",
+            "type": "block",
+            "position": {
+              "x": 789,
+              "y": 1116,
+              "w": 233,
+              "h": 34
+            }
+          },
+          {
+            "item": "md_042",
+            "type": "block",
+            "position": {
+              "x": 805,
+              "y": 1123,
+              "w": 215,
               "h": 22
             }
           }

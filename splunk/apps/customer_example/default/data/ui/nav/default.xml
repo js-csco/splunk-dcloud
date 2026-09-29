@@ -9,5 +9,6 @@
   <view name="bed_occupancy" />
   <view name="data_residency_compliance" />
   <view name="ai_observability" />
+  <view name="patient_journey" />
   <view name="search" />
 </nav>

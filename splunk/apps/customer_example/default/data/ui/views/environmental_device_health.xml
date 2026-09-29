@@ -29,7 +29,7 @@
     "md_003": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "USE CASE 5 OF 9  ·  SPITAL AARWALD  ·  SAMPLE DATA",
+        "markdown": "USE CASE 5 OF 10  ·  SPITAL AARWALD  ·  SAMPLE DATA",
         "fontColor": "#16A3B0",
         "fontSize": "custom",
         "customFontSize": 12

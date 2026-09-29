@@ -103,8 +103,9 @@ class Data:
             q += "\n| eval \"%s\"=round('%s' + %s*(1-(now()-_time)/%d), 1)" % (f, f, amount, self.window)
         for f, a, b, amount in self.bumps:
             q += "\n| eval \"%s\"='%s' + if(now()-_time>=%d AND now()-_time<%d, %s, 0)" % (f, f, a * HOUR, b * HOUR, amount)
-        for f, unit in self.rel.items():
-            q += '\n| eval "%s"=strftime(relative_time(now(), "@m") - \'%s\'*%d, "%%a %%H:%%M")' % (f, f, unit)
+        for f, spec in self.rel.items():
+            unit, fmt = spec if isinstance(spec, tuple) else (spec, "%a %H:%M")
+            q += '\n| eval "%s"=strftime(relative_time(now(), "@m") - \'%s\'*%d, "%s")' % (f, f, unit, fmt)
         q += "\n| table " + " ".join(f if re.fullmatch(r"\w+", f) else '"%s"' % f for f in self.fields)
         return q
 
@@ -133,9 +134,10 @@ class Data:
                 for f, a, b, amount in self.bumps:
                     if a * HOUR <= age < b * HOUR:
                         r[self.fields.index(f)] += amount
-            for f, unit in self.rel.items():
+            for f, spec in self.rel.items():
+                unit, fmt = spec if isinstance(spec, tuple) else (spec, "%a %H:%M")
                 i = self.fields.index(f)
-                r[i] = (now - dt.timedelta(seconds=r[i] * unit)).strftime("%a %H:%M")
+                r[i] = (now - dt.timedelta(seconds=r[i] * unit)).strftime(fmt)
             out.append(r)
         if self.kind:
             out.sort(key=lambda x: x[0])
@@ -227,8 +229,8 @@ class Dash:
         self.viz[vid] = {"type": "splunk.markdown", "options": opts}
         self._place(vid, x, y, w, h)
 
-    def card(self, x, y, w, h, vtype, data, title=None, desc=None, options=None, context=None):
-        self.rect(x, y, w, h)
+    def card(self, x, y, w, h, vtype, data, title=None, desc=None, options=None, context=None, stroke=CARD_STROKE):
+        self.rect(x, y, w, h, stroke=stroke)
         vid = self._id("viz")
         opts = {"backgroundColor": CARD}
         opts.update(options or {})
@@ -249,7 +251,7 @@ class Dash:
         y, h = 20, 116
         self.rect(M, y, INNER, h)
         self.rect(M, y, 6, h, fill=ACCENT, stroke=ACCENT, rx=3)
-        tag = ("USE CASE %d OF 9  ·  %s  ·  SAMPLE DATA" % (number, HOSPITAL.upper())) if number \
+        tag = ("USE CASE %d OF %d  ·  %s  ·  SAMPLE DATA" % (number, len(USE_CASES), HOSPITAL.upper())) if number \
             else "%s  ·  SPLUNK USE CASES  ·  SAMPLE DATA" % HOSPITAL.upper()
         self.md(M + 28, y + 14, 820, 22, tag, size=12, color=ACCENT)
         self.md(M + 28, y + 36, 880, 44, "# " + title, color=INK)
@@ -269,7 +271,7 @@ class Dash:
 
     def kpis_at(self, x, y, w, h, k):
         spark = k.get("spark", ACCENT)
-        opts = {"majorColor": INK, "numberPrecision": k.get("precision", 0),
+        opts = {"majorColor": k.get("color", INK), "numberPrecision": k.get("precision", 0),
                 "shouldUseThousandSeparators": True, "majorFontSize": 42, "trendFontSize": 15,
                 "trendDisplay": k.get("trend", "absolute")}
         if spark:
@@ -294,6 +296,7 @@ class Dash:
             opts["majorColor"] = "> majorValue | rangeValue(majorColorConfig)"
             ctx["majorColorConfig"] = k["thresholds"]
         self.card(x, y, w, h, "splunk.singlevalue", k["data"], title=k["title"], options=opts,
+                  stroke=k.get("stroke", CARD_STROKE),
                   context=ctx or None)
 
     def chips(self, y, sources):
@@ -434,8 +437,11 @@ SOURCES = [
     ("Applications", "PACS / DICOM gateway logs", {1}),
     ("Clinical & facility", "IoT platform / gateway", {3, 5}),
     ("Clinical & facility", "Building management (BMS)", {5}),
-    ("Clinical & facility", "Hospital information system (ADT / HL7)", {7}),
+    ("Clinical & facility", "NEXUS \u2014 ADT \u00b7 scheduling \u00b7 billing", {7, 10}),
+    ("Clinical & facility", "KISIM \u2014 treatments \u00b7 orders \u00b7 resources", {10}),
     ("Clinical & facility", "Bed management system", {7}),
+    ("Clinical & facility", "Staff roster & time tracking", {7, 10}),
+    ("Applications", "HL7 / FHIR interface engine", {7, 10}),
     ("IT service management", "CMDB / asset inventory", {1, 3, 5, 6}),
     ("IT service management", "ServiceNow tickets & changes", {3, 6}),
     ("Cloud / security / AI", "CASB / secure web gateway", {8}),
@@ -460,6 +466,7 @@ USE_CASES = [
     (7, "bed_occupancy", "Bed Occupancy", "Occupancy view for the executive board"),
     (8, "data_residency_compliance", "Swiss Data Residency", "Cloud OK if processed in Switzerland"),
     (9, "ai_observability", "AI Observability & Governance", "AI on hold due to uncertainty"),
+    (10, "patient_journey", "Patient Journey", "NEXUS + KISIM: from registration to invoice"),
 ]
 
 
@@ -1031,15 +1038,168 @@ def uc9():
     return d
 
 
+# ================================================================ 10 · patient journey
+NEXUS, KISIM = BLUE, ORANGE
+
+
+def uc10():
+    r = random.Random(10)
+    d = Dash("patient_journey", "10 · Patient Journey",
+             "One view across NEXUS and KISIM: from registration to invoice, with beds, staff and the money in between.")
+    y = d.header(10, "Patient Journey — NEXUS · KISIM",
+                 "From registration to invoice in one view: beds, staff and the money in between.",
+                 "Ziel: Überzeugen der Geschäftsleitung — und die IT folgt.")
+
+    y = d.kpis(y, [
+        dict(title="Bed occupancy", unit="%", precision=1,
+             data=ago(30, DAY, ["pct"], lambda k: (86.9 if k == 29 else 84 + 4 * math.sin(k / 4.5) + r.random() * 1.5,)),
+             thresholds=[{"to": 85, "value": GOOD}, {"from": 85, "to": 92, "value": WARN}, {"from": 92, "value": CRIT}],
+             under="358 of 412 beds · NEXUS"),
+        dict(title="Staff utilization (nursing)", unit="%",
+             data=ago(30, DAY, ["pct"], lambda k: (93 if k == 29 else int(88 + 4 * math.sin(k / 3.5) + r.randint(-1, 2)),)),
+             thresholds=[{"to": 85, "value": GOOD}, {"from": 85, "to": 95, "value": WARN}, {"from": 95, "value": CRIT}],
+             under="planned vs. worked hours · roster"),
+        dict(title="Discharge → invoice", unit=" days", precision=1, good="down",
+             data=ago(12, WEEK, ["d"], lambda k: ([7.9, 7.4, 8.1, 7.6, 7.2, 7.5, 6.9, 7.1, 6.8, 6.6, 6.7, 6.4][k],)),
+             thresholds=[{"to": 3.5, "value": GOOD}, {"from": 3.5, "to": 5, "value": WARN}, {"from": 5, "value": CRIT}],
+             under="median · target 3 days"),
+        dict(title="Not yet invoiced (CHF million)", precision=1, good="down",
+             data=ago(12, WEEK, ["m"], lambda k: ([5.1, 4.8, 5.3, 4.9, 4.6, 4.8, 4.5, 4.6, 4.4, 4.3, 4.4, 4.2][k],)),
+             under="612 discharged cases"),
+    ])
+
+    # ---- journey strip: three swimlanes, six stages
+    gap = 40
+    sw = (INNER - 5 * gap) // 6
+    xs = [M + i * (sw + gap) for i in range(6)]
+    lanes = [(0, 2, NEXUS, "NEXUS  ·  registration, patient data, appointment"),
+             (2, 5, KISIM, "KISIM  ·  treatment, room, device, physician  ·  nursing, secretariat"),
+             (5, 6, NEXUS, "NEXUS  ·  billing")]
+    for a, b, color, label in lanes:
+        x0, x1 = xs[a], xs[b - 1] + sw
+        vid = d._id("bg")
+        d.viz[vid] = {"type": "splunk.rectangle", "options": {"fillColor": color, "fillOpacity": 0.16,
+                                                              "strokeColor": color, "strokeWidth": 1, "rx": 8}}
+        d._place(vid, x0, y, x1 - x0, 32)
+        d.md(x0 + 14, y + 6, x1 - x0 - 20, 22, "**%s**" % label, size=13, color=INK)
+    y += 32 + 10
+    def walk(last, base, amp, n=24, unit=HOUR):
+        vals, v = [], base
+        for _ in range(n - 1):
+            v += r.uniform(-amp, amp) + (base - v) * .15
+            vals.append(round(v))
+        return ago(n, unit, ["n"], lambda k: (last if k == n - 1 else vals[k],))
+
+    stages = [
+        ("1 · Registration", walk(214, 205, 18, 14, DAY), "registrations today", "median 6 min at the desk", NEXUS, None),
+        ("2 · Appointment", walk(486, 470, 30, 14, DAY), "appointments today", "median wait 38 min", NEXUS, None),
+        ("3 · Treatment", walk(57, 52, 6), "in treatment now", "31 rooms · 14 devices in use", KISIM, None),
+        ("4 · Ward & care", walk(358, 354, 4), "inpatients now", "average stay 5.3 days", KISIM, None),
+        ("5 · Discharge letter", ago(14, DAY, ["n"], lambda k: (146 if k == 13 else 104 + 3 * k + r.randint(-6, 6),)),
+         "letters pending", "2.4 days after discharge", KISIM, WARN),
+        ("6 · Billing", ago(14, DAY, ["n"], lambda k: (612 if k == 13 else 560 + 4 * k + r.randint(-12, 12),)),
+         "cases not invoiced", "6.4 days after discharge", NEXUS, CRIT),
+    ]
+    sh = 168
+    for i, (title, data, under, median, color, flag) in enumerate(stages):
+        k = dict(title=title, data=data, under=under, trend="off", spark=color)
+        if flag:
+            k["color"] = flag
+            k["stroke"] = flag
+        d.kpis_at(xs[i], y, sw, sh, k)
+        d.rect(xs[i], y, sw, 5, fill=color, stroke=color, rx=2)
+        d.md(xs[i] + 4, y + sh + 6, sw - 8, 22, median, size=13, color=TINT[flag][1] if flag else INK_2)
+        if i < 5:
+            d.md(xs[i] + sw + 9, y + sh // 2 - 18, 30, 34, "**→**", size=24, color=MUTED)
+    y += sh + 30 + G
+
+    # ---- flow + where the time goes
+    def flow(dow, hour):
+        f = .6 if dow in (0, 6) else 1
+        return (int(diurnal(hour, 1, 24, 9) * f + r.randint(-2, 2)), int(diurnal(hour, 2, 38, 11) * f + r.randint(-3, 3)),
+                int(diurnal(hour, 0, 21, 15) * f + r.randint(-2, 2)))
+    d.card(M, y, LEFT, 320, "splunk.line",
+           clock_hours(1, ["Registrations (NEXUS)", "Treatments started (KISIM)", "Discharges (NEXUS)"], flow),
+           title="Patient flow per hour — NEXUS and KISIM events (24h)", options=line_opts([NEXUS, KISIM, AQUA]))
+    stage_time = tbl(["Step", "Hours"], [["Registration", 0.1], ["Wait for appt.", 0.6], ["Treatment", 0.9],
+                                         ["Discharge letter", 58], ["Coding (DRG)", 38], ["Invoice release", 58]])
+    d.card(M + LEFT + G, y, RIGHT, 320, "splunk.bar", stage_time,
+           title="Where the time goes — median hours per step", options=bar_opts(KISIM))
+    y += 320 + G
+
+    # ---- capacity: beds + staff by department (heat table) and the secretariat backlog
+    heat = [{"to": 85, "value": TINT[GOOD][0]}, {"from": 85, "to": 95, "value": TINT[WARN][0]},
+            {"from": 95, "value": TINT[CRIT][0]}]
+    heat_fg = [{"to": 85, "value": TINT[GOOD][1]}, {"from": 85, "to": 95, "value": TINT[WARN][1]},
+               {"from": 95, "value": TINT[CRIT][1]}]
+    pct_cols = ["Beds %", "Physicians %", "Nursing %", "Secretariat %"]
+    cap = tbl(["Department"] + pct_cols + ["Patients per nurse"], [
+        ["Surgery", 90.6, 88, 96, 81, 5.2], ["Internal Medicine", 95.8, 92, 98, 104, 6.1],
+        ["Cardiology", 84.6, 79, 88, 76, 4.4], ["Orthopedics", 79.7, 74, 83, 71, 4.1],
+        ["Intensive Care", 94.4, 91, 97, 68, 1.6], ["Pediatrics", 70.6, 69, 78, 64, 3.2],
+        ["Maternity", 73.3, 72, 80, 66, 3.5]])
+    o, c = table_opts(font="default", extra_ctx={"heat": heat, "heatFg": heat_fg},
+                      widths={"Department": 190})
+    o["columnFormat"].update({f: {"rowBackgroundColors": '> table | seriesByName("%s") | rangeValue(heat)' % f,
+                                  "rowColors": '> table | seriesByName("%s") | rangeValue(heatFg)' % f,
+                                  "align": "center", "headerAlign": "center"} for f in pct_cols})
+    d.card(M, y, LEFT, 372, "splunk.table", cap, title="Capacity by department — beds and staff right now",
+           options=o, context=c)
+    backlog = ago(30, DAY, ["Letters pending", "Target"],
+                  lambda k: (146 if k == 29 else int(118 + 22 * math.sin(k / 5) + k * .8 + r.randint(-6, 6)), 60))
+    d.card(M + LEFT + G, y, RIGHT, 372, "splunk.line", backlog,
+           title="Secretariat — discharge letters pending (30 days)",
+           options=line_opts([KISIM, MUTED], lineDashStylesByField={"Target": "dash"}))
+    y += 372 + G
+
+    # ---- one real-looking journey, step by step
+    journey = tbl(["When", "System", "Step", "Details", "Who", "Duration"], [
+        [384.3, "NEXUS", "Registration", "Elective admission · insurance verified (Helsana)", "Admission desk", "6 min"],
+        [384.2, "NEXUS", "Appointment", "Pre-op consultation booked · Orthopedics", "Admission desk", "—"],
+        [383.5, "KISIM", "Consultation", "Room B3-114 · orthopedic surgeon", "Physician", "35 min"],
+        [382.6, "KISIM", "Imaging", "X-ray XR-RAD-03 · Radiology B2-012", "Radiology", "15 min"],
+        [360.0, "KISIM", "Surgery", "OR 4 · knee replacement · C-arm CA-02", "Surgeon · anesthesia", "1 h 50 min"],
+        [357.5, "KISIM", "Ward & care", "Orthopedics B3 bed 12 · 38 nursing entries", "Nursing", "5.2 days"],
+        [235.0, "NEXUS", "Discharge", "Discharged home · bed released", "Ward secretariat", "—"],
+        [173.0, "KISIM", "Discharge letter", "Signed 2.6 days after discharge", "Secretariat · physician", "62 h"],
+        [130.0, "NEXUS", "Coding", "SwissDRG I44B coded", "Medical coding", "43 h"],
+        [95.0, "NEXUS", "Invoice", "CHF 18'450 sent to insurer", "Billing", "35 h"],
+    ], rel={"When": (HOUR, "%d %b %H:%M")})
+    sysc = [{"match": "NEXUS", "value": NEXUS}, {"match": "KISIM", "value": KISIM}]
+    stepbg = [{"match": "Discharge letter", "value": TINT[WARN][0]}, {"match": "Coding", "value": TINT[WARN][0]},
+              {"match": "Invoice", "value": TINT[WARN][0]}]
+    o, c = table_opts(widths={"When": 120, "System": 90, "Step": 150, "Details": 520, "Who": 190, "Duration": 110},
+                      extra_ctx={"sys": sysc, "stepBg": stepbg})
+    o["columnFormat"]["System"]["rowColors"] = '> table | seriesByName("System") | matchValue(sys)'
+    o["columnFormat"]["Step"]["rowBackgroundColors"] = '> table | seriesByName("Step") | matchValue(stepBg)'
+    th = 76 + 29 * 11
+    d.card(M, y, INNER, th, "splunk.table", journey,
+           title="One patient's journey — case 2026-048213 (pseudonymized): 5.2 days in bed, 5.8 days to invoice",
+           options=o, context=c)
+    y += th + G
+    d.chips(y, sources_for(10))
+    return d
+
+
 # ================================================================ overview
 def overview():
     d = Dash("overview", "Customer Example \u2014 Overview",
              "Nine challenges from the discovery workshop, the dashboard for each, and the data Splunk needs.")
     y = d.header(0, "What Splunk can do for %s" % HOSPITAL,
-                 "Nine challenges from our workshop \u2014 each with a dashboard, and the data it needs.")
+                 "%d challenges from our workshop \u2014 each with a dashboard, and the data it needs." % len(USE_CASES))
+    n, view, title, pain = USE_CASES[-1]
+    d.rect(M, y, INNER, 96, stroke=ACCENT)
+    d.rect(M + 18, y + 28, 40, 40, fill="#12343A", stroke=ACCENT, rx=20)
+    d.md(M + 24, y + 36, 30, 24, "**%d**" % n, size=16, color=ACCENT)
+    d.md(M + 72, y + 14, 900, 30, "**%s** \u2014 NEXUS \u00b7 KISIM" % title, size=19, color=INK)
+    d.md(M + 72, y + 44, 1000, 24, "Registration \u2192 treatment \u2192 discharge \u2192 invoice, with bed and staff utilization "
+         "\u2014 one view for the executive board.", size=14, color=INK_2)
+    d.md(M + 72, y + 68, 300, 22, "[Open dashboard \u2192](/app/%s/%s)" % (APP, view), size=13)
+    d.md(W - M - 150, y + 14, 130, 22, "**NEW**", size=12, color=ACCENT)
+    y += 96 + G
     cw = (INNER - 2 * G) // 3
     ch = 112
-    for i, (n, view, title, pain) in enumerate(USE_CASES):
+    for i, (n, view, title, pain) in enumerate(USE_CASES[:9]):
         x = M + (i % 3) * (cw + G)
         cy = y + (i // 3) * (ch + G)
         d.rect(x, cy, cw, ch)
@@ -1050,7 +1210,8 @@ def overview():
         d.md(x + 72, cy + 74, cw - 88, 24, "[Open dashboard \u2192](/app/%s/%s)" % (APP, view), size=13)
     y += 3 * (ch + G)
 
-    short = {1: "IP drift", 2: "DB", 3: "IoT", 4: "Network", 5: "Climate", 6: "NSX", 7: "Beds", 8: "Cloud", 9: "AI"}
+    short = {1: "IP drift", 2: "DB", 3: "IoT", 4: "Network", 5: "Climate", 6: "NSX", 7: "Beds", 8: "Cloud", 9: "AI",
+             10: "Journey"}
     per_uc = tbl(["Use case", "Data sources"],
                  [["%d \u00b7 %s" % (n, short[n]), len(sources_for(n))] for n, *_ in USE_CASES])
     d.card(M, y, LEFT, 300, "splunk.column", per_uc, title="Data sources needed per use case",
@@ -1068,9 +1229,9 @@ def overview():
     rows = [[name, cat] + ["\u2713" if n in used else "" for n, _ in ucs] for cat, name, used in SOURCES]
     colfmt = {c: {"rowColors": '> table | seriesByName("%s") | matchValue(dot)' % c,
                   "rowBackgroundColors": '> table | seriesByName("%s") | matchValue(dotBg)' % c,
-                  "align": "center", "headerAlign": "center", "width": 96} for _, c in ucs}
-    colfmt["Data source"] = {"width": 300}
-    colfmt["Category"] = {"width": 190, "rowColors": '> table | seriesByName("Category") | matchValue(muted)'}
+                  "align": "center", "headerAlign": "center", "width": 88} for _, c in ucs}
+    colfmt["Data source"] = {"width": 290}
+    colfmt["Category"] = {"width": 170, "rowColors": '> table | seriesByName("Category") | matchValue(muted)'}
     muted = [{"match": cat, "value": INK_2} for cat in sorted({c for c, _, _ in SOURCES})]
     mh = 70 + 30 * (len(SOURCES) + 1)
     d.card(M, y, INNER, mh, "splunk.table", tbl(cols, rows),
@@ -1081,7 +1242,7 @@ def overview():
     return d
 
 
-BUILDERS = [overview, uc1, uc2, uc3, uc4, uc5, uc6, uc7, uc8, uc9]
+BUILDERS = [overview, uc1, uc2, uc3, uc4, uc5, uc6, uc7, uc8, uc9, uc10]
 
 
 def main():
@@ -1094,8 +1255,9 @@ def main():
         d = b()
         if a.only and d.view != a.only:
             continue
+        xml = d.xml(now)
         with open(os.path.join(VIEWS_DIR, d.view + ".xml"), "w", encoding="utf-8") as f:
-            f.write(d.xml(now))
+            f.write(xml)
         if a.preview:
             os.makedirs(a.preview, exist_ok=True)
             with open(os.path.join(a.preview, d.view + ".json"), "w", encoding="utf-8") as f:
