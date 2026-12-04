@@ -6,3 +6,11 @@ london,desktop-london,198.18.2.11,Ubuntu Desktop (London client),desktop-london,
 berlin,ubuntu-berlin,198.18.3.23,Ubuntu Berlin,ubuntu-berlin,server,Canonical,Europe/Berlin,Ubuntu 24.04 application server (Berlin),Berlin Team
 berlin,proxmox-berlin,198.18.3.11,Proxmox VE (Berlin),proxmox-berlin,hypervisor,Proxmox,Europe/Berlin,Proxmox virtualization host (Berlin),Berlin Team
 berlin,berlin-cat8kv,198.18.3.32,Cisco Catalyst 8000v (Berlin),berlin-cat8kv,router,Cisco,Europe/Berlin,IOS-XE virtual router (Berlin),Network Team
+berlin,kpsg-nnv-40165,198.18.3.60,myABI-VIPGB-40165-PRD,kpsg-nnv-40165,loadbalancer,HAProxy,Europe/Berlin,myABI NetScaler VIP (HAProxy LXC on Proxmox),myABI Team
+berlin,kpsg-nnv-40401,198.18.3.61,myABI-LOAS-40401-PRD,kpsg-nnv-40401,appserver,Canonical,Europe/Berlin,myABI application server 1 (LXC on Proxmox),myABI Team
+berlin,kpsg-nnv-40402,198.18.3.62,myABI-LOAS-40402-PRD,kpsg-nnv-40402,appserver,Canonical,Europe/Berlin,myABI application server 2 (LXC on Proxmox),myABI Team
+berlin,kpsg-nnv-40403,198.18.3.63,myABI-LOAS-40403-PRD,kpsg-nnv-40403,appserver,Canonical,Europe/Berlin,myABI application server 3 (LXC on Proxmox),myABI Team
+berlin,kpsg-nnv-40404,198.18.3.64,myABI-LOAS-40404-PRD,kpsg-nnv-40404,appserver,Canonical,Europe/Berlin,myABI application server 4 (LXC on Proxmox),myABI Team
+berlin,kpsg-sdv-40453,198.18.3.65,Postgre-CLGRP-40453-PRD,kpsg-sdv-40453,dblistener,HAProxy,Europe/Berlin,myABI PostgreSQL listener / cluster IP (HAProxy LXC on Proxmox),myABI Team
+berlin,kpsg-nnv-40451,198.18.3.66,Postgre-PGSSQL-40451-PRD,kpsg-nnv-40451,database,PostgreSQL,Europe/Berlin,myABI PostgreSQL node 1 (preferred primary),myABI Team
+berlin,kpsg-nnv-40452,198.18.3.67,Postgre-PGSSQL-40452-PRD,kpsg-nnv-40452,database,PostgreSQL,Europe/Berlin,myABI PostgreSQL node 2 (streaming standby),myABI Team
