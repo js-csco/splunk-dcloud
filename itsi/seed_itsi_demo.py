@@ -14,6 +14,9 @@
 #                  right hosts attach automatically.
 #   * KPIs       - ad-hoc KPIs over data already flowing in the lab
 #                  (CPU %, Memory %, HTTP request volume).
+#   * myABI      - the 8-container app (ubuntu/create-myabi-containers.sh):
+#                  one service per node, the App Server Pool and PostgreSQL
+#                  Cluster tiers, and the myABI business service under Berlin.
 #
 # RUN IT ONCE, AFTER ITE-W IS INSTALLED AND SPLUNK HAS RESTARTED:
 #   sudo -u splunk /opt/splunk/bin/splunk cmd python3 \
@@ -53,7 +56,125 @@ ENTITIES = [
     ("ubuntu-berlin",   "berlin", "server",     "Ubuntu server (Berlin)"),
     ("cat8kv-berlin",   "berlin", "router",     "Cisco Catalyst 8000v router (Berlin)"),
     ("splunk",          "loc1",   "splunk",     "Splunk server (Location 1)"),
+    # myABI (ubuntu/create-myabi-containers.sh) - 8 LXCs on proxmox-berlin.
+    ("kpsg-nnv-40165",  "berlin", "myabi-vip",      "myABI-VIPGB-40165-PRD - NetScaler VIP (HAProxy), 198.18.3.60"),
+    ("kpsg-nnv-40401",  "berlin", "myabi-app",      "myABI-LOAS-40401-PRD - application server, 198.18.3.61"),
+    ("kpsg-nnv-40402",  "berlin", "myabi-app",      "myABI-LOAS-40402-PRD - application server, 198.18.3.62"),
+    ("kpsg-nnv-40403",  "berlin", "myabi-app",      "myABI-LOAS-40403-PRD - application server, 198.18.3.63"),
+    ("kpsg-nnv-40404",  "berlin", "myabi-app",      "myABI-LOAS-40404-PRD - application server, 198.18.3.64"),
+    ("kpsg-sdv-40453",  "berlin", "myabi-listener", "Postgre-CLGRP-40453-PRD - PostgreSQL listener (HAProxy), 198.18.3.65"),
+    ("kpsg-nnv-40451",  "berlin", "myabi-db",       "Postgre-PGSSQL-40451-PRD - PostgreSQL node, 198.18.3.66"),
+    ("kpsg-nnv-40452",  "berlin", "myabi-db",       "Postgre-PGSSQL-40452-PRD - PostgreSQL node, 198.18.3.67"),
 ]
+
+# --- myABI service definitions ----------------------------------------------
+# Built by helpers because the tree has 8 near-identical node services. Every
+# myABI KPI carries an opts dict (8th tuple element) so kpi_payload sets ITSI's
+# `urgency` explicitly: gating KPIs 11, enrichment 0.
+MYABI_APPS = [("kpsg-nnv-40401", "myABI-LOAS-40401-PRD"), ("kpsg-nnv-40402", "myABI-LOAS-40402-PRD"),
+              ("kpsg-nnv-40403", "myABI-LOAS-40403-PRD"), ("kpsg-nnv-40404", "myABI-LOAS-40404-PRD")]
+MYABI_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD"), ("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD")]
+MYABI_VIP = ("kpsg-nnv-40165", "myABI-VIPGB-40165-PRD")
+MYABI_LISTENER = ("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD")
+# Child node services weigh in lightly on their pool so ONE dead node degrades
+# the pool via its "Nodes Up %" KPI instead of turning it red.
+MYABI_NODE_DEP_URGENCY = 3
+
+
+def _mk(title, search, field, agg, unit, medium, critical, **opts):
+    return (title, search, field, agg, unit, medium, critical, dict(opts, set_urgency=True))
+
+
+def _probe(host):
+    return ("index=berlin_web sourcetype=port:probe host=%s "
+            "| stats count as c latest(open) as o | eval up=if(c>0 AND o=1,100,0)" % host)
+
+
+def _nodes_up(hosts):
+    # % of the pool's nodes whose port probe answered most recently. A node with
+    # no probe rows counts as down (fixed denominator).
+    return ("index=berlin_web sourcetype=port:probe host IN (%s) | stats latest(open) as o by host "
+            "| stats sum(o) as n | fillnull value=0 n | eval up=round(100*n/%d)" % (",".join(hosts), len(hosts)))
+
+
+def _host_kpis(host):
+    return [
+        _mk("CPU Utilization",    "index=berlin_metrics sourcetype=linux:metrics host=%s" % host, "cpu_pct",      "avg", "%", 70, 90),
+        _mk("Memory Utilization", "index=berlin_metrics sourcetype=linux:metrics host=%s" % host, "mem_used_pct", "avg", "%", 70, 90),
+    ]
+
+
+def myabi_services():
+    svcs = []
+    vh, vci = MYABI_VIP
+    svcs.append({"title": vci, "desc": "myABI NetScaler VIP (HAProxy :80 on %s) - load-balances the 4 app servers." % vh,
+                 "rule": ("host", vh), "depends_on": ["Proxmox Hypervisor"], "kpis": [
+        _mk("Reachability", _probe(vh), "up", "max", "%", 50, 90),
+        _mk("Backend Servers Up %", "index=berlin_web sourcetype=haproxy:stats host=%s proxy=myabi_app server!=BACKEND "
+            "| stats latest(status) as st by server | eval u=if(match(st,\"^UP\"),100,0)" % vh, "u", "avg", "%", 0, 0, thr="ha"),
+        _mk("Request Volume", "index=berlin_web sourcetype=haproxy:http host=%s" % vh, "count", "count", "req", 0, 0),
+        _mk("HTTP Errors (5xx)", "index=berlin_web sourcetype=haproxy:http host=%s status>=500" % vh, "count", "count", "errors", 5, 25),
+        _mk("Response Time", "index=berlin_web sourcetype=haproxy:http host=%s" % vh, "Tt", "avg", "ms", 500, 1500),
+    ] + _host_kpis(vh)})
+
+    for host, ci in MYABI_APPS:
+        svcs.append({"title": ci, "desc": "myABI application server %s (:8080)." % host,
+                     "rule": ("host", host), "depends_on": ["Proxmox Hypervisor"], "kpis": [
+            _mk("Reachability", _probe(host), "up", "max", "%", 50, 90),
+            _mk("Request Volume", "index=berlin_web sourcetype=myabi:access host=%s" % host, "count", "count", "req", 0, 0),
+            _mk("HTTP Errors (5xx)", "index=berlin_web sourcetype=myabi:access host=%s status>=500" % host, "count", "count", "errors", 5, 25),
+            _mk("Response Latency", "index=berlin_web sourcetype=myabi:access host=%s" % host, "latency_ms", "avg", "ms", 300, 1000),
+        ] + _host_kpis(host)})
+    svcs.append({"title": "myABI App Server Pool", "desc": "The 4 myABI application servers behind the VIP.",
+                 "rule": ("role", "myabi-app"), "depends_on": [ci for _, ci in MYABI_APPS],
+                 "dep_urgency": {ci: MYABI_NODE_DEP_URGENCY for _, ci in MYABI_APPS}, "kpis": [
+        _mk("Nodes Up %", _nodes_up([h for h, _ in MYABI_APPS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
+        _mk("Pool Error Rate %", "index=berlin_web sourcetype=myabi:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20),
+        _mk("Pool Request Volume", "index=berlin_web sourcetype=myabi:access", "count", "count", "req", 0, 0),
+    ]})
+
+    for host, ci in MYABI_DBS:
+        svcs.append({"title": ci, "desc": "myABI PostgreSQL node %s (streaming replication)." % host,
+                     "rule": ("host", host), "depends_on": ["Proxmox Hypervisor"], "kpis": [
+            _mk("Reachability", _probe(host), "up", "max", "%", 50, 90),
+            _mk("Replication Lag (MB)", "index=berlin_db sourcetype=postgres:metrics host=%s | eval lag_mb=round(repl_lag_bytes/1048576,2)" % host,
+                "lag_mb", "max", "MB", 16, 64),
+            _mk("DB Connections", "index=berlin_db sourcetype=postgres:metrics host=%s" % host, "connections", "max", "conns", 80, 95),
+            _mk("DB Errors", "index=berlin_db sourcetype=postgres:log host=%s (ERROR OR FATAL)" % host, "count", "count", "errors", 1, 10),
+        ] + _host_kpis(host)})
+    db_hosts = ",".join(h for h, _ in MYABI_DBS)
+    svcs.append({"title": "myABI PostgreSQL Cluster", "desc": "Primary + streaming standby behind the listener.",
+                 "rule": ("role", "myabi-db"), "depends_on": [ci for _, ci in MYABI_DBS],
+                 "dep_urgency": {ci: MYABI_NODE_DEP_URGENCY for _, ci in MYABI_DBS}, "kpis": [
+        _mk("Nodes Up %", _nodes_up([h for h, _ in MYABI_DBS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
+        # A cluster without an authoritative primary cannot take writes -> RED.
+        _mk("Primary Available", "index=berlin_db sourcetype=postgres:metrics host IN (%s) | stats latest(role) as r by host "
+            "| eval p=if(r==\"primary\",1,0) | stats max(p) as p | fillnull value=0 p | eval up=p*100" % db_hosts,
+            "up", "max", "%", 0, 0, thr="up", gating=True),
+        _mk("Replicas Streaming", "index=berlin_db sourcetype=postgres:metrics host IN (%s) role=primary" % db_hosts,
+            "replicas", "max", "", 0, 0),
+    ]})
+
+    lh, lci = MYABI_LISTENER
+    svcs.append({"title": lci, "desc": "myABI PostgreSQL listener (HAProxy :5432 on %s) - routes to the current primary." % lh,
+                 "rule": ("host", lh), "depends_on": ["Proxmox Hypervisor"], "kpis": [
+        _mk("Reachability", _probe(lh), "up", "max", "%", 50, 90),
+        _mk("Active DB Sessions", "index=berlin_db sourcetype=haproxy:stats host=%s proxy=pg_primary server=BACKEND" % lh, "scur", "max", "sess", 0, 0),
+        _mk("Session Volume", "index=berlin_db sourcetype=haproxy:tcp host=%s" % lh, "count", "count", "sess", 0, 0),
+    ] + _host_kpis(lh)})
+
+    svcs.append({"title": "myABI", "desc": "myABI business service: VIP -> 4 app servers -> listener -> PostgreSQL cluster.",
+                 "rule": None, "depends_on": [vci, "myABI App Server Pool", lci, "myABI PostgreSQL Cluster"], "kpis": [
+        # END-TO-END: Splunk server -> VIP /healthz, 200 only if the whole chain
+        # (VIP, an app server, the listener and a writable primary) works.
+        _mk("Reachability", "index=berlin_web sourcetype=myabi:probe | stats count as c latest(reachable) as r "
+            "| eval up=if(c>0 AND r=1,100,0)", "up", "max", "%", 50, 90),
+        _mk("End-to-End Latency", "index=berlin_web sourcetype=myabi:probe", "latency_ms", "avg", "ms", 500, 1500),
+        _mk("Error Rate %", "index=berlin_web sourcetype=haproxy:http host=%s | eval err=if(status>=500,100,0)" % vh, "err", "avg", "%", 5, 20),
+        _mk("Case Writes Failing %", "index=berlin_web sourcetype=myabi:access action=create_case "
+            "| eval fail=if(ok=\"true\",0,100)", "fail", "avg", "%", 10, 50),
+    ]})
+    return svcs
 
 # --- The service tree ------------------------------------------------------
 # Each service is a dict:
@@ -212,11 +333,12 @@ SERVICES = [
      ]},
     {"title": "Berlin Infrastructure", "desc": "Berlin site hosts and network.",
      "rule": None, "depends_on": ["Ubuntu Berlin", "Router Berlin"], "kpis": []},
+] + myabi_services() + [
     {"title": "London Infrastructure", "desc": "London site hosts and network.",
      "rule": None, "depends_on": ["Ubuntu London", "Router London"], "kpis": []},
     # ---- location branches -----------------------------------------------
     {"title": "Berlin", "desc": "Berlin location.",
-     "rule": None, "depends_on": ["Directory App", "Berlin Infrastructure"], "kpis": []},
+     "rule": None, "depends_on": ["Directory App", "myABI", "Berlin Infrastructure"], "kpis": []},
     {"title": "London", "desc": "London location.",
      "rule": None, "depends_on": ["London Infrastructure"], "kpis": []},
     {"title": "Location 1", "desc": "Location 1 (the Splunk core site).",
@@ -238,6 +360,7 @@ DEPRECATED_SERVICES = [
 SEV = {
     "normal":   (2, "#99D18B", "#DCEFD7"),
     "medium":   (4, "#FCB64E", "#FEE6C1"),
+    "high":     (5, "#F26A35", "#FBCBB9"),
     "critical": (6, "#B50101", "#E5A6A6"),
 }
 
@@ -367,6 +490,26 @@ def up_thresholds(field):
     }
 
 
+def ha_thresholds(field):
+    # Redundant pool, "% of nodes up": 100 = normal, 50-99 = medium (degraded,
+    # still serving), 1-49 = high, 0 = critical. 4 app nodes: 75/50 amber, 25
+    # orange, 0 red. 2 DB nodes: 50 amber, 0 red.
+    levels = []
+    for label, val in (("high", 1), ("medium", 50), ("normal", 100)):
+        sv, sc, scl = SEV[label]
+        levels.append({"dynamicParam": "", "severityColor": sc, "severityColorLight": scl,
+                       "severityLabel": label, "severityValue": sv, "thresholdValue": val})
+    c_v, c_c, c_cl = SEV["critical"]
+    return {
+        "baseSeverityColor": c_c, "baseSeverityColorLight": c_cl,
+        "baseSeverityLabel": "critical", "baseSeverityValue": c_v,
+        "gaugeMax": 100, "gaugeMin": 0,
+        "isMaxStatic": True, "isMinStatic": True,
+        "metricField": field, "renderBoundaryMax": 100, "renderBoundaryMin": 0,
+        "search": "", "thresholdLevels": levels,
+    }
+
+
 def adaptive_thresholds(field):
     # ITSI ML/adaptive thresholding: severities are expressed in standard
     # deviations from the learned mean (dynamicParam = # of stdev) rather than
@@ -387,12 +530,22 @@ def adaptive_thresholds(field):
     }
 
 
-def kpi_payload(title, base_search, field, agg, unit, medium, critical, adaptive=False):
+def kpi_payload(title, base_search, field, agg, unit, medium, critical, opts=None, adaptive=False):
+    # opts (optional, used by the myABI services):
+    #   thr="up"|"ha"  force up_thresholds / ha_thresholds
+    #   gating=True    treat like Reachability (importance 11, gap=high, no backfill)
+    #   set_urgency    write the importance into ITSI's `urgency` field
+    opts = opts or {}
     # Adaptive (ML) thresholding only makes sense on continuous averaged metrics
     # (CPU/mem/disk/latency), not on event counts.
-    use_adaptive = adaptive and agg == "avg"
+    use_adaptive = adaptive and agg == "avg" and "thr" not in opts
     is_reach = "reachab" in title.lower()
-    if use_adaptive:
+    gating = opts.get("gating", is_reach)
+    if opts.get("thr") == "ha":
+        thr = ha_thresholds(field)
+    elif opts.get("thr") == "up":
+        thr = up_thresholds(field)
+    elif use_adaptive:
         thr = adaptive_thresholds(field)
     elif is_reach:
         # Reachability is a TRUE up% metric (100 = up, 0 = down). up_thresholds makes
@@ -415,8 +568,7 @@ def kpi_payload(title, base_search, field, agg, unit, medium, critical, adaptive
     #        never be stood up in a given lab; when it is absent these read 0/N/A,
     #        so they MUST NOT be able to drag the tree. Gating health always comes
     #        from the central probes/polls instead.
-    tl = title.lower()
-    if "reachab" in tl:
+    if gating:
         # GATING (importance 11): Reachability is the SOLE driver of service health.
         # Down -> service critical; up -> healthy. Correct now that Reachability is a
         # down% metric (higher=worse) so a normal gating KPI no longer inverts.
@@ -427,10 +579,10 @@ def kpi_payload(title, base_search, field, agg, unit, medium, critical, adaptive
         # KPI (latency, DB errors, poll, CPU when a host is quiet) can never drag the
         # tree. This is ITSI's built-in "informational only" weight.
         importance = 0
-    return {
+    kpi = {
         "_key": str(uuid.uuid4()),
         "title": title,
-        "urgency": 5,
+        "urgency": (importance if opts.get("set_urgency") else 5),
         "importance": importance,
         "search_type": "adhoc",
         "base_search": base_search,
@@ -449,7 +601,7 @@ def kpi_payload(title, base_search, field, agg, unit, medium, critical, adaptive
         # service" -> high. But SNMP/trap KPIs are optional (SC4SNMP may be absent),
         # so their gap must be benign or they'd drag the tree when SNMP isn't set up.
         "fill_gaps": "null_value",
-        "gap_severity": ("high" if "reachab" in tl else "unknown"),
+        "gap_severity": ("high" if gating else "unknown"),
         # Run every 1 min over a 2-min window so the service tree reacts to a
         # kill in ~1-2 min (ITSI is scheduled-search based - this is its floor;
         # the instant signal is the SNMP trap -> Webex, not the tree colour).
@@ -464,7 +616,7 @@ def kpi_payload(title, base_search, field, agg, unit, medium, critical, adaptive
         # probes didn't exist, so backfill writes a critical-heavy fake history that
         # drags the health score even when the service is up NOW. So: no backfill on
         # reachability (it's a live probe; health populates within a couple minutes).
-        "backfill_enabled": (False if "reachab" in tl else True),
+        "backfill_enabled": (not gating),
         "backfill_earliest_time": "-24h",
         "time_variate_thresholds": use_adaptive,
         "adaptive_thresholds_is_enabled": use_adaptive,
@@ -475,9 +627,10 @@ def kpi_payload(title, base_search, field, agg, unit, medium, critical, adaptive
         "aggregate_thresholds": thr,
         "entity_thresholds": thr,
     }
+    return kpi
 
 
-def service_payload(desc, rule, kpis, depends_on_keys):
+def service_payload(desc, rule, kpis, depends_on_keys, dep_urgency=None):
     # rule is (field, value) or None; field "host" matches the entity identifier
     # (alias), "site"/"role" match informational fields. depends_on_keys is a list
     # of child service _keys whose health scores roll up into this service.
@@ -496,9 +649,15 @@ def service_payload(desc, rule, kpis, depends_on_keys):
                             "rule_type": "matches", "value": value}],
         }]
     if depends_on_keys:
-        svc["services_depends_on"] = [
-            {"serviceid": k, "kpis_depending_on": ["SHKPI-%s" % k]} for k in depends_on_keys
-        ]
+        # dep_urgency: {child_key: urgency} overrides how much a child's health
+        # weighs in this service (ITSI overloaded_urgencies).
+        dep_urgency = dep_urgency or {}
+        svc["services_depends_on"] = []
+        for k in depends_on_keys:
+            dep = {"serviceid": k, "kpis_depending_on": ["SHKPI-%s" % k]}
+            if k in dep_urgency:
+                dep["overloaded_urgencies"] = {"SHKPI-%s" % k: dep_urgency[k]}
+            svc["services_depends_on"].append(dep)
     return svc
 
 
@@ -565,8 +724,9 @@ def main():
                              % (svc["title"], missing))
         dep_keys = [keys[d] for d in svc["depends_on"] if d in keys]
         kpi_objs = [kpi_payload(*k, adaptive=args.adaptive) for k in svc["kpis"]]
+        dep_urg = {keys[t]: u for t, u in svc.get("dep_urgency", {}).items() if t in keys}
         key = itsi.upsert("service", svc["title"],
-                          service_payload(svc["desc"], svc["rule"], kpi_objs, dep_keys))
+                          service_payload(svc["desc"], svc["rule"], kpi_objs, dep_keys, dep_urg))
         if key:
             keys[svc["title"]] = key
 
