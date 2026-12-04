@@ -34,6 +34,7 @@ it up automatically. The dCloud startup command never changes.
 | ubuntu-berlin-snmp (SC4SNMP) | Berlin | 198.18.3.52 | SC4SNMP → HEC → `berlin_snmp` |
 | ubuntu-berlin | Berlin | 198.18.3.x | UF → `berlin_linux`, `berlin_metrics` |
 | cat8kv-berlin (router) | Berlin | 198.18.3.32 | SSH poll → `berlin_network` |
+| myABI (8 LXCs: VIP, 4 app servers, PG listener, 2 PG nodes) | Berlin | 198.18.3.60–67 | UF → `berlin_web`, `berlin_db`, `berlin_metrics` — see [myABI](#myabi-multi-tier-app-8-containers) |
 
 Demo logins (all password `C1sco12345`): `admin` · `gary` (global) · `leo` (London) · `ben` (Berlin).
 
@@ -43,7 +44,7 @@ Demo logins (all password `C1sco12345`): `admin` · `gary` (global) · `leo` (Lo
 
 - **Setup:** [How it works](#how-it-works) · [Startup (each session)](#startup-each-session) · [Cisco routers](#cisco-routers-console-bring-up) · [Troubleshooting: DNS](#troubleshooting-dns)
 - **Core design:** [Location-based RBAC](#location-based-rbac-the-core-design)
-- **Use cases (demos):** [Dashboards](#dashboards-lab-overview-app) · [Host & infra metrics](#host--infrastructure-metrics) · [Alerts & ITSI](#alerts) · [Asset Configuration](#asset-configuration-inventory--enrichment) · [Client → Hypervisor → App](#client--hypervisor--app-correlation) · [Splunk MCP Server](#splunk-mcp-server-claude-desktop) · [Customer Example](#customer-example-workshop-use-cases) · [Save to GitHub](#save-to-github-persisting-demo-changes)
+- **Use cases (demos):** [Dashboards](#dashboards-lab-overview-app) · [Host & infra metrics](#host--infrastructure-metrics) · [Alerts & ITSI](#alerts) · [Asset Configuration](#asset-configuration-inventory--enrichment) · [Client → Hypervisor → App](#client--hypervisor--app-correlation) · [myABI multi-tier app](#myabi-multi-tier-app-8-containers) · [Splunk MCP Server](#splunk-mcp-server-claude-desktop) · [Customer Example](#customer-example-workshop-use-cases) · [Save to GitHub](#save-to-github-persisting-demo-changes)
 - **Reference:** [Get Data In](#get-data-in-ingestion-methods) · [SNMP (SC4SNMP)](#snmp-via-splunk-connect-for-snmp-sc4snmp) · [Install ITSI / ITE-W](#install-itsi--it-essentials-work) · [Repo layout](#repo-layout) · [Environment](#environment-assumptions) · [Roadmap](#roadmap)
 
 ---
@@ -161,6 +162,16 @@ the lab network):
 
 ```bash
 curl http://198.18.3.50:8080/
+```
+
+**5c. (optional) myABI multi-tier app (Berlin)** — 8 more LXCs (VMIDs 210–217,
+`198.18.3.60–67`): HAProxy "NetScaler VIP" → 4 app servers → HAProxy PostgreSQL
+listener → PostgreSQL primary + streaming standby. Same two ways to run it; it builds
+back to front and takes a while (one UF per container). Details in
+[myABI multi-tier app](#myabi-multi-tier-app-8-containers).
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-myabi-containers.sh | bash
 ```
 
 **6. (optional) demo data** — correlated events on the Ubuntu boxes (shared services
@@ -457,6 +468,68 @@ Within a few minutes the ITSI **Web / Database Service** (and the **Global IT Op
 rollup) go **red** via the *App/DB Reachability* KPI; **Correlation → Root Cause Analysis**
 pinpoints the down layer; and if you enabled the Webex alert, a Webex message fires.
 `recover` turns it all green again.
+
+## myABI multi-tier app (8 containers)
+
+A second, bigger app on the Berlin Proxmox modelled on a real customer architecture:
+a load-balanced app tier in front of a replicated PostgreSQL cluster. Every box is a
+real LXC with its own UF; the names are the customer's CI names, the IPs are lab IPs.
+
+| Tier | CI name | Host | IP | VMID | Runs |
+|---|---|---|---|---|---|
+| NetScaler VIP | myABI-VIPGB-40165-PRD | kpsg-nnv-40165 | 198.18.3.60 | 210 | HAProxy `:80` → app servers, stats `:8404` |
+| Applikations-Server | myABI-LOAS-40401..40404-PRD | kpsg-nnv-40401..40404 | 198.18.3.61–64 | 211–214 | `myabi/app.py` `:8080` (case management) |
+| PostgreSQL Listener | Postgre-CLGRP-40453-PRD | kpsg-sdv-40453 | 198.18.3.65 | 215 | HAProxy `:5432` → current primary, stats `:8404` |
+| PostgreSQL Datenbank | Postgre-PGSSQL-40451-PRD | kpsg-nnv-40451 | 198.18.3.66 | 216 | PostgreSQL (preferred primary) + role agent `:8008` |
+| | Postgre-PGSSQL-40452-PRD | kpsg-nnv-40452 | 198.18.3.67 | 217 | PostgreSQL streaming standby + role agent `:8008` |
+
+Open **http://198.18.3.60/**: each page shows which app server and which DB node
+served it. The VIP runs a small synthetic-traffic loop, so the pool always has load.
+
+**How failover works.** Each DB node runs `myabi/pg_role_agent.py`, a Patroni-style
+endpoint: `GET /primary` answers 200 only on the authoritative primary. The listener
+health-checks it every 2s and routes `:5432` only to that node, so after a promotion
+the app follows the new primary with no config change. When an old primary comes back
+it still thinks it is primary; the agents compare WAL timelines, mark it
+`stale_primary`, and the listener keeps it out until it is re-seeded as a standby.
+
+**Data in Splunk**
+
+| Source | Index / sourcetype |
+|---|---|
+| VIP access log (HAProxy, key=value) | `berlin_web` / `haproxy:http` |
+| App server access log (JSON, incl. `app_node`, `db_node`, `latency_ms`) | `berlin_web` / `myabi:access` |
+| Listener sessions (HAProxy) | `berlin_db` / `haproxy:tcp` |
+| HAProxy backend status (VIP + listener, every 30s) | `berlin_web`, `berlin_db` / `haproxy:stats` |
+| PostgreSQL log / role, timeline, replication lag | `berlin_db` / `postgres:log`, `postgres:metrics` |
+| Host metrics + processes (every container) | `berlin_metrics` / `linux:metrics`, `linux:ps` |
+| Port probe per node + end-to-end `/healthz` via the VIP (from the Splunk server) | `berlin_web` / `port:probe`, `myabi:probe` |
+
+**ITSI** (`itsi/seed_itsi_demo.py`, re-run it after creating the containers). The tree
+mirrors the diagram: **Berlin → myABI** → *myABI-VIPGB-40165-PRD*, *myABI App Server
+Pool* (→ 4 LOAS nodes), *Postgre-CLGRP-40453-PRD*, *myABI PostgreSQL Cluster* (→ 2 PGSSQL
+nodes), and every node depends on *Proxmox Hypervisor*. The pool and the cluster are
+redundant: their **Nodes Up %** KPI reads amber when a node is lost and red only when all
+are gone, and each node weighs in on its pool at reduced urgency, so a single dead node
+degrades the tier instead of failing it. **Primary Available** turns the cluster red if no
+node is an authoritative primary.
+
+**Chaos** (`ubuntu/demo-chaos.sh`, on the Proxmox host as root or on ubuntu-berlin with sudo):
+
+```bash
+C="curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/demo-chaos.sh"
+$C | bash -s -- myabi-status
+$C | bash -s -- myabi-break-app 2        # one app server down  -> pool amber, myABI up
+$C | bash -s -- myabi-break-db-primary   # primary down         -> no writes, myABI red
+$C | bash -s -- myabi-failover-db        # promote the standby  -> myABI green, cluster amber
+$C | bash -s -- myabi-recover            # all up, old primary re-seeded as standby -> green
+```
+
+Also: `myabi-break-apps`, `myabi-break-vip`, `myabi-break-listener`, `myabi-break-db-standby`.
+Each break/recover sends the same SNMP trap as the Directory App chaos.
+
+> Proxmox capacity: the 8 containers need about 5 GB RAM and 36 GB disk in total. A
+> single node can be rebuilt with `create-myabi-containers.sh | bash -s -- kpsg-nnv-40402`.
 
 ## Splunk MCP Server (Claude Desktop)
 
@@ -806,6 +879,7 @@ routers/                      # versioned Cisco Cat8kv baseline configs
 snmp/                         # enable-snmpd + SC4SNMP setup
 ubuntu/                       # forwarders, containers, chaos + activity generators
 webapp/                       # stdlib Python org-chart app (Directory App web tier)
+myabi/                        # myABI multi-tier app: node provisioning, app server, PG role agent, UF scripts
 itsi/                         # ITSI/ITE-W seeders: demo services/KPIs, glass tables, predictive-history backfill
 splunk/uf-apps/               # TA-dcloud-host, TA-dcloud-proxmox (Universal Forwarder TAs)
 splunk/apps/
