@@ -1,0 +1,183 @@
+<form version="1.1" theme="dark">
+  <label>Zabbix Bridge - Splunk ITSI ⇄ Zabbix</label>
+  <description>What Splunk wrote back into Zabbix: every open Zabbix problem augmented with business impact, likely cause, ITSI episode and on-call routing; ITSI business service health pushed to the Zabbix host "ITSI Business Services"; ITSI episodes acknowledged in Zabbix.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="tr">
+      <label>Time range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <single>
+        <title>Zabbix problems augmented</title>
+        <search>
+          <query>index=berlin_zabbix sourcetype=zabbix:bridge action=augment | stats dc(event_id)</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0x006d9c"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Severity raised (user-facing outage)</title>
+        <search>
+          <query>index=berlin_zabbix sourcetype=zabbix:bridge action=augment severity_set=* | where severity_set!="" | stats dc(event_id)</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0xdc4e41"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Comments confirmed by Zabbix (round trip)</title>
+        <search>
+          <query>index=*_zabbix sourcetype=zabbix:event status=UPDATE update_message="[Splunk]*" | stats dc(event_id)</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x555555","0x53a051"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Business services pushed to Zabbix (last run)</title>
+        <search>
+          <query>index=berlin_zabbix sourcetype=zabbix:bridge action=health | eventstats max(_time) AS t | where _time&gt;=t-5 | stats dc(business_service)</query>
+          <earliest>-5m</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0xdc4e41","0x006d9c"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Zabbix problems augmented by Splunk (latest comment per problem)</title>
+      <table>
+        <search>
+          <query>index=berlin_zabbix sourcetype=zabbix:bridge action=augment
+| stats latest(_time) AS _time count AS comments latest(ci) AS CI latest(problem) AS Problem latest(business_service) AS "Business service" latest(user_impact) AS "User impact" latest(likely_cause) AS "Likely cause" latest(severity_set) AS sev latest(episode_id) AS "ITSI episode" by event_id
+| eval "Severity raised"=case(sev==5,"→ Disaster", sev==4,"→ High", sev==3,"→ Average", 1==1,"")
+| eval impact_rank=case('User impact'="down",0, 'User impact'="slow",1, 'User impact'="none",3, 1==1,2)
+| sort 0 impact_rank - _time
+| rename event_id AS "Zabbix event"
+| table _time "Zabbix event" CI Problem "Business service" "User impact" "Likely cause" "Severity raised" "ITSI episode" comments</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="count">12</option>
+        <option name="drilldown">row</option>
+        <format type="color" field="User impact">
+          <colorPalette type="map">{"down":#DC4E41,"slow":#F8BE34,"none":#53A051,"unknown":#5A6B85}</colorPalette>
+        </format>
+        <format type="color" field="Severity raised">
+          <colorPalette type="map">{"→ Disaster":#DC4E41,"→ High":#F1813F,"→ Average":#F8BE34}</colorPalette>
+        </format>
+        <drilldown>
+          <set token="sel_event">$row.Zabbix event$</set>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row depends="$sel_event$">
+    <panel>
+      <title>Zabbix event $sel_event$ - what Splunk wrote, and what Zabbix sent back</title>
+      <table>
+        <search>
+          <query>(index=berlin_zabbix sourcetype=zabbix:bridge event_id=$sel_event$) OR (index=*_zabbix sourcetype=zabbix:event event_id=$sel_event$)
+| eval Direction=if(sourcetype="zabbix:bridge", "Splunk → Zabbix (".action.")", "Zabbix → Splunk (".status.")"), Text=coalesce(message, update_message, problem)
+| sort 0 _time
+| table _time Direction Text</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="wrap">true</option>
+        <option name="count">20</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>ITSI health pushed to Zabbix (itsi.health[...])</title>
+      <chart>
+        <search>
+          <query>index=berlin_zabbix sourcetype=zabbix:bridge action=health | timechart span=1m limit=0 latest(health) BY business_service</query>
+          <earliest>-60m</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisY.minimumNumber">0</option>
+        <option name="charting.axisY.maximumNumber">100</option>
+        <option name="charting.legend.placement">bottom</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Zabbix problems raised from ITSI health (host "ITSI Business Services")</title>
+      <table>
+        <search>
+          <query>index=*_zabbix sourcetype=zabbix:event "tags.source"=itsi (status=PROBLEM OR status=RESOLVED)
+| stats earliest(_time) AS _time latest(status) AS Status latest(severity) AS Severity latest(problem) AS Problem latest(opdata) AS Data by event_id
+| sort 0 - _time
+| table _time Problem Severity Status Data</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="count">8</option>
+        <format type="color" field="Status">
+          <colorPalette type="map">{"PROBLEM":#DC4E41,"RESOLVED":#53A051}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Live preview - the comment Splunk would write to each open Zabbix problem now</title>
+      <table>
+        <search>
+          <query>| `dcloud_zabbix_open_problems` | `dcloud_zabbix_context`
+| sort 0 - eff_zsev raised
+| rename event_id AS "Zabbix event" ci AS CI message AS Comment
+| table "Zabbix event" CI problem Comment</query>
+          <earliest>-60m</earliest>
+          <latest>now</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="wrap">true</option>
+        <option name="count">5</option>
+      </table>
+    </panel>
+    <panel>
+      <title>ITSI episodes acknowledged in Zabbix</title>
+      <table>
+        <search>
+          <query>index=berlin_zabbix sourcetype=zabbix:bridge action=ack
+| stats latest(_time) AS _time values(event_id) AS "Zabbix events" latest(closed) AS Closed latest(message) AS Message by episode_id
+| rename episode_id AS Episode
+| table _time Episode "Zabbix events" Closed Message</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="wrap">true</option>
+        <option name="count">8</option>
+      </table>
+    </panel>
+  </row>
+</form>

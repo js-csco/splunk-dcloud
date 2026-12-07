@@ -1,0 +1,20 @@
+# zabbix_bridge - the alert action must be visible to the ITSI app (episode
+# actions) and the augmentation lookup to every search.
+[]
+access = read : [ * ], write : [ admin, power ]
+export = system
+
+[alert_actions/zabbix_bridge]
+export = system
+
+[transforms]
+export = system
+
+[collections]
+export = system
+
+[views]
+export = system
+
+[props]
+export = system

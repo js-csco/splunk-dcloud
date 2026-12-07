@@ -1,0 +1,28 @@
+<form class="form-horizontal">
+  <div class="control-group">
+    <label class="control-label" for="zb_mode">Mode</label>
+    <div class="controls">
+      <select name="action.zabbix_bridge.param.mode" id="zb_mode">
+        <option value="ack">ack - acknowledge the Zabbix problems</option>
+        <option value="augment">augment - comment results on Zabbix problems</option>
+        <option value="health">health - push business service health</option>
+      </select>
+      <span class="help-block">From an ITSI episode use "ack". Zabbix credentials come from zabbix.env.</span>
+    </div>
+  </div>
+  <div class="control-group">
+    <label class="control-label" for="zb_message">Message</label>
+    <div class="controls">
+      <input type="text" name="action.zabbix_bridge.param.message" id="zb_message" class="input-xlarge" placeholder="Acknowledged in Splunk ITSI Episode Review"/>
+    </div>
+  </div>
+  <div class="control-group">
+    <label class="control-label" for="zb_close">Close in Zabbix</label>
+    <div class="controls">
+      <select name="action.zabbix_bridge.param.close" id="zb_close">
+        <option value="0">No - acknowledge only</option>
+        <option value="1">Yes - also close (trigger must allow manual close)</option>
+      </select>
+    </div>
+  </div>
+</form>

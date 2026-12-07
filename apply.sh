@@ -324,6 +324,23 @@ else
   log "Alerts: no Webex credential set - the 'Webex message' alert action will no-op until WEBEX_WEBHOOK_URL (or WEBEX_BOT_TOKEN + WEBEX_ROOM_ID) is provided."
 fi
 
+# Zabbix bridge (zabbix_bridge app): API creds to annotate problems / push ITSI
+# health. Only needed to OVERRIDE the lab defaults (zabbix-berlin, Admin).
+if [ -n "${ZABBIX_API:-}" ] || [ -n "${ZABBIX_TOKEN:-}" ] || [ -n "${ZABBIX_PASSWORD:-}" ]; then
+  mkdir -p "${TOKEN_DIR}"
+  {
+    [ -n "${ZABBIX_API:-}" ]      && echo "ZABBIX_API=${ZABBIX_API}"
+    [ -n "${ZABBIX_TOKEN:-}" ]    && echo "ZABBIX_TOKEN=${ZABBIX_TOKEN}"
+    [ -n "${ZABBIX_USER:-}" ]     && echo "ZABBIX_USER=${ZABBIX_USER}"
+    [ -n "${ZABBIX_PASSWORD:-}" ] && echo "ZABBIX_PASSWORD=${ZABBIX_PASSWORD}"
+  } > "${TOKEN_DIR}/zabbix.env"
+  chmod 700 "${TOKEN_DIR}"; chmod 600 "${TOKEN_DIR}/zabbix.env"
+  chown -R "${SPLUNK_USER}:${SPLUNK_USER}" "${TOKEN_DIR}" 2>/dev/null || true
+  log "Zabbix bridge: override creds stored."
+else
+  log "Zabbix bridge: using lab defaults (http://198.18.3.70, Admin)."
+fi
+
 # Make any deployed app bin scripts executable (shell + custom alert actions).
 chmod +x "${SPLUNK_HOME}/etc/apps/"*/bin/*.sh 2>/dev/null || true
 chmod +x "${SPLUNK_HOME}/etc/apps/"*/bin/*.py 2>/dev/null || true

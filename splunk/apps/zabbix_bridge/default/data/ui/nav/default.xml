@@ -1,0 +1,7 @@
+<nav search_view="search" color="#D40000">
+  <view name="zabbix_bridge" default="true" />
+  <view name="search" />
+  <collection label="Searches">
+    <saved source="unclassified" match="dcloud" />
+  </collection>
+</nav>
