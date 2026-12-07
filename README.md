@@ -35,6 +35,7 @@ it up automatically. The dCloud startup command never changes.
 | ubuntu-berlin | Berlin | 198.18.3.x | UF → `berlin_linux`, `berlin_metrics` |
 | cat8kv-berlin (router) | Berlin | 198.18.3.32 | SSH poll → `berlin_network` |
 | myABI (8 LXCs: VIP, 4 app servers, PG listener, 2 PG nodes) | Berlin | 198.18.3.60–67 | UF → `berlin_web`, `berlin_db`, `berlin_metrics` — see [myABI](#myabi-multi-tier-app-8-containers) |
+| zabbix-berlin (Zabbix 7.0 LXC) | Berlin | 198.18.3.70 | alert script → HEC → `berlin_zabbix`, `london_zabbix` — see [Zabbix](#zabbix-third-party-monitoring--splunk) |
 
 Demo logins (all password `C1sco12345`): `admin` · `gary` (global) · `leo` (London) · `ben` (Berlin).
 
@@ -539,6 +540,62 @@ Each break/recover sends the same SNMP trap as the Directory App chaos.
 > Proxmox capacity: the 8 containers need about 5 GB RAM and 36 GB disk in total. A
 > single node can be rebuilt with `create-myabi-containers.sh | bash -s -- kpsg-nnv-40402`.
 
+## Zabbix (third-party monitoring → Splunk)
+
+A real Zabbix 7.0 LTS in its own LXC, the way many customers run it next to Splunk:
+Zabbix owns the checks and thresholds, Splunk receives every problem, recovery and
+update as an event and is the place for the cross-tool view (and later correlation
+and alert routing).
+
+| | |
+|---|---|
+| Container | `zabbix-berlin`, 198.18.3.70, VMID 220 (2 vCPU, 2 GB, 10 GB) |
+| UI | **http://198.18.3.70/** — `Admin` / `C1sco12345` |
+| Splunk | HEC token `d1c0feed-5abc-4a1b-9c2d-000000000002` → `berlin_zabbix` / `london_zabbix`, sourcetype `zabbix:event` |
+| Dashboard | Infrastructure Monitoring → **Zabbix Problems** |
+
+**What Zabbix monitors** (host name = the Splunk host label, visible name = the CI name):
+
+| Host group | Hosts | How |
+|---|---|---|
+| dCloud/Network | cat8kv-berlin, cat8kv-london | SNMP v2c (`Cisco IOS by SNMP`: interfaces, CPU, memory, ICMP) |
+| dCloud/Datacenter | proxmox-berlin | Proxmox API with a read-only token `root@pam!zabbix` (PVEAuditor), minted by the create script |
+| dCloud/Directory App | webapp-berlin, db-berlin | Zabbix agent 2 (Linux, PostgreSQL) + ICMP + HTTP check on `/healthz` |
+| dCloud/myABI | the 8 myABI LXCs | agent 2 (Linux, HAProxy stats on the VIP/listener, PostgreSQL on the DB nodes) + ICMP + HTTP checks (end-to-end via the VIP = Disaster, per app server = Average) |
+
+Containers that don't exist yet are skipped; re-run the create script after building
+them and they get an agent and a Zabbix host.
+
+**Deploy**
+
+```bash
+# 1. Splunk server: new indexes + HEC token
+cd /opt/dcloud-splunk && sudo git pull && sudo bash apply.sh
+# 2. Proxmox host (as root) - or on ubuntu-berlin with sudo
+curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-zabbix-container.sh | bash
+```
+
+**How events reach Splunk.** `zabbix/configure_zabbix.py` (run by the deploy, idempotent)
+creates the media type **Splunk HEC** (script `zabbix/splunk_hec.py`), the user
+`splunk-hec` and the action **Forward to Splunk** (all problems, recoveries and updates).
+It is a script media type rather than a JavaScript webhook because Zabbix webhooks
+can't skip TLS verification, and the lab HEC uses a self-signed certificate. Each event
+carries `status` (PROBLEM / RESOLVED / UPDATE), `event_id`, `severity`/`nseverity`,
+`problem`, `host`, `host_name`, `opdata`, `acknowledged`, the update action, user and
+message, all Zabbix tags (`site`, `service`, `ci`, ...) and a `zabbix_url` back to the
+event. The `site` tag picks the index, so the per-location roles apply as everywhere else.
+
+**Demo.** Run any chaos action (e.g. `myabi-break-app 2` or `break-web`): Zabbix raises
+the HTTP/agent problems within a minute or two and they show up as open problems on
+the dashboard. Acknowledge one in Zabbix with a comment (an UPDATE event) and run
+`myabi-recover`: the problem resolves, and *Time to resolve by severity* fills in.
+
+```spl
+index=*_zabbix sourcetype=zabbix:event
+| stats latest(status) as status latest(severity) as severity latest(problem) as problem by event_id host_name
+| where status!="RESOLVED"
+```
+
 ## Splunk MCP Server (Claude Desktop)
 
 Splunk ships a first-party **MCP Server** app ([Splunkbase app 7931](https://splunkbase.splunk.com/app/7931))
@@ -888,6 +945,7 @@ snmp/                         # enable-snmpd + SC4SNMP setup
 ubuntu/                       # forwarders, containers, chaos + activity generators
 webapp/                       # stdlib Python org-chart app (Directory App web tier)
 myabi/                        # myABI multi-tier app: node provisioning, app server, PG role agent, UF scripts
+zabbix/                       # Zabbix 7.0 server install, API configuration, agent 2 install, Splunk HEC alert script
 itsi/                         # ITSI/ITE-W seeders: demo services/KPIs, glass tables, predictive-history backfill
 splunk/uf-apps/               # TA-dcloud-host, TA-dcloud-proxmox (Universal Forwarder TAs)
 splunk/apps/

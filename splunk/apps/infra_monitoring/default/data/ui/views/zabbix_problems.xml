@@ -1,0 +1,166 @@
+<form version="1.1" theme="dark">
+  <label>Zabbix Problems</label>
+  <description>Every Zabbix problem, recovery and update, pushed to Splunk HEC by zabbix-berlin (index=*_zabbix sourcetype=zabbix:event). Open = latest status of the event is not RESOLVED. Click a row to open it in Zabbix.</description>
+
+  <search id="open">
+    <query>index=*_zabbix sourcetype=zabbix:event
+| stats earliest(_time) as started latest(status) as status latest(severity) as severity max(nseverity) as nsev
+        latest(host) as host latest(host_name) as host_name latest(problem) as problem latest(opdata) as opdata
+        latest(service) as service latest(site) as site latest(zabbix_url) as zabbix_url
+        max(eval(if(acknowledged="true",1,0))) as ack by event_id
+| where status!="RESOLVED"</query>
+    <earliest>$win.earliest$</earliest><latest>$win.latest$</latest>
+    <refresh>30s</refresh><refreshType>delay</refreshType>
+  </search>
+
+  <fieldset submitButton="false" autoRun="true">
+    <input type="time" token="win">
+      <label>Time range</label>
+      <default><earliest>-24h</earliest><latest>now</latest></default>
+    </input>
+    <input type="dropdown" token="site">
+      <label>Site</label>
+      <choice value="*">All</choice>
+      <choice value="berlin">Berlin</choice>
+      <choice value="london">London</choice>
+      <default>*</default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <title>Disaster</title>
+      <single>
+        <search base="open"><query>search site="$site$" | where severity="Disaster" | stats count</query></search>
+        <option name="colorMode">block</option><option name="useColors">1</option>
+        <option name="rangeValues">[0]</option><option name="rangeColors">["0x53a051","0xb2071d"]</option>
+        <option name="underLabel">open problems</option>
+      </single>
+    </panel>
+    <panel>
+      <title>High</title>
+      <single>
+        <search base="open"><query>search site="$site$" | where severity="High" | stats count</query></search>
+        <option name="colorMode">block</option><option name="useColors">1</option>
+        <option name="rangeValues">[0]</option><option name="rangeColors">["0x53a051","0xd93f3c"]</option>
+        <option name="underLabel">open problems</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Average</title>
+      <single>
+        <search base="open"><query>search site="$site$" | where severity="Average" | stats count</query></search>
+        <option name="colorMode">block</option><option name="useColors">1</option>
+        <option name="rangeValues">[0]</option><option name="rangeColors">["0x53a051","0xf1813f"]</option>
+        <option name="underLabel">open problems</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Warning</title>
+      <single>
+        <search base="open"><query>search site="$site$" | where severity="Warning" | stats count</query></search>
+        <option name="colorMode">block</option><option name="useColors">1</option>
+        <option name="rangeValues">[0]</option><option name="rangeColors">["0x53a051","0xf8be34"]</option>
+        <option name="underLabel">open problems</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Information / Not classified</title>
+      <single>
+        <search base="open"><query>search site="$site$" | where nsev&lt;=1 | stats count</query></search>
+        <option name="colorMode">block</option><option name="useColors">1</option>
+        <option name="rangeValues">[0]</option><option name="rangeColors">["0x53a051","0x5a87c5"]</option>
+        <option name="underLabel">open problems</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Open problems (most severe first)</title>
+      <table>
+        <search base="open">
+          <query>search site="$site$"
+| eval Started=strftime(started,"%Y-%m-%d %H:%M:%S"), Age=tostring(now()-started,"duration"), Ack=if(ack=1,"yes","no")
+| sort - nsev, started
+| table Started Age severity host_name host problem opdata service site Ack zabbix_url
+| rename severity as Severity host_name as "Host (CI)" host as "Host label" problem as Problem opdata as "Operational data" service as Service site as Site</query>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">row</option>
+        <format type="color" field="Severity">
+          <colorPalette type="map">{"Disaster":#B2071D,"High":#D93F3C,"Average":#F1813F,"Warning":#F8BE34,"Information":#5A87C5,"Not classified":#708794}</colorPalette>
+        </format>
+        <fields>["Started","Age","Severity","Host (CI)","Host label","Problem","Operational data","Service","Site","Ack"]</fields>
+        <drilldown>
+          <link target="_blank">$row.zabbix_url|n$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Problems raised by severity</title>
+      <chart>
+        <search>
+          <query>index=*_zabbix sourcetype=zabbix:event status=PROBLEM site="$site$"
+| timechart count by severity</query>
+          <earliest>$win.earliest$</earliest><latest>$win.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.fieldColors">{"Disaster":0xB2071D,"High":0xD93F3C,"Average":0xF1813F,"Warning":0xF8BE34,"Information":0x5A87C5,"Not classified":0x708794}</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Time to resolve by severity</title>
+      <table>
+        <search>
+          <query>index=*_zabbix sourcetype=zabbix:event site="$site$"
+| stats min(eval(if(status="PROBLEM",_time,null()))) as s max(eval(if(status="RESOLVED",_time,null()))) as r
+        latest(severity) as severity max(nseverity) as nsev by event_id
+| where isnotnull(s) AND isnotnull(r)
+| eval mins=(r-s)/60
+| stats count as Resolved round(avg(mins),1) as "Avg minutes" round(max(mins),1) as "Max minutes" max(nsev) as nsev by severity
+| sort - nsev | fields - nsev | rename severity as Severity</query>
+          <earliest>$win.earliest$</earliest><latest>$win.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Noisiest hosts</title>
+      <chart>
+        <search>
+          <query>index=*_zabbix sourcetype=zabbix:event status=PROBLEM site="$site$"
+| stats count by host_name | sort - count | head 10</query>
+          <earliest>$win.earliest$</earliest><latest>$win.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Latest events</title>
+      <table>
+        <search>
+          <query>index=*_zabbix sourcetype=zabbix:event site="$site$"
+| eval Time=strftime(_time,"%H:%M:%S")
+| table Time status severity host_name problem update_action update_user
+| rename status as Status severity as Severity host_name as Host problem as Problem update_action as "Update" update_user as "By"
+| head 25</query>
+          <earliest>$win.earliest$</earliest><latest>$win.latest$</latest>
+          <refresh>30s</refresh><refreshType>delay</refreshType>
+        </search>
+        <option name="drilldown">none</option>
+        <format type="color" field="Status">
+          <colorPalette type="map">{"PROBLEM":#D93F3C,"RESOLVED":#53A051,"UPDATE":#5A87C5}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>
