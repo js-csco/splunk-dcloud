@@ -464,16 +464,19 @@ MY_APPS = [("kpsg-nnv-40401", "myABI-LOAS-40401-PRD", "198.18.3.61"),
 MY_LISTENER = ("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD", "198.18.3.65")
 MY_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD", "198.18.3.66"),
           ("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD", "198.18.3.67")]
-TEAL = "#1f7a8c"
-NEUTRAL_BG = [{"from": -1e12, "value": "#1f4e6b"}]
+# status text colors for the myABI table (status is colored text / borders on dark cards)
+S_GREEN, S_AMBER, S_RED, S_TEAL = "#3ddc97", "#ffb547", "#ff5d6c", "#4cc9f0"
+M_BG, M_CARD, M_ZONE, M_EDGE, M_LINK = "#060a13", "#0e1626", "#0b1220", "#1c2840", "#2c3d5c"
+NEUTRAL_C = [{"from": -1e12, "value": "#9db8ff"}]
 # 0 = all down (red), partial = degraded (amber), 100 = all up (green)
-HA_BG = [{"to": 1, "value": RED}, {"from": 1, "to": 100, "value": AMBER}, {"from": 100, "value": GREEN}]
+HA_C = [{"to": 1, "value": S_RED}, {"from": 1, "to": 100, "value": S_AMBER}, {"from": 100, "value": S_GREEN}]
+UP_C = [{"to": 50, "value": S_RED}, {"from": 50, "value": S_GREEN}]
 # down 0, stale primary / unknown 50, standby 80, primary 100
-DB_BG = [{"to": 30, "value": RED}, {"from": 30, "to": 70, "value": AMBER},
-         {"from": 70, "to": 100, "value": TEAL}, {"from": 100, "value": GREEN}]
-LAT_BG = [{"to": 500, "value": GREEN}, {"from": 500, "to": 1500, "value": AMBER}, {"from": 1500, "value": RED}]
-ERR_BG = [{"to": 5, "value": GREEN}, {"from": 5, "to": 20, "value": AMBER}, {"from": 20, "value": RED}]
-LAG_BG = [{"to": 16, "value": GREEN}, {"from": 16, "to": 64, "value": AMBER}, {"from": 64, "value": RED}]
+DB_C = [{"to": 30, "value": S_RED}, {"from": 30, "to": 70, "value": S_AMBER},
+        {"from": 70, "to": 100, "value": S_TEAL}, {"from": 100, "value": S_GREEN}]
+LAT_C = [{"to": 500, "value": S_GREEN}, {"from": 500, "to": 1500, "value": S_AMBER}, {"from": 1500, "value": S_RED}]
+ERR_C = [{"to": 5, "value": S_GREEN}, {"from": 5, "to": 20, "value": S_AMBER}, {"from": 20, "value": S_RED}]
+LAG_C = [{"to": 16, "value": S_GREEN}, {"from": 16, "to": 64, "value": S_AMBER}, {"from": 64, "value": S_RED}]
 
 
 def _probe_stats(host):
@@ -557,20 +560,81 @@ def myabi_data_sources():
     return ds
 
 
-def _hconnect(viz, st, cid, p, c, midx):
-    """Orthogonal connector from parent right-middle p=(rx,cy) to child
+_DYN = "> primary | seriesByName('v') | rangeValue(c)"
+
+
+def dyn_rect(dsid, ctx, fill=None, stroke=None, sw=0, opacity=1.0, rounding=0):
+    """Rectangle whose fill and/or stroke follows the status of data source dsid.
+    Pass fill/stroke="dyn" for the data-driven color, a hex for a static one."""
+    o = {"fillOpacity": opacity, "strokeWidth": sw}
+    o["fillColor"] = _DYN if fill == "dyn" else (fill or M_CARD)
+    o["strokeColor"] = _DYN if stroke == "dyn" else (stroke or o["fillColor"])
+    if rounding:
+        o["rounding"] = rounding
+    return {"type": "splunk.rectangle", "options": o,
+            "context": {"c": ctx}, "dataSources": {"primary": dsid}}
+
+
+def text(t, color=DIM, size="small"):
+    return {"type": "splunk.markdown", "options": {"markdown": t, "fontColor": color, "fontSize": size}}
+
+
+def sv_text(under, dsid, ctx, font, unit=None):
+    """Single value with no fill: the status drives the text color, not the tile."""
+    o = {"majorValue": "> primary | seriesByName('status')",
+         "majorColor": _DYN, "backgroundColor": "transparent",
+         "majorFontSize": font, "sparklineDisplay": "off", "numberPrecision": 0,
+         "underLabel": under, "underLabelFontSize": 13, "unitPosition": "after"}
+    if unit:
+        o["unit"] = unit
+    return {"type": "splunk.singlevalue", "options": o,
+            "context": {"c": ctx}, "dataSources": {"primary": dsid}, "title": under}
+
+
+def card(viz, st, cid, box, dsid, ctx, kicker, under, font, unit=None, side=None):
+    """Glass card: soft status glow, status-colored border + accent bar, a small
+    kicker line and the live value. side=(label, dsid, ctx) adds a right column."""
+    x, y, w, h = box
+    viz[cid + "_glow"] = dyn_rect(dsid, ctx, fill="dyn", opacity=0.10, rounding=24)
+    st.append(pos(cid + "_glow", x - 8, y - 8, w + 16, h + 16))
+    viz[cid + "_base"] = dyn_rect(dsid, ctx, fill=M_CARD, stroke="dyn", sw=2, rounding=16)
+    st.append(pos(cid + "_base", x, y, w, h))
+    viz[cid + "_bar"] = dyn_rect(dsid, ctx, fill="dyn", rounding=2)
+    st.append(pos(cid + "_bar", x + 10, y + 18, 4, h - 36))
+    viz[cid + "_k"] = text(kicker)
+    st.append(pos(cid + "_k", x + 26, y + 10, w - 40, 26))
+    main_w = w - 36 if not side else w - 150
+    viz[cid] = sv_text(under, dsid, ctx, font, unit=unit)
+    st.append(pos(cid, x + 22, y + 34, main_w, h - 40))
+    if side:
+        slabel, sds, sctx = side
+        viz[cid + "_div"] = rect(M_EDGE, 1.0)
+        st.append(pos(cid + "_div", x + w - 124, y + 22, 1, h - 44))
+        viz[cid + "_side"] = sv_text(slabel, sds, sctx, 26)
+        st.append(pos(cid + "_side", x + w - 118, y + 34, 106, h - 40))
+
+
+def _hconnect(viz, st, cid, p, c, midx, color=M_LINK):
+    """Orthogonal 2px connector from parent right-middle p=(rx,cy) to child
     left-middle c=(lx,cy), routed through vertical band midx."""
     px, py = p
     cx, cy = c
-    segs = [(px, py - 1, midx - px, 3),
-            (midx - 1, min(py, cy) - 1, 3, abs(cy - py) + 3),
-            (midx, cy - 1, cx - midx, 3)]
+    segs = [(px, py - 1, midx - px, 2),
+            (midx - 1, min(py, cy) - 1, 2, abs(cy - py) + 2),
+            (midx, cy - 1, cx - midx, 2)]
     for i, (x, y, w, h) in enumerate(segs):
         if w <= 0 or h <= 0:
             continue
         vid = "%s_%d" % (cid, i)
-        viz[vid] = rect(LINE, 1.0, LINE, 0)
+        viz[vid] = rect(color, 1.0, color, 0)
         st.append(pos(vid, x, y, w, h))
+
+
+def _chip(viz, st, cid, label, x, y, w=86):
+    viz[cid + "_bg"] = rect(M_BG, 1.0, M_LINK, 1, 10)
+    st.append(pos(cid + "_bg", x, y, w, 24))
+    viz[cid] = text(label, S_TEAL, "extraSmall")
+    st.append(pos(cid, x + 10, y + 2, w - 14, 22))
 
 
 def build_myabi():
@@ -578,93 +642,107 @@ def build_myabi():
     viz, st = {}, []
     W, H = 1920, 1080
 
-    viz["bg_canvas"] = rect("#0a0e16", 1.0)
+    viz["bg_canvas"] = rect(M_BG, 1.0)
     st.append(pos("bg_canvas", 0, 0, W, H))
+    # faint blueprint grid
+    for i, gx in enumerate(range(60, W, 60)):
+        viz["grid_v%d" % i] = rect("#5b7bb0", 0.04)
+        st.append(pos("grid_v%d" % i, gx, 0, 1, H))
+    for i, gy in enumerate(range(60, H, 60)):
+        viz["grid_h%d" % i] = rect("#5b7bb0", 0.04)
+        st.append(pos("grid_h%d" % i, 0, gy, W, 1))
+    # tri-color top rule
+    for i, (c, x0, x1) in enumerate([(LIME, 0, 640), (S_TEAL, 640, 1280), ("#8b6cff", 1280, W)]):
+        viz["rule_%d" % i] = rect(c, 1.0)
+        st.append(pos("rule_%d" % i, x0, 0, x1 - x0, 4))
 
-    viz["hdr"] = md("<div style='font:800 26px Inter,sans-serif;color:%s'>myABI &mdash; Application Health</div>"
-                    "<div style='font:600 13px monospace;color:%s;letter-spacing:.12em'>BERLIN &middot; "
-                    "VIP &rarr; APP SERVERS &rarr; PG LISTENER &rarr; POSTGRESQL CLUSTER</div>" % (INK, DIM))
-    st.append(pos("hdr", 60, 30, 1100, 90))
+    viz["hdr_k"] = text("BERLIN  ·  BUSINESS SERVICE  ·  LIVE", S_TEAL, "small")
+    st.append(pos("hdr_k", 64, 30, 700, 26))
+    viz["hdr_t"] = text("# myABI Application Health", INK, "extraLarge")
+    st.append(pos("hdr_t", 64, 54, 1000, 64))
+    viz["hdr_s"] = text("NetScaler VIP  →  4 application servers  →  PostgreSQL listener  →  primary + streaming standby",
+                        DIM, "default")
+    st.append(pos("hdr_s", 64, 118, 1200, 30))
     viz["mark"] = mark_img(MARK_URL)
-    st.append(pos("mark", 1420, 45, 440, 60))
+    st.append(pos("mark", 1500, 50, 360, 50))
 
-    # KPI strip: end-to-end hero + service KPIs
-    viz["viz_m_e2e"] = sv("%s myABI END-TO-END" % IC["app"], "ds_m_e2e", REACH_BG, font=44)
-    st.append(pos("viz_m_e2e", 60, 135, 380, 130))
-    strip = [("E2E latency", "ds_m_lat", LAT_BG, "ms"),
-             ("VIP requests", "ds_m_req", NEUTRAL_BG, None),
-             ("VIP 5xx rate", "ds_m_err", ERR_BG, "%"),
-             ("Case writes failing", "ds_m_writes", ERR_BG, "%"),
-             ("Replication lag", "ds_m_lag", LAG_BG, "MB")]
-    kx, kw, kgap = 470, 262, 16
-    for i, (label, dsid, ctx, unit) in enumerate(strip):
-        vid = "viz_m_kpi_%d" % i
-        viz[vid] = sv(label, dsid, ctx, font=30, unit=unit)
-        st.append(pos(vid, kx + i * (kw + kgap), 135, kw, 130))
+    # KPI strip
+    card(viz, st, "m_e2e", (64, 172, 400, 124), "ds_m_e2e", UP_C, "END-TO-END  ·  /healthz via VIP",
+         "VIP → app → listener → writable primary", 48)
+    strip = [("LATENCY", "ds_m_lat", LAT_C, "ms", "avg end-to-end"),
+             ("REQUESTS", "ds_m_req", NEUTRAL_C, None, "through the VIP"),
+             ("5XX RATE", "ds_m_err", ERR_C, "%", "VIP responses"),
+             ("FAILED WRITES", "ds_m_writes", ERR_C, "%", "case creates"),
+             ("REPLICATION LAG", "ds_m_lag", LAG_C, "MB", "primary → standby")]
+    kx, kw, kgap = 492, 256, 18
+    for i, (k, dsid, ctx, unit, under) in enumerate(strip):
+        card(viz, st, "m_kpi%d" % i, (kx + i * (kw + kgap), 172, kw, 124), dsid, ctx, k, under, 36, unit=unit)
 
-    # column headings
-    for i, (x, w, text) in enumerate([(90, 300, "NETSCALER VIP"), (520, 420, "APPLIKATIONS-SERVER"),
-                                      (1030, 300, "POSTGRESQL LISTENER"), (1420, 440, "POSTGRESQL DATENBANK")]):
-        vid = "col_%d" % i
-        viz[vid] = md("<div style='font:700 14px monospace;color:%s;letter-spacing:.12em'>%s</div>" % (DIM, text))
-        st.append(pos(vid, x, 300, w, 30))
+    # tier zones; the zone border follows the tier's own health
+    viz["zone_pool"] = dyn_rect("ds_m_pool", HA_C, fill=M_ZONE, stroke="dyn", sw=1, opacity=0.85, rounding=22)
+    st.append(pos("zone_pool", 500, 340, 440, 600))
+    viz["zone_pool_k"] = text("APPLIKATIONS-SERVER", DIM)
+    st.append(pos("zone_pool_k", 522, 352, 200, 26))
+    viz["viz_m_pool"] = sv_text("", "ds_m_pool", HA_C, 20)
+    st.append(pos("viz_m_pool", 740, 346, 190, 50))
 
-    # zones for the two redundant tiers
-    viz["zone_pool"] = rect("#12303a", 0.35, "#1f6f8b", 2, 14)
-    st.append(pos("zone_pool", 520, 340, 420, 600))
-    viz["zone_cluster"] = rect("#2a2438", 0.35, "#7a5cff", 2, 14)
-    st.append(pos("zone_cluster", 1420, 340, 440, 600))
+    viz["zone_cluster"] = dyn_rect("ds_m_cluster", HA_C, fill=M_ZONE, stroke="dyn", sw=1, opacity=0.85, rounding=22)
+    st.append(pos("zone_cluster", 1440, 340, 416, 600))
+    viz["zone_cluster_k"] = text("POSTGRESQL DATENBANK", DIM)
+    st.append(pos("zone_cluster_k", 1462, 352, 200, 26))
+    viz["viz_m_cluster"] = sv_text("", "ds_m_cluster", HA_C, 16)
+    st.append(pos("viz_m_cluster", 1656, 346, 190, 50))
 
-    vip_box = (90, 575, 300, 130)
-    lst_box = (1030, 575, 300, 130)
-    app_y = [470 + i * 115 for i in range(len(MY_APPS))]
-    db_y = [490, 700]
+    vip_box = (64, 560, 330, 150)
+    lst_box = (1030, 560, 330, 150)
+    app_y = [410 + i * 128 for i in range(len(MY_APPS))]
+    db_y = [420, 720]
+    mid = 635
 
-    # connectors (under the tiles)
+    # connectors + port chips (drawn under the cards)
     for i, y in enumerate(app_y):
-        _hconnect(viz, st, "c_vip_app%d" % i, (vip_box[0] + vip_box[2], 640), (540, y + 50), 465)
-    _hconnect(viz, st, "c_pool_lst", (940, 640), (lst_box[0], 640), 985)
+        _hconnect(viz, st, "c_vip_app%d" % i, (vip_box[0] + vip_box[2], mid), (520, y + 55), 457)
+    _hconnect(viz, st, "c_pool_lst", (940, mid), (lst_box[0], mid), 985)
     for i, y in enumerate(db_y):
-        _hconnect(viz, st, "c_lst_db%d" % i, (lst_box[0] + lst_box[2], 640), (1440, y + 75), 1385)
+        _hconnect(viz, st, "c_lst_db%d" % i, (lst_box[0] + lst_box[2], mid), (1460, y + 90), 1410)
+    _chip(viz, st, "chip_80", "users :80", 120, 520, 96)
+    _chip(viz, st, "chip_8080", ":8080", 410, 600, 70)
+    _chip(viz, st, "chip_5432", ":5432", 950, 600, 70)
+    _chip(viz, st, "chip_prim", "→ primary", 1364, 600, 92)
+    # WAL streaming link between the two DB nodes
+    viz["wal_link"] = rect(S_TEAL, 0.5)
+    st.append(pos("wal_link", 1647, db_y[0] + 180, 2, db_y[1] - db_y[0] - 180))
+    _chip(viz, st, "chip_wal", "WAL streaming", 1660, db_y[0] + 228, 126)
 
     vh, vci, vip = MY_VIP
-    viz["viz_m_vip"] = sv("%s %s · %s" % (IC["net"], vci, vip), "ds_m_vip", HA_BG, font=26)
-    st.append(pos("viz_m_vip", *vip_box))
-
-    viz["viz_m_pool"] = sv("App Server Pool (round robin)", "ds_m_pool", HA_BG, font=26)
-    st.append(pos("viz_m_pool", 540, 360, 380, 90))
+    card(viz, st, "m_vip", vip_box, "ds_m_vip", HA_C, "NETSCALER VIP  ·  HAProxy", "%s · %s" % (vci, vip), 28)
     for i, ((h, ci, ip), y) in enumerate(zip(MY_APPS, app_y)):
-        viz["viz_m_app%d" % i] = sv("%s %s · %s" % (IC["srv"], ci, ip), "ds_m_app%d" % i, REACH_BG, font=24)
-        st.append(pos("viz_m_app%d" % i, 540, y, 260, 100))
-        viz["viz_m_app%d_req" % i] = sv("req 5m", "ds_m_app%d_req" % i, NEUTRAL_BG, font=22)
-        st.append(pos("viz_m_app%d_req" % i, 812, y, 108, 100))
-
+        card(viz, st, "m_app%d" % i, (520, y, 400, 110), "ds_m_app%d" % i, UP_C,
+             "APP SERVER %d  ·  %s" % (i + 1, ip), ci, 30,
+             side=("req · 5m", "ds_m_app%d_req" % i, NEUTRAL_C))
     lh, lci, lip = MY_LISTENER
-    viz["viz_m_listener"] = sv("%s %s · %s" % (IC["net"], lci, lip), "ds_m_listener", HA_BG, font=22)
-    st.append(pos("viz_m_listener", *lst_box))
-
-    viz["viz_m_cluster"] = sv("PostgreSQL Cluster (streaming replication)", "ds_m_cluster", HA_BG, font=24)
-    st.append(pos("viz_m_cluster", 1440, 360, 400, 90))
+    card(viz, st, "m_listener", lst_box, "ds_m_listener", HA_C, "POSTGRESQL LISTENER  ·  HAProxy",
+         "%s · %s" % (lci, lip), 22)
     for i, ((h, ci, ip), y) in enumerate(zip(MY_DBS, db_y)):
-        viz["viz_m_db%d" % i] = sv("%s %s · %s" % (IC["db"], ci, ip), "ds_m_db%d" % i, DB_BG, font=30)
-        st.append(pos("viz_m_db%d" % i, 1440, y, 270, 150))
-        viz["viz_m_db%d_conn" % i] = sv("connections", "ds_m_db%d_conn" % i, NEUTRAL_BG, font=24)
-        st.append(pos("viz_m_db%d_conn" % i, 1722, y, 118, 150))
+        card(viz, st, "m_db%d" % i, (1460, y, 376, 180), "ds_m_db%d" % i, DB_C,
+             "DB NODE %d  ·  %s" % (i + 1, ip), ci, 34,
+             side=("connections", "ds_m_db%d_conn" % i, NEUTRAL_C))
 
-    viz["hv_lbl"] = md("<div style='font:600 13px monospace;color:%s;letter-spacing:.1em'>ALL 8 LXCs RUN ON</div>" % DIM)
-    st.append(pos("hv_lbl", 560, 985, 220, 30))
-    viz["viz_m_proxmox"] = sv("%s Proxmox Hypervisor · proxmox-berlin" % IC["hv"], "ds_m_proxmox", REACH_BG, font=24)
-    st.append(pos("viz_m_proxmox", 780, 960, 420, 90))
-    viz["legend"] = md("<div style='font:500 12px monospace;color:%s;line-height:1.6'>"
-                       "<span style='color:%s'>&#9632;</span> up / primary &nbsp; "
-                       "<span style='color:%s'>&#9632;</span> standby &nbsp; "
-                       "<span style='color:%s'>&#9632;</span> degraded / stale &nbsp; "
-                       "<span style='color:%s'>&#9632;</span> down</div>" % (DIM, GREEN, TEAL, AMBER, RED))
-    st.append(pos("legend", 1300, 985, 560, 40))
+    # footer: hypervisor + legend
+    card(viz, st, "m_proxmox", (64, 962, 460, 100), "ds_m_proxmox", UP_C,
+         "HYPERVISOR  ·  ALL 8 LXCs", "proxmox-berlin · 198.18.3.11", 22)
+    lx = 1240
+    for i, (c, label) in enumerate([(S_GREEN, "up / primary"), (S_TEAL, "standby"),
+                                    (S_AMBER, "degraded / stale"), (S_RED, "down")]):
+        viz["lg_dot%d" % i] = rect(c, 1.0, c, 0, 99)
+        st.append(pos("lg_dot%d" % i, lx, 1008, 12, 12))
+        viz["lg_txt%d" % i] = text(label, DIM, "small")
+        st.append(pos("lg_txt%d" % i, lx + 20, 1000, 140, 26))
+        lx += 40 + 9 * len(label)
 
     return wrap("dCloud - myABI Application",
                 "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. "
-                "Tiles are live; DB tiles show the current replication role.",
+                "Cards are live; DB cards show the current replication role.",
                 W, H, st, viz, ds, label="myABI")
 
 

@@ -1,6 +1,6 @@
 {
   "title": "dCloud - myABI Application",
-  "description": "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. Tiles are live; DB tiles show the current replication role.",
+  "description": "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. Cards are live; DB cards show the current replication role.",
   "defaults": {
     "dataSources": {
       "global": {
@@ -50,263 +50,1033 @@
             }
           },
           {
-            "item": "hdr",
+            "item": "grid_v0",
             "type": "block",
             "position": {
               "x": 60,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v1",
+            "type": "block",
+            "position": {
+              "x": 120,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v2",
+            "type": "block",
+            "position": {
+              "x": 180,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v3",
+            "type": "block",
+            "position": {
+              "x": 240,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v4",
+            "type": "block",
+            "position": {
+              "x": 300,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v5",
+            "type": "block",
+            "position": {
+              "x": 360,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v6",
+            "type": "block",
+            "position": {
+              "x": 420,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v7",
+            "type": "block",
+            "position": {
+              "x": 480,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v8",
+            "type": "block",
+            "position": {
+              "x": 540,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v9",
+            "type": "block",
+            "position": {
+              "x": 600,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v10",
+            "type": "block",
+            "position": {
+              "x": 660,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v11",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v12",
+            "type": "block",
+            "position": {
+              "x": 780,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v13",
+            "type": "block",
+            "position": {
+              "x": 840,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v14",
+            "type": "block",
+            "position": {
+              "x": 900,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v15",
+            "type": "block",
+            "position": {
+              "x": 960,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v16",
+            "type": "block",
+            "position": {
+              "x": 1020,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v17",
+            "type": "block",
+            "position": {
+              "x": 1080,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v18",
+            "type": "block",
+            "position": {
+              "x": 1140,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v19",
+            "type": "block",
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v20",
+            "type": "block",
+            "position": {
+              "x": 1260,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v21",
+            "type": "block",
+            "position": {
+              "x": 1320,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v22",
+            "type": "block",
+            "position": {
+              "x": 1380,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v23",
+            "type": "block",
+            "position": {
+              "x": 1440,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v24",
+            "type": "block",
+            "position": {
+              "x": 1500,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v25",
+            "type": "block",
+            "position": {
+              "x": 1560,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v26",
+            "type": "block",
+            "position": {
+              "x": 1620,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v27",
+            "type": "block",
+            "position": {
+              "x": 1680,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v28",
+            "type": "block",
+            "position": {
+              "x": 1740,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v29",
+            "type": "block",
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_v30",
+            "type": "block",
+            "position": {
+              "x": 1860,
+              "y": 0,
+              "w": 1,
+              "h": 1080
+            }
+          },
+          {
+            "item": "grid_h0",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 60,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h1",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 120,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h2",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 180,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h3",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 240,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h4",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 300,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h5",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 360,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h6",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 420,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h7",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 480,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h8",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 540,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h9",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 600,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h10",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 660,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h11",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 720,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h12",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 780,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h13",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 840,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h14",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 900,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h15",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 960,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "grid_h16",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 1020,
+              "w": 1920,
+              "h": 1
+            }
+          },
+          {
+            "item": "rule_0",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 640,
+              "h": 4
+            }
+          },
+          {
+            "item": "rule_1",
+            "type": "block",
+            "position": {
+              "x": 640,
+              "y": 0,
+              "w": 640,
+              "h": 4
+            }
+          },
+          {
+            "item": "rule_2",
+            "type": "block",
+            "position": {
+              "x": 1280,
+              "y": 0,
+              "w": 640,
+              "h": 4
+            }
+          },
+          {
+            "item": "hdr_k",
+            "type": "block",
+            "position": {
+              "x": 64,
               "y": 30,
-              "w": 1100,
-              "h": 90
+              "w": 700,
+              "h": 26
+            }
+          },
+          {
+            "item": "hdr_t",
+            "type": "block",
+            "position": {
+              "x": 64,
+              "y": 54,
+              "w": 1000,
+              "h": 64
+            }
+          },
+          {
+            "item": "hdr_s",
+            "type": "block",
+            "position": {
+              "x": 64,
+              "y": 118,
+              "w": 1200,
+              "h": 30
             }
           },
           {
             "item": "mark",
             "type": "block",
             "position": {
-              "x": 1420,
-              "y": 45,
-              "w": 440,
-              "h": 60
+              "x": 1500,
+              "y": 50,
+              "w": 360,
+              "h": 50
             }
           },
           {
-            "item": "viz_m_e2e",
+            "item": "m_e2e_glow",
             "type": "block",
             "position": {
-              "x": 60,
-              "y": 135,
-              "w": 380,
-              "h": 130
+              "x": 56,
+              "y": 164,
+              "w": 416,
+              "h": 140
             }
           },
           {
-            "item": "viz_m_kpi_0",
+            "item": "m_e2e_base",
             "type": "block",
             "position": {
-              "x": 470,
-              "y": 135,
-              "w": 262,
-              "h": 130
+              "x": 64,
+              "y": 172,
+              "w": 400,
+              "h": 124
             }
           },
           {
-            "item": "viz_m_kpi_1",
+            "item": "m_e2e_bar",
             "type": "block",
             "position": {
-              "x": 748,
-              "y": 135,
-              "w": 262,
-              "h": 130
+              "x": 74,
+              "y": 190,
+              "w": 4,
+              "h": 88
             }
           },
           {
-            "item": "viz_m_kpi_2",
-            "type": "block",
-            "position": {
-              "x": 1026,
-              "y": 135,
-              "w": 262,
-              "h": 130
-            }
-          },
-          {
-            "item": "viz_m_kpi_3",
-            "type": "block",
-            "position": {
-              "x": 1304,
-              "y": 135,
-              "w": 262,
-              "h": 130
-            }
-          },
-          {
-            "item": "viz_m_kpi_4",
-            "type": "block",
-            "position": {
-              "x": 1582,
-              "y": 135,
-              "w": 262,
-              "h": 130
-            }
-          },
-          {
-            "item": "col_0",
+            "item": "m_e2e_k",
             "type": "block",
             "position": {
               "x": 90,
-              "y": 300,
-              "w": 300,
-              "h": 30
+              "y": 182,
+              "w": 360,
+              "h": 26
             }
           },
           {
-            "item": "col_1",
+            "item": "m_e2e",
             "type": "block",
             "position": {
-              "x": 520,
-              "y": 300,
-              "w": 420,
-              "h": 30
+              "x": 86,
+              "y": 206,
+              "w": 364,
+              "h": 84
             }
           },
           {
-            "item": "col_2",
+            "item": "m_kpi0_glow",
             "type": "block",
             "position": {
-              "x": 1030,
-              "y": 300,
-              "w": 300,
-              "h": 30
+              "x": 484,
+              "y": 164,
+              "w": 272,
+              "h": 140
             }
           },
           {
-            "item": "col_3",
+            "item": "m_kpi0_base",
             "type": "block",
             "position": {
-              "x": 1420,
-              "y": 300,
-              "w": 440,
-              "h": 30
+              "x": 492,
+              "y": 172,
+              "w": 256,
+              "h": 124
+            }
+          },
+          {
+            "item": "m_kpi0_bar",
+            "type": "block",
+            "position": {
+              "x": 502,
+              "y": 190,
+              "w": 4,
+              "h": 88
+            }
+          },
+          {
+            "item": "m_kpi0_k",
+            "type": "block",
+            "position": {
+              "x": 518,
+              "y": 182,
+              "w": 216,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_kpi0",
+            "type": "block",
+            "position": {
+              "x": 514,
+              "y": 206,
+              "w": 220,
+              "h": 84
+            }
+          },
+          {
+            "item": "m_kpi1_glow",
+            "type": "block",
+            "position": {
+              "x": 758,
+              "y": 164,
+              "w": 272,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_kpi1_base",
+            "type": "block",
+            "position": {
+              "x": 766,
+              "y": 172,
+              "w": 256,
+              "h": 124
+            }
+          },
+          {
+            "item": "m_kpi1_bar",
+            "type": "block",
+            "position": {
+              "x": 776,
+              "y": 190,
+              "w": 4,
+              "h": 88
+            }
+          },
+          {
+            "item": "m_kpi1_k",
+            "type": "block",
+            "position": {
+              "x": 792,
+              "y": 182,
+              "w": 216,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_kpi1",
+            "type": "block",
+            "position": {
+              "x": 788,
+              "y": 206,
+              "w": 220,
+              "h": 84
+            }
+          },
+          {
+            "item": "m_kpi2_glow",
+            "type": "block",
+            "position": {
+              "x": 1032,
+              "y": 164,
+              "w": 272,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_kpi2_base",
+            "type": "block",
+            "position": {
+              "x": 1040,
+              "y": 172,
+              "w": 256,
+              "h": 124
+            }
+          },
+          {
+            "item": "m_kpi2_bar",
+            "type": "block",
+            "position": {
+              "x": 1050,
+              "y": 190,
+              "w": 4,
+              "h": 88
+            }
+          },
+          {
+            "item": "m_kpi2_k",
+            "type": "block",
+            "position": {
+              "x": 1066,
+              "y": 182,
+              "w": 216,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_kpi2",
+            "type": "block",
+            "position": {
+              "x": 1062,
+              "y": 206,
+              "w": 220,
+              "h": 84
+            }
+          },
+          {
+            "item": "m_kpi3_glow",
+            "type": "block",
+            "position": {
+              "x": 1306,
+              "y": 164,
+              "w": 272,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_kpi3_base",
+            "type": "block",
+            "position": {
+              "x": 1314,
+              "y": 172,
+              "w": 256,
+              "h": 124
+            }
+          },
+          {
+            "item": "m_kpi3_bar",
+            "type": "block",
+            "position": {
+              "x": 1324,
+              "y": 190,
+              "w": 4,
+              "h": 88
+            }
+          },
+          {
+            "item": "m_kpi3_k",
+            "type": "block",
+            "position": {
+              "x": 1340,
+              "y": 182,
+              "w": 216,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_kpi3",
+            "type": "block",
+            "position": {
+              "x": 1336,
+              "y": 206,
+              "w": 220,
+              "h": 84
+            }
+          },
+          {
+            "item": "m_kpi4_glow",
+            "type": "block",
+            "position": {
+              "x": 1580,
+              "y": 164,
+              "w": 272,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_kpi4_base",
+            "type": "block",
+            "position": {
+              "x": 1588,
+              "y": 172,
+              "w": 256,
+              "h": 124
+            }
+          },
+          {
+            "item": "m_kpi4_bar",
+            "type": "block",
+            "position": {
+              "x": 1598,
+              "y": 190,
+              "w": 4,
+              "h": 88
+            }
+          },
+          {
+            "item": "m_kpi4_k",
+            "type": "block",
+            "position": {
+              "x": 1614,
+              "y": 182,
+              "w": 216,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_kpi4",
+            "type": "block",
+            "position": {
+              "x": 1610,
+              "y": 206,
+              "w": 220,
+              "h": 84
             }
           },
           {
             "item": "zone_pool",
             "type": "block",
             "position": {
-              "x": 520,
-              "y": 340,
-              "w": 420,
-              "h": 600
-            }
-          },
-          {
-            "item": "zone_cluster",
-            "type": "block",
-            "position": {
-              "x": 1420,
+              "x": 500,
               "y": 340,
               "w": 440,
               "h": 600
             }
           },
           {
+            "item": "zone_pool_k",
+            "type": "block",
+            "position": {
+              "x": 522,
+              "y": 352,
+              "w": 200,
+              "h": 26
+            }
+          },
+          {
+            "item": "viz_m_pool",
+            "type": "block",
+            "position": {
+              "x": 740,
+              "y": 346,
+              "w": 190,
+              "h": 50
+            }
+          },
+          {
+            "item": "zone_cluster",
+            "type": "block",
+            "position": {
+              "x": 1440,
+              "y": 340,
+              "w": 416,
+              "h": 600
+            }
+          },
+          {
+            "item": "zone_cluster_k",
+            "type": "block",
+            "position": {
+              "x": 1462,
+              "y": 352,
+              "w": 200,
+              "h": 26
+            }
+          },
+          {
+            "item": "viz_m_cluster",
+            "type": "block",
+            "position": {
+              "x": 1656,
+              "y": 346,
+              "w": 190,
+              "h": 50
+            }
+          },
+          {
             "item": "c_vip_app0_0",
             "type": "block",
             "position": {
-              "x": 390,
-              "y": 639,
-              "w": 75,
-              "h": 3
+              "x": 394,
+              "y": 634,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app0_1",
             "type": "block",
             "position": {
-              "x": 464,
-              "y": 519,
-              "w": 3,
-              "h": 123
+              "x": 456,
+              "y": 464,
+              "w": 2,
+              "h": 172
             }
           },
           {
             "item": "c_vip_app0_2",
             "type": "block",
             "position": {
-              "x": 465,
-              "y": 519,
-              "w": 75,
-              "h": 3
+              "x": 457,
+              "y": 464,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app1_0",
             "type": "block",
             "position": {
-              "x": 390,
-              "y": 639,
-              "w": 75,
-              "h": 3
+              "x": 394,
+              "y": 634,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app1_1",
             "type": "block",
             "position": {
-              "x": 464,
-              "y": 634,
-              "w": 3,
-              "h": 8
+              "x": 456,
+              "y": 592,
+              "w": 2,
+              "h": 44
             }
           },
           {
             "item": "c_vip_app1_2",
             "type": "block",
             "position": {
-              "x": 465,
-              "y": 634,
-              "w": 75,
-              "h": 3
+              "x": 457,
+              "y": 592,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app2_0",
             "type": "block",
             "position": {
-              "x": 390,
-              "y": 639,
-              "w": 75,
-              "h": 3
+              "x": 394,
+              "y": 634,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app2_1",
             "type": "block",
             "position": {
-              "x": 464,
-              "y": 639,
-              "w": 3,
-              "h": 113
+              "x": 456,
+              "y": 634,
+              "w": 2,
+              "h": 88
             }
           },
           {
             "item": "c_vip_app2_2",
             "type": "block",
             "position": {
-              "x": 465,
-              "y": 749,
-              "w": 75,
-              "h": 3
+              "x": 457,
+              "y": 720,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app3_0",
             "type": "block",
             "position": {
-              "x": 390,
-              "y": 639,
-              "w": 75,
-              "h": 3
+              "x": 394,
+              "y": 634,
+              "w": 63,
+              "h": 2
             }
           },
           {
             "item": "c_vip_app3_1",
             "type": "block",
             "position": {
-              "x": 464,
-              "y": 639,
-              "w": 3,
-              "h": 228
+              "x": 456,
+              "y": 634,
+              "w": 2,
+              "h": 216
             }
           },
           {
             "item": "c_vip_app3_2",
             "type": "block",
             "position": {
-              "x": 465,
-              "y": 864,
-              "w": 75,
-              "h": 3
+              "x": 457,
+              "y": 848,
+              "w": 63,
+              "h": 2
             }
           },
           {
@@ -314,9 +1084,9 @@
             "type": "block",
             "position": {
               "x": 940,
-              "y": 639,
+              "y": 634,
               "w": 45,
-              "h": 3
+              "h": 2
             }
           },
           {
@@ -324,9 +1094,9 @@
             "type": "block",
             "position": {
               "x": 984,
-              "y": 639,
-              "w": 3,
-              "h": 3
+              "y": 634,
+              "w": 2,
+              "h": 2
             }
           },
           {
@@ -334,259 +1104,829 @@
             "type": "block",
             "position": {
               "x": 985,
-              "y": 639,
+              "y": 634,
               "w": 45,
-              "h": 3
+              "h": 2
             }
           },
           {
             "item": "c_lst_db0_0",
             "type": "block",
             "position": {
-              "x": 1330,
-              "y": 639,
-              "w": 55,
-              "h": 3
+              "x": 1360,
+              "y": 634,
+              "w": 50,
+              "h": 2
             }
           },
           {
             "item": "c_lst_db0_1",
             "type": "block",
             "position": {
-              "x": 1384,
-              "y": 564,
-              "w": 3,
-              "h": 78
+              "x": 1409,
+              "y": 509,
+              "w": 2,
+              "h": 127
             }
           },
           {
             "item": "c_lst_db0_2",
             "type": "block",
             "position": {
-              "x": 1385,
-              "y": 564,
-              "w": 55,
-              "h": 3
+              "x": 1410,
+              "y": 509,
+              "w": 50,
+              "h": 2
             }
           },
           {
             "item": "c_lst_db1_0",
             "type": "block",
             "position": {
-              "x": 1330,
-              "y": 639,
-              "w": 55,
-              "h": 3
+              "x": 1360,
+              "y": 634,
+              "w": 50,
+              "h": 2
             }
           },
           {
             "item": "c_lst_db1_1",
             "type": "block",
             "position": {
-              "x": 1384,
-              "y": 639,
-              "w": 3,
-              "h": 138
+              "x": 1409,
+              "y": 634,
+              "w": 2,
+              "h": 177
             }
           },
           {
             "item": "c_lst_db1_2",
             "type": "block",
             "position": {
-              "x": 1385,
-              "y": 774,
-              "w": 55,
-              "h": 3
+              "x": 1410,
+              "y": 809,
+              "w": 50,
+              "h": 2
             }
           },
           {
-            "item": "viz_m_vip",
+            "item": "chip_80_bg",
+            "type": "block",
+            "position": {
+              "x": 120,
+              "y": 520,
+              "w": 96,
+              "h": 24
+            }
+          },
+          {
+            "item": "chip_80",
+            "type": "block",
+            "position": {
+              "x": 130,
+              "y": 522,
+              "w": 82,
+              "h": 22
+            }
+          },
+          {
+            "item": "chip_8080_bg",
+            "type": "block",
+            "position": {
+              "x": 410,
+              "y": 600,
+              "w": 70,
+              "h": 24
+            }
+          },
+          {
+            "item": "chip_8080",
+            "type": "block",
+            "position": {
+              "x": 420,
+              "y": 602,
+              "w": 56,
+              "h": 22
+            }
+          },
+          {
+            "item": "chip_5432_bg",
+            "type": "block",
+            "position": {
+              "x": 950,
+              "y": 600,
+              "w": 70,
+              "h": 24
+            }
+          },
+          {
+            "item": "chip_5432",
+            "type": "block",
+            "position": {
+              "x": 960,
+              "y": 602,
+              "w": 56,
+              "h": 22
+            }
+          },
+          {
+            "item": "chip_prim_bg",
+            "type": "block",
+            "position": {
+              "x": 1364,
+              "y": 600,
+              "w": 92,
+              "h": 24
+            }
+          },
+          {
+            "item": "chip_prim",
+            "type": "block",
+            "position": {
+              "x": 1374,
+              "y": 602,
+              "w": 78,
+              "h": 22
+            }
+          },
+          {
+            "item": "wal_link",
+            "type": "block",
+            "position": {
+              "x": 1647,
+              "y": 600,
+              "w": 2,
+              "h": 120
+            }
+          },
+          {
+            "item": "chip_wal_bg",
+            "type": "block",
+            "position": {
+              "x": 1660,
+              "y": 648,
+              "w": 126,
+              "h": 24
+            }
+          },
+          {
+            "item": "chip_wal",
+            "type": "block",
+            "position": {
+              "x": 1670,
+              "y": 650,
+              "w": 112,
+              "h": 22
+            }
+          },
+          {
+            "item": "m_vip_glow",
+            "type": "block",
+            "position": {
+              "x": 56,
+              "y": 552,
+              "w": 346,
+              "h": 166
+            }
+          },
+          {
+            "item": "m_vip_base",
+            "type": "block",
+            "position": {
+              "x": 64,
+              "y": 560,
+              "w": 330,
+              "h": 150
+            }
+          },
+          {
+            "item": "m_vip_bar",
+            "type": "block",
+            "position": {
+              "x": 74,
+              "y": 578,
+              "w": 4,
+              "h": 114
+            }
+          },
+          {
+            "item": "m_vip_k",
             "type": "block",
             "position": {
               "x": 90,
-              "y": 575,
-              "w": 300,
-              "h": 130
+              "y": 570,
+              "w": 290,
+              "h": 26
             }
           },
           {
-            "item": "viz_m_pool",
+            "item": "m_vip",
             "type": "block",
             "position": {
-              "x": 540,
-              "y": 360,
-              "w": 380,
-              "h": 90
+              "x": 86,
+              "y": 594,
+              "w": 294,
+              "h": 110
             }
           },
           {
-            "item": "viz_m_app0",
+            "item": "m_app0_glow",
             "type": "block",
             "position": {
-              "x": 540,
-              "y": 470,
-              "w": 260,
-              "h": 100
+              "x": 512,
+              "y": 402,
+              "w": 416,
+              "h": 126
             }
           },
           {
-            "item": "viz_m_app0_req",
+            "item": "m_app0_base",
             "type": "block",
             "position": {
-              "x": 812,
-              "y": 470,
-              "w": 108,
-              "h": 100
+              "x": 520,
+              "y": 410,
+              "w": 400,
+              "h": 110
             }
           },
           {
-            "item": "viz_m_app1",
+            "item": "m_app0_bar",
             "type": "block",
             "position": {
-              "x": 540,
-              "y": 585,
-              "w": 260,
-              "h": 100
+              "x": 530,
+              "y": 428,
+              "w": 4,
+              "h": 74
             }
           },
           {
-            "item": "viz_m_app1_req",
+            "item": "m_app0_k",
             "type": "block",
             "position": {
-              "x": 812,
-              "y": 585,
-              "w": 108,
-              "h": 100
+              "x": 546,
+              "y": 420,
+              "w": 360,
+              "h": 26
             }
           },
           {
-            "item": "viz_m_app2",
+            "item": "m_app0",
             "type": "block",
             "position": {
-              "x": 540,
+              "x": 542,
+              "y": 444,
+              "w": 250,
+              "h": 70
+            }
+          },
+          {
+            "item": "m_app0_div",
+            "type": "block",
+            "position": {
+              "x": 796,
+              "y": 432,
+              "w": 1,
+              "h": 66
+            }
+          },
+          {
+            "item": "m_app0_side",
+            "type": "block",
+            "position": {
+              "x": 802,
+              "y": 444,
+              "w": 106,
+              "h": 70
+            }
+          },
+          {
+            "item": "m_app1_glow",
+            "type": "block",
+            "position": {
+              "x": 512,
+              "y": 530,
+              "w": 416,
+              "h": 126
+            }
+          },
+          {
+            "item": "m_app1_base",
+            "type": "block",
+            "position": {
+              "x": 520,
+              "y": 538,
+              "w": 400,
+              "h": 110
+            }
+          },
+          {
+            "item": "m_app1_bar",
+            "type": "block",
+            "position": {
+              "x": 530,
+              "y": 556,
+              "w": 4,
+              "h": 74
+            }
+          },
+          {
+            "item": "m_app1_k",
+            "type": "block",
+            "position": {
+              "x": 546,
+              "y": 548,
+              "w": 360,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_app1",
+            "type": "block",
+            "position": {
+              "x": 542,
+              "y": 572,
+              "w": 250,
+              "h": 70
+            }
+          },
+          {
+            "item": "m_app1_div",
+            "type": "block",
+            "position": {
+              "x": 796,
+              "y": 560,
+              "w": 1,
+              "h": 66
+            }
+          },
+          {
+            "item": "m_app1_side",
+            "type": "block",
+            "position": {
+              "x": 802,
+              "y": 572,
+              "w": 106,
+              "h": 70
+            }
+          },
+          {
+            "item": "m_app2_glow",
+            "type": "block",
+            "position": {
+              "x": 512,
+              "y": 658,
+              "w": 416,
+              "h": 126
+            }
+          },
+          {
+            "item": "m_app2_base",
+            "type": "block",
+            "position": {
+              "x": 520,
+              "y": 666,
+              "w": 400,
+              "h": 110
+            }
+          },
+          {
+            "item": "m_app2_bar",
+            "type": "block",
+            "position": {
+              "x": 530,
+              "y": 684,
+              "w": 4,
+              "h": 74
+            }
+          },
+          {
+            "item": "m_app2_k",
+            "type": "block",
+            "position": {
+              "x": 546,
+              "y": 676,
+              "w": 360,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_app2",
+            "type": "block",
+            "position": {
+              "x": 542,
               "y": 700,
-              "w": 260,
-              "h": 100
+              "w": 250,
+              "h": 70
             }
           },
           {
-            "item": "viz_m_app2_req",
+            "item": "m_app2_div",
             "type": "block",
             "position": {
-              "x": 812,
+              "x": 796,
+              "y": 688,
+              "w": 1,
+              "h": 66
+            }
+          },
+          {
+            "item": "m_app2_side",
+            "type": "block",
+            "position": {
+              "x": 802,
               "y": 700,
-              "w": 108,
-              "h": 100
+              "w": 106,
+              "h": 70
             }
           },
           {
-            "item": "viz_m_app3",
+            "item": "m_app3_glow",
             "type": "block",
             "position": {
-              "x": 540,
-              "y": 815,
-              "w": 260,
-              "h": 100
+              "x": 512,
+              "y": 786,
+              "w": 416,
+              "h": 126
             }
           },
           {
-            "item": "viz_m_app3_req",
+            "item": "m_app3_base",
             "type": "block",
             "position": {
-              "x": 812,
-              "y": 815,
-              "w": 108,
-              "h": 100
+              "x": 520,
+              "y": 794,
+              "w": 400,
+              "h": 110
             }
           },
           {
-            "item": "viz_m_listener",
+            "item": "m_app3_bar",
+            "type": "block",
+            "position": {
+              "x": 530,
+              "y": 812,
+              "w": 4,
+              "h": 74
+            }
+          },
+          {
+            "item": "m_app3_k",
+            "type": "block",
+            "position": {
+              "x": 546,
+              "y": 804,
+              "w": 360,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_app3",
+            "type": "block",
+            "position": {
+              "x": 542,
+              "y": 828,
+              "w": 250,
+              "h": 70
+            }
+          },
+          {
+            "item": "m_app3_div",
+            "type": "block",
+            "position": {
+              "x": 796,
+              "y": 816,
+              "w": 1,
+              "h": 66
+            }
+          },
+          {
+            "item": "m_app3_side",
+            "type": "block",
+            "position": {
+              "x": 802,
+              "y": 828,
+              "w": 106,
+              "h": 70
+            }
+          },
+          {
+            "item": "m_listener_glow",
+            "type": "block",
+            "position": {
+              "x": 1022,
+              "y": 552,
+              "w": 346,
+              "h": 166
+            }
+          },
+          {
+            "item": "m_listener_base",
             "type": "block",
             "position": {
               "x": 1030,
-              "y": 575,
-              "w": 300,
-              "h": 130
-            }
-          },
-          {
-            "item": "viz_m_cluster",
-            "type": "block",
-            "position": {
-              "x": 1440,
-              "y": 360,
-              "w": 400,
-              "h": 90
-            }
-          },
-          {
-            "item": "viz_m_db0",
-            "type": "block",
-            "position": {
-              "x": 1440,
-              "y": 490,
-              "w": 270,
+              "y": 560,
+              "w": 330,
               "h": 150
             }
           },
           {
-            "item": "viz_m_db0_conn",
+            "item": "m_listener_bar",
             "type": "block",
             "position": {
-              "x": 1722,
-              "y": 490,
-              "w": 118,
-              "h": 150
+              "x": 1040,
+              "y": 578,
+              "w": 4,
+              "h": 114
             }
           },
           {
-            "item": "viz_m_db1",
+            "item": "m_listener_k",
             "type": "block",
             "position": {
-              "x": 1440,
-              "y": 700,
-              "w": 270,
-              "h": 150
+              "x": 1056,
+              "y": 570,
+              "w": 290,
+              "h": 26
             }
           },
           {
-            "item": "viz_m_db1_conn",
+            "item": "m_listener",
             "type": "block",
             "position": {
-              "x": 1722,
-              "y": 700,
-              "w": 118,
-              "h": 150
+              "x": 1052,
+              "y": 594,
+              "w": 294,
+              "h": 110
             }
           },
           {
-            "item": "hv_lbl",
+            "item": "m_db0_glow",
             "type": "block",
             "position": {
-              "x": 560,
-              "y": 985,
-              "w": 220,
-              "h": 30
+              "x": 1452,
+              "y": 412,
+              "w": 392,
+              "h": 196
             }
           },
           {
-            "item": "viz_m_proxmox",
+            "item": "m_db0_base",
             "type": "block",
             "position": {
-              "x": 780,
-              "y": 960,
+              "x": 1460,
+              "y": 420,
+              "w": 376,
+              "h": 180
+            }
+          },
+          {
+            "item": "m_db0_bar",
+            "type": "block",
+            "position": {
+              "x": 1470,
+              "y": 438,
+              "w": 4,
+              "h": 144
+            }
+          },
+          {
+            "item": "m_db0_k",
+            "type": "block",
+            "position": {
+              "x": 1486,
+              "y": 430,
+              "w": 336,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_db0",
+            "type": "block",
+            "position": {
+              "x": 1482,
+              "y": 454,
+              "w": 226,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_db0_div",
+            "type": "block",
+            "position": {
+              "x": 1712,
+              "y": 442,
+              "w": 1,
+              "h": 136
+            }
+          },
+          {
+            "item": "m_db0_side",
+            "type": "block",
+            "position": {
+              "x": 1718,
+              "y": 454,
+              "w": 106,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_db1_glow",
+            "type": "block",
+            "position": {
+              "x": 1452,
+              "y": 712,
+              "w": 392,
+              "h": 196
+            }
+          },
+          {
+            "item": "m_db1_base",
+            "type": "block",
+            "position": {
+              "x": 1460,
+              "y": 720,
+              "w": 376,
+              "h": 180
+            }
+          },
+          {
+            "item": "m_db1_bar",
+            "type": "block",
+            "position": {
+              "x": 1470,
+              "y": 738,
+              "w": 4,
+              "h": 144
+            }
+          },
+          {
+            "item": "m_db1_k",
+            "type": "block",
+            "position": {
+              "x": 1486,
+              "y": 730,
+              "w": 336,
+              "h": 26
+            }
+          },
+          {
+            "item": "m_db1",
+            "type": "block",
+            "position": {
+              "x": 1482,
+              "y": 754,
+              "w": 226,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_db1_div",
+            "type": "block",
+            "position": {
+              "x": 1712,
+              "y": 742,
+              "w": 1,
+              "h": 136
+            }
+          },
+          {
+            "item": "m_db1_side",
+            "type": "block",
+            "position": {
+              "x": 1718,
+              "y": 754,
+              "w": 106,
+              "h": 140
+            }
+          },
+          {
+            "item": "m_proxmox_glow",
+            "type": "block",
+            "position": {
+              "x": 56,
+              "y": 954,
+              "w": 476,
+              "h": 116
+            }
+          },
+          {
+            "item": "m_proxmox_base",
+            "type": "block",
+            "position": {
+              "x": 64,
+              "y": 962,
+              "w": 460,
+              "h": 100
+            }
+          },
+          {
+            "item": "m_proxmox_bar",
+            "type": "block",
+            "position": {
+              "x": 74,
+              "y": 980,
+              "w": 4,
+              "h": 64
+            }
+          },
+          {
+            "item": "m_proxmox_k",
+            "type": "block",
+            "position": {
+              "x": 90,
+              "y": 972,
               "w": 420,
-              "h": 90
+              "h": 26
             }
           },
           {
-            "item": "legend",
+            "item": "m_proxmox",
             "type": "block",
             "position": {
-              "x": 1300,
-              "y": 985,
-              "w": 560,
-              "h": 40
+              "x": 86,
+              "y": 996,
+              "w": 424,
+              "h": 60
+            }
+          },
+          {
+            "item": "lg_dot0",
+            "type": "block",
+            "position": {
+              "x": 1240,
+              "y": 1008,
+              "w": 12,
+              "h": 12
+            }
+          },
+          {
+            "item": "lg_txt0",
+            "type": "block",
+            "position": {
+              "x": 1260,
+              "y": 1000,
+              "w": 140,
+              "h": 26
+            }
+          },
+          {
+            "item": "lg_dot1",
+            "type": "block",
+            "position": {
+              "x": 1388,
+              "y": 1008,
+              "w": 12,
+              "h": 12
+            }
+          },
+          {
+            "item": "lg_txt1",
+            "type": "block",
+            "position": {
+              "x": 1408,
+              "y": 1000,
+              "w": 140,
+              "h": 26
+            }
+          },
+          {
+            "item": "lg_dot2",
+            "type": "block",
+            "position": {
+              "x": 1491,
+              "y": 1008,
+              "w": 12,
+              "h": 12
+            }
+          },
+          {
+            "item": "lg_txt2",
+            "type": "block",
+            "position": {
+              "x": 1511,
+              "y": 1000,
+              "w": 140,
+              "h": 26
+            }
+          },
+          {
+            "item": "lg_dot3",
+            "type": "block",
+            "position": {
+              "x": 1675,
+              "y": 1008,
+              "w": 12,
+              "h": 12
+            }
+          },
+          {
+            "item": "lg_txt3",
+            "type": "block",
+            "position": {
+              "x": 1695,
+              "y": 1000,
+              "w": 140,
+              "h": 26
             }
           }
         ]
@@ -852,16 +2192,493 @@
     "bg_canvas": {
       "type": "splunk.rectangle",
       "options": {
-        "fillColor": "#0a0e16",
+        "fillColor": "#060a13",
         "fillOpacity": 1.0,
-        "strokeColor": "#0a0e16",
+        "strokeColor": "#060a13",
         "strokeWidth": 0
       }
     },
-    "hdr": {
+    "grid_v0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v3": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v4": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v5": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v6": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v7": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v8": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v9": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v10": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v11": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v12": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v13": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v14": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v15": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v16": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v17": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v18": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v19": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v20": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v21": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v22": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v23": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v24": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v25": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v26": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v27": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v28": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v29": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_v30": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h3": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h4": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h5": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h6": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h7": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h8": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h9": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h10": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h11": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h12": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h13": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h14": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h15": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "grid_h16": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#5b7bb0",
+        "fillOpacity": 0.04,
+        "strokeColor": "#5b7bb0",
+        "strokeWidth": 0
+      }
+    },
+    "rule_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#65a637",
+        "fillOpacity": 1.0,
+        "strokeColor": "#65a637",
+        "strokeWidth": 0
+      }
+    },
+    "rule_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#4cc9f0",
+        "fillOpacity": 1.0,
+        "strokeColor": "#4cc9f0",
+        "strokeWidth": 0
+      }
+    },
+    "rule_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#8b6cff",
+        "fillOpacity": 1.0,
+        "strokeColor": "#8b6cff",
+        "strokeWidth": 0
+      }
+    },
+    "hdr_k": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "<div style='font:800 26px Inter,sans-serif;color:#e8edf5'>myABI &mdash; Application Health</div><div style='font:600 13px monospace;color:#9fb0c6;letter-spacing:.12em'>BERLIN &middot; VIP &rarr; APP SERVERS &rarr; PG LISTENER &rarr; POSTGRESQL CLUSTER</div>"
+        "markdown": "BERLIN  \u00b7  BUSINESS SERVICE  \u00b7  LIVE",
+        "fontColor": "#4cc9f0",
+        "fontSize": "small"
+      }
+    },
+    "hdr_t": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "# myABI Application Health",
+        "fontColor": "#e8edf5",
+        "fontSize": "extraLarge"
+      }
+    },
+    "hdr_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "NetScaler VIP  \u2192  4 application servers  \u2192  PostgreSQL listener  \u2192  primary + streaming standby",
+        "fontColor": "#9fb0c6",
+        "fontSize": "default"
       }
     },
     "mark": {
@@ -870,841 +2687,2224 @@
         "markdown": "![splunk](https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/itsi/glass_tables/assets/splunk_mark.svg)"
       }
     },
-    "viz_m_e2e": {
-      "type": "splunk.singlevalue",
+    "m_e2e_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 44,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83c\udf10 myABI END-TO-END",
-        "unitPosition": "after"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 50,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 50,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_e2e"
+      }
+    },
+    "m_e2e_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_e2e"
+      }
+    },
+    "m_e2e_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_e2e"
+      }
+    },
+    "m_e2e_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "END-TO-END  \u00b7  /healthz via VIP",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_e2e": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 48,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "VIP \u2192 app \u2192 listener \u2192 writable primary",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_e2e"
       },
-      "title": "\ud83c\udf10 myABI END-TO-END"
+      "title": "VIP \u2192 app \u2192 listener \u2192 writable primary"
     },
-    "viz_m_kpi_0": {
-      "type": "splunk.singlevalue",
+    "m_kpi0_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "E2E latency",
-        "unitPosition": "after",
-        "unit": "ms"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 500,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           },
           {
             "from": 500,
             "to": 1500,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 1500,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lat"
+      }
+    },
+    "m_kpi0_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 500,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 500,
+            "to": 1500,
+            "value": "#ffb547"
+          },
+          {
+            "from": 1500,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lat"
+      }
+    },
+    "m_kpi0_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 500,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 500,
+            "to": 1500,
+            "value": "#ffb547"
+          },
+          {
+            "from": 1500,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lat"
+      }
+    },
+    "m_kpi0_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "LATENCY",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_kpi0": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 36,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "avg end-to-end",
+        "underLabelFontSize": 13,
+        "unitPosition": "after",
+        "unit": "ms"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 500,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 500,
+            "to": 1500,
+            "value": "#ffb547"
+          },
+          {
+            "from": 1500,
+            "value": "#ff5d6c"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_lat"
       },
-      "title": "E2E latency"
+      "title": "avg end-to-end"
     },
-    "viz_m_kpi_1": {
+    "m_kpi1_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_req"
+      }
+    },
+    "m_kpi1_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_req"
+      }
+    },
+    "m_kpi1_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_req"
+      }
+    },
+    "m_kpi1_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "REQUESTS",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_kpi1": {
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 36,
         "sparklineDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "VIP requests",
+        "underLabel": "through the VIP",
+        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "from": -1000000000000.0,
-            "value": "#1f4e6b"
+            "value": "#9db8ff"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_req"
       },
-      "title": "VIP requests"
+      "title": "through the VIP"
     },
-    "viz_m_kpi_2": {
-      "type": "splunk.singlevalue",
+    "m_kpi2_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "VIP 5xx rate",
-        "unitPosition": "after",
-        "unit": "%"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 5,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           },
           {
             "from": 5,
             "to": 20,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 20,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_err"
+      }
+    },
+    "m_kpi2_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 5,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#ffb547"
+          },
+          {
+            "from": 20,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_err"
+      }
+    },
+    "m_kpi2_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 5,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#ffb547"
+          },
+          {
+            "from": 20,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_err"
+      }
+    },
+    "m_kpi2_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "5XX RATE",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_kpi2": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 36,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "VIP responses",
+        "underLabelFontSize": 13,
+        "unitPosition": "after",
+        "unit": "%"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 5,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#ffb547"
+          },
+          {
+            "from": 20,
+            "value": "#ff5d6c"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_err"
       },
-      "title": "VIP 5xx rate"
+      "title": "VIP responses"
     },
-    "viz_m_kpi_3": {
-      "type": "splunk.singlevalue",
+    "m_kpi3_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "Case writes failing",
-        "unitPosition": "after",
-        "unit": "%"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 5,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           },
           {
             "from": 5,
             "to": 20,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 20,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_writes"
+      }
+    },
+    "m_kpi3_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 5,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#ffb547"
+          },
+          {
+            "from": 20,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_writes"
+      }
+    },
+    "m_kpi3_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 5,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#ffb547"
+          },
+          {
+            "from": 20,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_writes"
+      }
+    },
+    "m_kpi3_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "FAILED WRITES",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_kpi3": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 36,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "case creates",
+        "underLabelFontSize": 13,
+        "unitPosition": "after",
+        "unit": "%"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 5,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#ffb547"
+          },
+          {
+            "from": 20,
+            "value": "#ff5d6c"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_writes"
       },
-      "title": "Case writes failing"
+      "title": "case creates"
     },
-    "viz_m_kpi_4": {
-      "type": "splunk.singlevalue",
+    "m_kpi4_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "Replication lag",
-        "unitPosition": "after",
-        "unit": "MB"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 16,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           },
           {
             "from": 16,
             "to": 64,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 64,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lag"
+      }
+    },
+    "m_kpi4_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 16,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 16,
+            "to": 64,
+            "value": "#ffb547"
+          },
+          {
+            "from": 64,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lag"
+      }
+    },
+    "m_kpi4_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 16,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 16,
+            "to": 64,
+            "value": "#ffb547"
+          },
+          {
+            "from": 64,
+            "value": "#ff5d6c"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lag"
+      }
+    },
+    "m_kpi4_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "REPLICATION LAG",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_kpi4": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 36,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "primary \u2192 standby",
+        "underLabelFontSize": 13,
+        "unitPosition": "after",
+        "unit": "MB"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 16,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 16,
+            "to": 64,
+            "value": "#ffb547"
+          },
+          {
+            "from": 64,
+            "value": "#ff5d6c"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_lag"
       },
-      "title": "Replication lag"
-    },
-    "col_0": {
-      "type": "splunk.markdown",
-      "options": {
-        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>NETSCALER VIP</div>"
-      }
-    },
-    "col_1": {
-      "type": "splunk.markdown",
-      "options": {
-        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>APPLIKATIONS-SERVER</div>"
-      }
-    },
-    "col_2": {
-      "type": "splunk.markdown",
-      "options": {
-        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>POSTGRESQL LISTENER</div>"
-      }
-    },
-    "col_3": {
-      "type": "splunk.markdown",
-      "options": {
-        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>POSTGRESQL DATENBANK</div>"
-      }
+      "title": "primary \u2192 standby"
     },
     "zone_pool": {
       "type": "splunk.rectangle",
       "options": {
-        "fillColor": "#12303a",
-        "fillOpacity": 0.35,
-        "strokeColor": "#1f6f8b",
-        "strokeWidth": 2,
-        "rounding": 14
-      }
-    },
-    "zone_cluster": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#2a2438",
-        "fillOpacity": 0.35,
-        "strokeColor": "#7a5cff",
-        "strokeWidth": 2,
-        "rounding": 14
-      }
-    },
-    "c_vip_app0_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app0_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app0_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app1_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app1_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app1_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app2_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app2_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app2_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app3_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app3_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_vip_app3_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_pool_lst_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_pool_lst_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_pool_lst_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_lst_db0_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_lst_db0_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_lst_db0_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_lst_db1_0": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_lst_db1_1": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "c_lst_db1_2": {
-      "type": "splunk.rectangle",
-      "options": {
-        "fillColor": "#33445e",
-        "fillOpacity": 1.0,
-        "strokeColor": "#33445e",
-        "strokeWidth": 0
-      }
-    },
-    "viz_m_vip": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 26,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\udd00 myABI-VIPGB-40165-PRD \u00b7 198.18.3.60",
-        "unitPosition": "after"
+        "fillOpacity": 0.85,
+        "strokeWidth": 1,
+        "fillColor": "#0b1220",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 22
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 1,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 1,
             "to": 100,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 100,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
-        "primary": "ds_m_vip"
-      },
-      "title": "\ud83d\udd00 myABI-VIPGB-40165-PRD \u00b7 198.18.3.60"
+        "primary": "ds_m_pool"
+      }
+    },
+    "zone_pool_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "APPLIKATIONS-SERVER",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
     },
     "viz_m_pool": {
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 26,
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 20,
         "sparklineDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "App Server Pool (round robin)",
+        "underLabel": "",
+        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 1,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 1,
             "to": 100,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 100,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_pool"
       },
-      "title": "App Server Pool (round robin)"
+      "title": ""
     },
-    "viz_m_app0": {
-      "type": "splunk.singlevalue",
+    "zone_cluster": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40401-PRD \u00b7 198.18.3.61",
-        "unitPosition": "after"
+        "fillOpacity": 0.85,
+        "strokeWidth": 1,
+        "fillColor": "#0b1220",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 22
       },
       "context": {
-        "bg": [
-          {
-            "to": 50,
-            "value": "#B23B3B"
-          },
-          {
-            "from": 50,
-            "value": "#2E8B4F"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app0"
-      },
-      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40401-PRD \u00b7 198.18.3.61"
-    },
-    "viz_m_app0_req": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 22,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "req 5m",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "from": -1000000000000.0,
-            "value": "#1f4e6b"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app0_req"
-      },
-      "title": "req 5m"
-    },
-    "viz_m_app1": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40402-PRD \u00b7 198.18.3.62",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "to": 50,
-            "value": "#B23B3B"
-          },
-          {
-            "from": 50,
-            "value": "#2E8B4F"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app1"
-      },
-      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40402-PRD \u00b7 198.18.3.62"
-    },
-    "viz_m_app1_req": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 22,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "req 5m",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "from": -1000000000000.0,
-            "value": "#1f4e6b"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app1_req"
-      },
-      "title": "req 5m"
-    },
-    "viz_m_app2": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40403-PRD \u00b7 198.18.3.63",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "to": 50,
-            "value": "#B23B3B"
-          },
-          {
-            "from": 50,
-            "value": "#2E8B4F"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app2"
-      },
-      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40403-PRD \u00b7 198.18.3.63"
-    },
-    "viz_m_app2_req": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 22,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "req 5m",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "from": -1000000000000.0,
-            "value": "#1f4e6b"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app2_req"
-      },
-      "title": "req 5m"
-    },
-    "viz_m_app3": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40404-PRD \u00b7 198.18.3.64",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "to": 50,
-            "value": "#B23B3B"
-          },
-          {
-            "from": 50,
-            "value": "#2E8B4F"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app3"
-      },
-      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40404-PRD \u00b7 198.18.3.64"
-    },
-    "viz_m_app3_req": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 22,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "req 5m",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
-          {
-            "from": -1000000000000.0,
-            "value": "#1f4e6b"
-          }
-        ]
-      },
-      "dataSources": {
-        "primary": "ds_m_app3_req"
-      },
-      "title": "req 5m"
-    },
-    "viz_m_listener": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 22,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\udd00 Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65",
-        "unitPosition": "after"
-      },
-      "context": {
-        "bg": [
+        "c": [
           {
             "to": 1,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 1,
             "to": 100,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 100,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
-        "primary": "ds_m_listener"
-      },
-      "title": "\ud83d\udd00 Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65"
+        "primary": "ds_m_cluster"
+      }
+    },
+    "zone_cluster_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "POSTGRESQL DATENBANK",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
     },
     "viz_m_cluster": {
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 16,
         "sparklineDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "PostgreSQL Cluster (streaming replication)",
+        "underLabel": "",
+        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 1,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 1,
             "to": 100,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 100,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_cluster"
       },
-      "title": "PostgreSQL Cluster (streaming replication)"
+      "title": ""
     },
-    "viz_m_db0": {
+    "c_vip_app0_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app0_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app0_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app1_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app1_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app1_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app2_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app2_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app2_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app3_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app3_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app3_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_pool_lst_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_pool_lst_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_pool_lst_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db0_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db0_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db0_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db1_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db1_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db1_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2c3d5c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 0
+      }
+    },
+    "chip_80_bg": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#060a13",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 1,
+        "rounding": 10
+      }
+    },
+    "chip_80": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "users :80",
+        "fontColor": "#4cc9f0",
+        "fontSize": "extraSmall"
+      }
+    },
+    "chip_8080_bg": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#060a13",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 1,
+        "rounding": 10
+      }
+    },
+    "chip_8080": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": ":8080",
+        "fontColor": "#4cc9f0",
+        "fontSize": "extraSmall"
+      }
+    },
+    "chip_5432_bg": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#060a13",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 1,
+        "rounding": 10
+      }
+    },
+    "chip_5432": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": ":5432",
+        "fontColor": "#4cc9f0",
+        "fontSize": "extraSmall"
+      }
+    },
+    "chip_prim_bg": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#060a13",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 1,
+        "rounding": 10
+      }
+    },
+    "chip_prim": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "\u2192 primary",
+        "fontColor": "#4cc9f0",
+        "fontSize": "extraSmall"
+      }
+    },
+    "wal_link": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#4cc9f0",
+        "fillOpacity": 0.5,
+        "strokeColor": "#4cc9f0",
+        "strokeWidth": 0
+      }
+    },
+    "chip_wal_bg": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#060a13",
+        "fillOpacity": 1.0,
+        "strokeColor": "#2c3d5c",
+        "strokeWidth": 1,
+        "rounding": 10
+      }
+    },
+    "chip_wal": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "WAL streaming",
+        "fontColor": "#4cc9f0",
+        "fontSize": "extraSmall"
+      }
+    },
+    "m_vip_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_vip"
+      }
+    },
+    "m_vip_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_vip"
+      }
+    },
+    "m_vip_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_vip"
+      }
+    },
+    "m_vip_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "NETSCALER VIP  \u00b7  HAProxy",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_vip": {
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 28,
         "sparklineDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40451-PRD \u00b7 198.18.3.66",
+        "underLabel": "myABI-VIPGB-40165-PRD \u00b7 198.18.3.60",
+        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
-        "bg": [
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_vip"
+      },
+      "title": "myABI-VIPGB-40165-PRD \u00b7 198.18.3.60"
+    },
+    "m_app0_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0"
+      }
+    },
+    "m_app0_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0"
+      }
+    },
+    "m_app0_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0"
+      }
+    },
+    "m_app0_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "APP SERVER 1  \u00b7  198.18.3.61",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_app0": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "myABI-LOAS-40401-PRD",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0"
+      },
+      "title": "myABI-LOAS-40401-PRD"
+    },
+    "m_app0_div": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1c2840",
+        "fillOpacity": 1.0,
+        "strokeColor": "#1c2840",
+        "strokeWidth": 0
+      }
+    },
+    "m_app0_side": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 26,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req \u00b7 5m",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0_req"
+      },
+      "title": "req \u00b7 5m"
+    },
+    "m_app1_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1"
+      }
+    },
+    "m_app1_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1"
+      }
+    },
+    "m_app1_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1"
+      }
+    },
+    "m_app1_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "APP SERVER 2  \u00b7  198.18.3.62",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_app1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "myABI-LOAS-40402-PRD",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1"
+      },
+      "title": "myABI-LOAS-40402-PRD"
+    },
+    "m_app1_div": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1c2840",
+        "fillOpacity": 1.0,
+        "strokeColor": "#1c2840",
+        "strokeWidth": 0
+      }
+    },
+    "m_app1_side": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 26,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req \u00b7 5m",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1_req"
+      },
+      "title": "req \u00b7 5m"
+    },
+    "m_app2_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2"
+      }
+    },
+    "m_app2_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2"
+      }
+    },
+    "m_app2_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2"
+      }
+    },
+    "m_app2_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "APP SERVER 3  \u00b7  198.18.3.63",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_app2": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "myABI-LOAS-40403-PRD",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2"
+      },
+      "title": "myABI-LOAS-40403-PRD"
+    },
+    "m_app2_div": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1c2840",
+        "fillOpacity": 1.0,
+        "strokeColor": "#1c2840",
+        "strokeWidth": 0
+      }
+    },
+    "m_app2_side": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 26,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req \u00b7 5m",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2_req"
+      },
+      "title": "req \u00b7 5m"
+    },
+    "m_app3_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3"
+      }
+    },
+    "m_app3_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3"
+      }
+    },
+    "m_app3_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3"
+      }
+    },
+    "m_app3_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "APP SERVER 4  \u00b7  198.18.3.64",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_app3": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "myABI-LOAS-40404-PRD",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3"
+      },
+      "title": "myABI-LOAS-40404-PRD"
+    },
+    "m_app3_div": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1c2840",
+        "fillOpacity": 1.0,
+        "strokeColor": "#1c2840",
+        "strokeWidth": 0
+      }
+    },
+    "m_app3_side": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 26,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req \u00b7 5m",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "from": -1000000000000.0,
+            "value": "#9db8ff"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3_req"
+      },
+      "title": "req \u00b7 5m"
+    },
+    "m_listener_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_listener"
+      }
+    },
+    "m_listener_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_listener"
+      }
+    },
+    "m_listener_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_listener"
+      }
+    },
+    "m_listener_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "POSTGRESQL LISTENER  \u00b7  HAProxy",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_listener": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 1,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#ffb547"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_listener"
+      },
+      "title": "Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65"
+    },
+    "m_db0_glow": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
+      },
+      "context": {
+        "c": [
           {
             "to": 30,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 30,
             "to": 70,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 70,
             "to": 100,
-            "value": "#1f7a8c"
+            "value": "#4cc9f0"
           },
           {
             "from": 100,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db0"
+      }
+    },
+    "m_db0_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 30,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#ffb547"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#4cc9f0"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db0"
+      }
+    },
+    "m_db0_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 30,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#ffb547"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#4cc9f0"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db0"
+      }
+    },
+    "m_db0_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "DB NODE 1  \u00b7  198.18.3.66",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_db0": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 34,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "Postgre-PGSSQL-40451-PRD",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 30,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#ffb547"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#4cc9f0"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_db0"
       },
-      "title": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40451-PRD \u00b7 198.18.3.66"
+      "title": "Postgre-PGSSQL-40451-PRD"
     },
-    "viz_m_db0_conn": {
+    "m_db0_div": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1c2840",
+        "fillOpacity": 1.0,
+        "strokeColor": "#1c2840",
+        "strokeWidth": 0
+      }
+    },
+    "m_db0_side": {
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 26,
         "sparklineDisplay": "off",
         "numberPrecision": 0,
         "underLabel": "connections",
+        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "from": -1000000000000.0,
-            "value": "#1f4e6b"
+            "value": "#9db8ff"
           }
         ]
       },
@@ -1713,62 +4913,186 @@
       },
       "title": "connections"
     },
-    "viz_m_db1": {
-      "type": "splunk.singlevalue",
+    "m_db1_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 30,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40452-PRD \u00b7 198.18.3.67",
-        "unitPosition": "after"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 30,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 30,
             "to": 70,
-            "value": "#C9821B"
+            "value": "#ffb547"
           },
           {
             "from": 70,
             "to": 100,
-            "value": "#1f7a8c"
+            "value": "#4cc9f0"
           },
           {
             "from": 100,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db1"
+      }
+    },
+    "m_db1_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 30,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#ffb547"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#4cc9f0"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db1"
+      }
+    },
+    "m_db1_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 30,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#ffb547"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#4cc9f0"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db1"
+      }
+    },
+    "m_db1_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "DB NODE 2  \u00b7  198.18.3.67",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_db1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 34,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "Postgre-PGSSQL-40452-PRD",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 30,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#ffb547"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#4cc9f0"
+          },
+          {
+            "from": 100,
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_db1"
       },
-      "title": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40452-PRD \u00b7 198.18.3.67"
+      "title": "Postgre-PGSSQL-40452-PRD"
     },
-    "viz_m_db1_conn": {
+    "m_db1_div": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1c2840",
+        "fillOpacity": 1.0,
+        "strokeColor": "#1c2840",
+        "strokeWidth": 0
+      }
+    },
+    "m_db1_side": {
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 26,
         "sparklineDisplay": "off",
         "numberPrecision": 0,
         "underLabel": "connections",
+        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "from": -1000000000000.0,
-            "value": "#1f4e6b"
+            "value": "#9db8ff"
           }
         ]
       },
@@ -1777,45 +5101,189 @@
       },
       "title": "connections"
     },
-    "hv_lbl": {
-      "type": "splunk.markdown",
+    "m_proxmox_glow": {
+      "type": "splunk.rectangle",
       "options": {
-        "markdown": "<div style='font:600 13px monospace;color:#9fb0c6;letter-spacing:.1em'>ALL 8 LXCs RUN ON</div>"
-      }
-    },
-    "viz_m_proxmox": {
-      "type": "splunk.singlevalue",
-      "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
-        "majorColor": "#ffffff",
-        "majorFontSize": 24,
-        "sparklineDisplay": "off",
-        "numberPrecision": 0,
-        "underLabel": "\ud83e\uddf1 Proxmox Hypervisor \u00b7 proxmox-berlin",
-        "unitPosition": "after"
+        "fillOpacity": 0.1,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 24
       },
       "context": {
-        "bg": [
+        "c": [
           {
             "to": 50,
-            "value": "#B23B3B"
+            "value": "#ff5d6c"
           },
           {
             "from": 50,
-            "value": "#2E8B4F"
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_proxmox"
+      }
+    },
+    "m_proxmox_base": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 2,
+        "fillColor": "#0e1626",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 16
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_proxmox"
+      }
+    },
+    "m_proxmox_bar": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillOpacity": 1.0,
+        "strokeWidth": 0,
+        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "rounding": 2
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_proxmox"
+      }
+    },
+    "m_proxmox_k": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "HYPERVISOR  \u00b7  ALL 8 LXCs",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "m_proxmox": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "backgroundColor": "transparent",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "proxmox-berlin \u00b7 198.18.3.11",
+        "underLabelFontSize": 13,
+        "unitPosition": "after"
+      },
+      "context": {
+        "c": [
+          {
+            "to": 50,
+            "value": "#ff5d6c"
+          },
+          {
+            "from": 50,
+            "value": "#3ddc97"
           }
         ]
       },
       "dataSources": {
         "primary": "ds_m_proxmox"
       },
-      "title": "\ud83e\uddf1 Proxmox Hypervisor \u00b7 proxmox-berlin"
+      "title": "proxmox-berlin \u00b7 198.18.3.11"
     },
-    "legend": {
+    "lg_dot0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#3ddc97",
+        "fillOpacity": 1.0,
+        "strokeColor": "#3ddc97",
+        "strokeWidth": 0,
+        "rounding": 99
+      }
+    },
+    "lg_txt0": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "<div style='font:500 12px monospace;color:#9fb0c6;line-height:1.6'><span style='color:#2E8B4F'>&#9632;</span> up / primary &nbsp; <span style='color:#1f7a8c'>&#9632;</span> standby &nbsp; <span style='color:#C9821B'>&#9632;</span> degraded / stale &nbsp; <span style='color:#B23B3B'>&#9632;</span> down</div>"
+        "markdown": "up / primary",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "lg_dot1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#4cc9f0",
+        "fillOpacity": 1.0,
+        "strokeColor": "#4cc9f0",
+        "strokeWidth": 0,
+        "rounding": 99
+      }
+    },
+    "lg_txt1": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "standby",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "lg_dot2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#ffb547",
+        "fillOpacity": 1.0,
+        "strokeColor": "#ffb547",
+        "strokeWidth": 0,
+        "rounding": 99
+      }
+    },
+    "lg_txt2": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "degraded / stale",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
+      }
+    },
+    "lg_dot3": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#ff5d6c",
+        "fillOpacity": 1.0,
+        "strokeColor": "#ff5d6c",
+        "strokeWidth": 0,
+        "rounding": 99
+      }
+    },
+    "lg_txt3": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "down",
+        "fontColor": "#9fb0c6",
+        "fontSize": "small"
       }
     }
   },
