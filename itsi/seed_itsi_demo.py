@@ -747,6 +747,24 @@ def main():
         dep_urg = {keys[t]: u for t, u in svc.get("dep_urgency", {}).items() if t in keys}
         key = itsi.upsert("service", svc["title"],
                           service_payload(svc["desc"], svc["rule"], kpi_objs, dep_keys, dep_urg))
+        if not key and any(k.get("time_variate_thresholds") and not k.get("adaptive_thresholds_is_enabled")
+                           for k in kpi_objs):
+            # This ITSI version rejected the time-policy schema: keep the service (and
+            # its place in the tree) with plain static thresholds instead.
+            for k in kpi_objs:
+                if not k.get("adaptive_thresholds_is_enabled"):
+                    k.pop("time_variate_thresholds_specification", None)
+                    k["time_variate_thresholds"] = False
+            sys.stderr.write("  WARN %s: time-based thresholds rejected - retrying with static "
+                             "thresholds (--verbose shows why).\n" % svc["title"])
+            key = itsi.upsert("service", svc["title"],
+                              service_payload(svc["desc"], svc["rule"], kpi_objs, dep_keys, dep_urg))
+        if not key:
+            # Never drop an existing service from its parents because one update failed.
+            key = itsi.find("service", svc["title"])
+            if key:
+                sys.stderr.write("  WARN %s: update failed - keeping the existing service in the tree.\n"
+                                 % svc["title"])
         if key:
             keys[svc["title"]] = key
 
