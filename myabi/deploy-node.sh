@@ -85,10 +85,14 @@ EOF
 
 # --- HAProxy common: rsyslog writes /var/log/haproxy.log (Ubuntu's packaged
 # 49-haproxy.conf), the UF monitors it. Key=value log-format -> Splunk auto-KV.
-haproxy_base() {
+haproxy_prepare() {
   need haproxy rsyslog
   systemctl enable rsyslog >/dev/null 2>&1 || true
   systemctl restart rsyslog || true
+}
+
+# Prints the config only - callers redirect it into the config file.
+haproxy_base() {
   cat <<'EOF'
 global
     log /dev/log local0
@@ -123,6 +127,7 @@ install_haproxy_cfg() { # <file with full config>
 }
 
 setup_vip() {
+  haproxy_prepare
   local cfg; cfg="$(mktemp)"
   {
     haproxy_base
@@ -170,6 +175,7 @@ EOF
 }
 
 setup_listener() {
+  haproxy_prepare
   local cfg; cfg="$(mktemp)"
   {
     haproxy_base
