@@ -1,0 +1,43 @@
+# service_ops - lookups, macros and searches are global: the ITSI correlation
+# searches (itsi_episodes app) read the service catalog, and the status page is
+# opened by every role.
+
+[]
+access = read : [ * ], write : [ admin, power ]
+export = system
+
+[views]
+export = system
+
+[nav]
+export = system
+
+[savedsearches]
+export = system
+
+[macros]
+export = system
+
+[transforms]
+export = system
+
+[lookups]
+export = system
+
+# Every user may subscribe / unsubscribe themselves on the status page.
+[transforms/dcloud_subscriptions_lk]
+export = system
+access = read : [ * ], write : [ * ]
+
+[collections/dcloud_subscriptions]
+export = system
+access = read : [ * ], write : [ * ]
+
+# Maintenance windows are set by operations, read by everyone.
+[transforms/dcloud_maintenance_lk]
+export = system
+access = read : [ * ], write : [ admin, power, role_global ]
+
+[collections/dcloud_maintenance]
+export = system
+access = read : [ * ], write : [ admin, power, role_global ]

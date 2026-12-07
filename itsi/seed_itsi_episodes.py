@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 # ===========================================================================
-# seed_itsi_episodes.py - create an ITSI Notable Event Aggregation Policy that
-# turns the "Service degraded (ITSI notable)" correlation-search notables into
-# ONE Episode per service, and runs the Webex alert action when an Episode opens.
+# seed_itsi_episodes.py - create the ITSI Notable Event Aggregation Policy that
+# groups the "Service degraded (ITSI notable)" and "Zabbix problem (ITSI notable)"
+# correlation-search notables into ONE Episode per business service, and publish
+# the ITSI service key -> title map (KV dcloud_itsi_service_keys) that those
+# searches and the service_ops status page use. Re-run after seed_itsi_demo.py,
+# since re-seeding services changes their keys.
+#
+# Notification is done by the service_ops "Episode router" search (severity x
+# business hours / Pikett x maintenance), not by policy action rules.
 #
 # Why a seeder (not conf): aggregation policies live in the KV store, which the
 # dCloud lab wipes on every rebuild - so they must be re-created programmatically
@@ -25,7 +31,6 @@ import json
 import os
 import ssl
 import sys
-import uuid
 from urllib import request, parse, error
 
 # Aggregation policies are managed by the event_management_interface, served by
@@ -33,8 +38,10 @@ from urllib import request, parse, error
 POLICY_NS = "servicesNS/nobody/SA-ITOA/event_management_interface"
 POLICY_OBJ = "notable_event_aggregation_policy"
 
-CORRELATION_SOURCE = "dcloud - Service degraded (ITSI notable)"
-POLICY_TITLE = "dCloud - Service Episodes"
+CORRELATION_SOURCES = ["dcloud - Service degraded (ITSI notable)", "dcloud - Zabbix problem (ITSI notable)"]
+POLICY_TITLE = "dCloud - Business Service Episodes"
+OLD_POLICY_TITLES = ["dCloud - Service Episodes"]
+KEYS_COLLECTION = "servicesNS/nobody/service_ops/storage/collections/data/dcloud_itsi_service_keys"
 
 WEBEX_MSG = ("\U0001F534 ITSI Episode opened - a dCloud service is degraded "
              "(%source_field%). Open Episode Review / Root Cause Analysis.")
@@ -53,13 +60,16 @@ class ITSI:
         self.ctx.verify_mode = ssl.CERT_NONE
         self._auth = "Basic " + b64("%s:%s" % (user, password))
 
-    def call(self, method, path, params=None, body=None):
+    def call(self, method, path, params=None, body=None, json_body=None):
         url = "%s/%s" % (self.base, path.lstrip("/"))
         headers = {"Authorization": self._auth}
         if params:
             url += "?" + parse.urlencode(params)
         data = None
-        if body is not None:
+        if json_body is not None:
+            data = json.dumps(json_body).encode()
+            headers["Content-Type"] = "application/json"
+        elif body is not None:
             data = parse.urlencode(body).encode() if isinstance(body, dict) else body.encode()
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = request.Request(url, data=data, headers=headers, method=method)
@@ -82,11 +92,8 @@ class ITSI:
 
 
 def policy_payload():
-    """Aggregation policy: split notables from our correlation search into one
-    Episode per service, and run webex_notify when an Episode is created."""
-    rule_key = uuid.uuid4().hex
-
-    # Only notables from our correlation search belong to this policy.
+    """Aggregation policy: notables from both correlation searches, one Episode
+    per business service (ITSI health + Zabbix for the same outage together)."""
     filter_criteria = {
         "condition": "AND",
         "items": [
@@ -94,46 +101,60 @@ def policy_payload():
                 "condition": "OR",
                 "items": [
                     {"type": "notable_event_field", "config": {
-                        "field": "source", "operator": "=", "value": CORRELATION_SOURCE}},
+                        "field": "source", "operator": "=", "value": src}}
+                    for src in CORRELATION_SOURCES
                 ],
             }},
         ],
     }
-    # Break (start a fresh Episode) after 2h of quiet, or when severity clears.
+    # Start a fresh Episode after 30 min without new events for the service.
     breaking_criteria = {
         "condition": "OR",
         "items": [
-            {"type": "pause", "config": {"limit": 7200}},
+            {"type": "pause", "config": {"limit": 1800}},
         ],
     }
-    # No action rules from the seeder: ITSI's action-rule schema is very
-    # version-specific (it rejected our Webex action with "Actions: Missing key
-    # condition"). The per-service SPLIT is the value here; add the Webex action
-    # rule in the UI (Configuration > Notable Event Aggregation Policies > this
-    # policy > Action Rules > run alert action webex_notify) - it persists via
-    # saved lab state.
     rules = []
 
     return {
         "title": POLICY_TITLE,
-        "description": ("Group 'Service degraded' notables into one Episode per "
-                        "service and notify Webex when an Episode opens."),
+        "description": ("One Episode per business service: ITSI health notables and Zabbix "
+                        "problems for the same outage. Routed by the service_ops Episode router."),
         "disabled": 0,
         "priority": 6,
-        "split_by_field": "itsi_service_ids",
+        "split_by_field": "business_service",
         "filter_criteria": filter_criteria,
         "breaking_criteria": breaking_criteria,
         "rules": rules,
         "group_severity": "highest",
         "group_status": "highest",
         "group_assignee": "unassigned",
-        "group_title": "%itsi_service_ids% degraded",
-        "group_description": "One or more KPIs for this service crossed High/Critical.",
+        "group_title": "%business_service% incident",
+        "group_description": "ITSI service health and Zabbix problems for %business_service%.",
     }
 
 
+def publish_service_keys(itsi):
+    """Replace KV dcloud_itsi_service_keys with the current ITSI service _key -> title."""
+    code, res = itsi.call("GET", "servicesNS/nobody/itsi/itoa_interface/service",
+                          params={"fields": "_key,title"})
+    if code != 200 or not isinstance(res, list):
+        print("  WARN: could not list ITSI services (HTTP %s) - service key map not updated." % code)
+        return False
+    rows = [{"_key": s["_key"], "itsi_service_id": s["_key"], "itsi_service": s.get("title", "")}
+            for s in res if s.get("_key")]
+    itsi.call("DELETE", KEYS_COLLECTION)
+    code, res = itsi.call("POST", KEYS_COLLECTION + "/batch_save", json_body=rows)
+    if code not in (200, 201):
+        print("  WARN: could not write the service key map (HTTP %s): %s" % (code, str(res)[:300]))
+        print("  Is the service_ops app deployed (apply.sh) and Splunk restarted?")
+        return False
+    print("  published %d ITSI service keys -> KV dcloud_itsi_service_keys" % len(rows))
+    return True
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Seed the ITSI Service Episodes aggregation policy.")
+    ap = argparse.ArgumentParser(description="Seed the ITSI Business Service Episodes aggregation policy.")
     ap.add_argument("--host", default=os.environ.get("SPLUNK_MGMT", "https://localhost:8089"))
     ap.add_argument("--user", default=os.environ.get("SPLUNK_ADMIN_USER", "admin"))
     ap.add_argument("--password", default=os.environ.get("SPLUNK_ADMIN_PASSWORD", "C1sco12345"))
@@ -152,6 +173,14 @@ def main():
         code, _ = itsi.call("DELETE", "%s/%s/%s" % (POLICY_NS, POLICY_OBJ, existing))
         print("  %s policy '%s'" % ("deleted" if code in (200, 204) else "FAILED to delete", POLICY_TITLE))
         return 0 if code in (200, 204) else 1
+
+    publish_service_keys(itsi)
+
+    for old in OLD_POLICY_TITLES:
+        key = itsi.find_policy(old)
+        if key:
+            code, _ = itsi.call("DELETE", "%s/%s/%s" % (POLICY_NS, POLICY_OBJ, key))
+            print("  %s old policy '%s'" % ("deleted" if code in (200, 204) else "FAILED to delete", old))
 
     payload = policy_payload()
     body = {"data": json.dumps(payload)}
@@ -172,7 +201,7 @@ def main():
     print("  FAILED to %s policy (HTTP %s)." % (action, code))
     print("  ERROR BODY: %s" % (res,))     # always show it, so we can fix the schema
     print("  Note: ITSI's built-in DEFAULT policy still groups the notables into Episodes;")
-    print("  this custom policy only adds per-service splitting + the Webex action.")
+    print("  this custom policy adds the per-business-service grouping (ITSI + Zabbix).")
     return 1
 
 

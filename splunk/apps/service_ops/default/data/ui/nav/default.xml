@@ -1,0 +1,5 @@
+<nav search_view="search" color="#1f6feb">
+  <view name="service_status" default="true" />
+  <view name="alert_routing" />
+  <view name="search" />
+</nav>

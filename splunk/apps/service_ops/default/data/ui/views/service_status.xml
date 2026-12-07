@@ -1,0 +1,131 @@
+<form version="1.1" theme="light" hideEdit="false">
+  <label>Service Status</label>
+  <description>Current status of the business services, for every department. Subscribe to a service to be notified when its status changes.</description>
+
+  <init>
+    <set token="subs_rev">0</set>
+  </init>
+
+  <fieldset submitButton="true" autoRun="false">
+    <input type="dropdown" token="sub_service" searchWhenChanged="false">
+      <label>Subscribe: service</label>
+      <search>
+        <query>| inputlookup dcloud_business_services where status_page=1 | sort sort | fields business_service</query>
+      </search>
+      <fieldForLabel>business_service</fieldForLabel>
+      <fieldForValue>business_service</fieldForValue>
+      <selectFirstChoice>true</selectFirstChoice>
+    </input>
+    <input type="text" token="sub_email" searchWhenChanged="false">
+      <label>Email for notifications</label>
+    </input>
+    <input type="radio" token="sub_action" searchWhenChanged="false">
+      <label>Action</label>
+      <choice value="1">Subscribe</choice>
+      <choice value="0">Unsubscribe</choice>
+      <default>1</default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <html>
+        <div style="padding:6px 4px">
+          <h2 style="margin:0 0 6px 0">IT Service Status</h2>
+          <p style="margin:0;color:#555">Status is derived from the services' ITSI health (every minute).
+          <b>Operational</b> - working normally · <b>Degraded performance</b> - slower or partly affected ·
+          <b>Partial outage</b> - some functions unavailable · <b>Major outage</b> - service unavailable ·
+          <b>Maintenance</b> - planned work in progress.</p>
+        </div>
+      </html>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Business services</title>
+      <table>
+        <search>
+          <query>| inputlookup dcloud_business_services where status_page=1
+| lookup dcloud_service_status_lk _key AS business_service OUTPUT status since
+| `dcloud_maintenance_check`
+| eval status=case(in_maintenance=1,"Maintenance", isnull(status),"No data", 1==1,status)
+| eval Since=if(isnotnull(since),strftime(since,"%a %d.%m. %H:%M"),"-")
+| eval Maintenance=case(in_maintenance=1,"until ".strftime(mw_end,"%H:%M")." - ".mw_reason, isnotnull(mw_start) AND mw_start&gt;now(),"planned ".strftime(mw_start,"%d.%m. %H:%M")." - ".mw_reason, 1==1,"")
+| sort sort
+| table business_service status Since department description Maintenance
+| rename business_service AS Service, status AS Status, department AS "Used by", description AS Description</query>
+          <earliest>-1m</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+        <format type="color" field="Status">
+          <colorPalette type="map">{"Operational":#53A051,"Degraded performance":#F8BE34,"Partial outage":#F1813F,"Major outage":#DC4E41,"Maintenance":#5A87C5,"No data":#B6C0CB}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel depends="$sub_email$">
+      <title>Subscription</title>
+      <table>
+        <search>
+          <done>
+            <set token="subs_rev">$job.sid$</set>
+          </done>
+          <query>| makeresults
+| eval user=$env:user|s$, business_service=$sub_service|s$, email=trim($sub_email|s$), active=tonumber($sub_action|s$), created=now()
+| where match(email,"^[^@\s]+@[^@\s]+\.[^@\s]+$") AND isnotnull(business_service)
+| eval _key=user."|".business_service
+| outputlookup append=true key_field=_key dcloud_subscriptions_lk
+| eval Result=if(active=1,"Subscribed ","Unsubscribed ").user.if(active=1," to "," from ").business_service." (".email.")"
+| append [ | makeresults | where NOT match(trim($sub_email|s$),"^[^@\s]+@[^@\s]+\.[^@\s]+$") | eval Result="Please enter a valid email address." ]
+| table Result</query>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+    <panel>
+      <title>My subscriptions</title>
+      <table>
+        <search>
+          <query>| inputlookup dcloud_subscriptions_lk where active=1
+| where user=$env:user|s$
+| eval Since=strftime(created,"%d.%m.%Y %H:%M"), rev=$subs_rev|s$
+| table business_service email Since
+| rename business_service AS Service, email AS Email</query>
+          <earliest>-1m</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Status changes (last 7 days)</title>
+      <table>
+        <search>
+          <query>index=loc1_notifications source="dcloud:status_change"
+| eval Time=strftime(_time,"%a %d.%m. %H:%M")
+| table Time business_service prev_status status
+| rename business_service AS Service, prev_status AS From, status AS To</query>
+          <earliest>-7d</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+        <format type="color" field="To">
+          <colorPalette type="map">{"Operational":#53A051,"Degraded performance":#F8BE34,"Partial outage":#F1813F,"Major outage":#DC4E41,"Maintenance":#5A87C5,"No data":#B6C0CB}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

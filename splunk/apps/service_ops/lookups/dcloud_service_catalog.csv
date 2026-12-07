@@ -1,0 +1,27 @@
+itsi_service,business_service
+Proxmox Hypervisor,Datacenter Berlin
+Web Service (Berlin),Directory App
+Database Service (Berlin),Directory App
+Directory App,Directory App
+Ubuntu Berlin,Servers Berlin
+Router Berlin,Network Berlin
+Ubuntu London,Servers London
+Router London,Network London
+Splunk Core,Splunk Platform
+myABI-VIPGB-40165-PRD,myABI
+myABI-LOAS-40401-PRD,myABI
+myABI-LOAS-40402-PRD,myABI
+myABI-LOAS-40403-PRD,myABI
+myABI-LOAS-40404-PRD,myABI
+myABI App Server Pool,myABI
+Postgre-PGSSQL-40451-PRD,myABI
+Postgre-PGSSQL-40452-PRD,myABI
+myABI PostgreSQL Cluster,myABI
+Postgre-CLGRP-40453-PRD,myABI
+myABI,myABI
+Berlin Infrastructure,-
+London Infrastructure,-
+Berlin,-
+London,-
+Location 1,-
+Global IT Operations,-

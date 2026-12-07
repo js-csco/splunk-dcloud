@@ -1,0 +1,264 @@
+<form version="1.1" theme="dark">
+  <label>Alert Routing</label>
+  <description>ITSI Episodes (ITSI health + Zabbix, one per business service) routed by severity x service tier x period (business hours / Pikett), suppressed during maintenance. Every decision is logged to index=loc1_notifications.</description>
+
+  <init>
+    <set token="ops_rev">0</set>
+  </init>
+
+  <row>
+    <panel>
+      <title>Current period</title>
+      <single>
+        <search>
+          <query>| makeresults | `dcloud_period`
+| eval v=if(period="business_hours","BUSINESS HOURS","PIKETT").if(isnotnull(period_override) AND in(period_override,"business_hours","pikett")," (override)","")
+| eval rev=$ops_rev|s$
+| table v</query>
+          <earliest>-1m</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">0</option>
+        <option name="underLabel">Europe/Zurich, Mon-Fri 07:00-18:00, holidays = Pikett</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Local time (Zurich)</title>
+      <single>
+        <search>
+          <query>| makeresults | `dcloud_period` | eval v=strftime(local_time,"%a %H:%M").if(isnotnull(holiday)," - ".holiday,"") | table v</query>
+          <earliest>-1m</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="underLabel">wall clock used for routing</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Notifications sent (24h)</title>
+      <single>
+        <search>
+          <query>index=loc1_notifications source="dcloud:routing" target IN ("ops","pikett") | stats count</query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="underLabel">ops + Pikett</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Suppressed by maintenance (24h)</title>
+      <single>
+        <search>
+          <query>index=loc1_notifications source="dcloud:routing" target="suppressed" | stats count</query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="underLabel">notifications not sent</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Demo: force the routing period</title>
+      <input type="dropdown" token="override_choice" searchWhenChanged="true">
+        <label>Period</label>
+        <choice value="keep">(choose)</choice>
+        <choice value="auto">Automatic (calendar)</choice>
+        <choice value="business_hours">Business hours</choice>
+        <choice value="pikett">Pikett</choice>
+        <default>keep</default>
+        <change>
+          <condition value="keep">
+            <unset token="override_go"></unset>
+          </condition>
+          <condition>
+            <set token="override_go">$value$</set>
+          </condition>
+        </change>
+      </input>
+      <table depends="$override_go$">
+        <search>
+          <done>
+            <set token="ops_rev">$job.sid$</set>
+            <set token="form.override_choice">keep</set>
+          </done>
+          <query>| makeresults
+| eval _key="period_override", value=$override_go|s$, updated_by=$env:user|s$, updated=now()
+| outputlookup append=true key_field=_key dcloud_routing_settings_lk
+| eval Result="Routing period: ".value</query>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Maintenance window (suppresses routing, status page shows Maintenance)</title>
+      <input type="dropdown" token="maint_service" searchWhenChanged="false">
+        <label>Business service</label>
+        <search>
+          <query>| inputlookup dcloud_business_services | sort sort | fields business_service</query>
+        </search>
+        <fieldForLabel>business_service</fieldForLabel>
+        <fieldForValue>business_service</fieldForValue>
+        <selectFirstChoice>true</selectFirstChoice>
+      </input>
+      <input type="text" token="maint_reason" searchWhenChanged="false">
+        <label>Reason</label>
+        <default>Planned maintenance</default>
+      </input>
+      <input type="dropdown" token="maint_action" searchWhenChanged="true">
+        <label>Action</label>
+        <choice value="none">(choose)</choice>
+        <choice value="30">Start - 30 min</choice>
+        <choice value="60">Start - 60 min</choice>
+        <choice value="240">Start - 4 h</choice>
+        <choice value="0">End now</choice>
+        <default>none</default>
+        <change>
+          <condition value="none">
+            <unset token="maint_go"></unset>
+          </condition>
+          <condition>
+            <set token="maint_go">$value$</set>
+          </condition>
+        </change>
+      </input>
+      <table depends="$maint_go$">
+        <search>
+          <done>
+            <set token="ops_rev">$job.sid$</set>
+            <set token="form.maint_action">none</set>
+          </done>
+          <query>| makeresults
+| eval business_service=$maint_service|s$, minutes=tonumber($maint_go|s$), reason=$maint_reason|s$, created_by=$env:user|s$
+| eval _key=business_service, start_time=now(), end_time=now()+minutes*60
+| outputlookup append=true key_field=_key dcloud_maintenance_lk
+| eval Result=if(minutes&gt;0,"Maintenance for ".business_service." until ".strftime(end_time,"%H:%M"),"Maintenance for ".business_service." ended")</query>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+      <html>
+        <p style="font-size:12px;color:#9aa4b2">This only suppresses notifications and changes the status page. To also put the ITSI services into maintenance (KPIs grey instead of red), run <code>itsi/itsi_maintenance.py start --service myABI --minutes 30</code> on the Splunk server.</p>
+      </html>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Routing matrix (lookup dcloud_routing_policy)</title>
+      <table>
+        <search>
+          <query>| inputlookup dcloud_routing_policy
+| stats values(eval(if(period="business_hours",targets." - ".response,null()))) AS bh values(eval(if(period="pikett",targets." - ".response,null()))) AS pk by tier severity
+| sort tier - severity
+| eval Severity=`dcloud_sev_label(severity)`
+| table tier Severity bh pk
+| rename tier AS Tier, bh AS "Business hours (Mon-Fri 07-18)", pk AS "Pikett (nights, weekends, holidays)"</query>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Business services, tiers and maintenance</title>
+      <table>
+        <search>
+          <query>| inputlookup dcloud_business_services
+| `dcloud_maintenance_check`
+| eval rev=$ops_rev|s$
+| eval Maintenance=case(in_maintenance=1,"ACTIVE until ".strftime(mw_end,"%H:%M")." - ".mw_reason, isnotnull(mw_end) AND mw_end&lt;=now(),"ended ".strftime(mw_end,"%d.%m. %H:%M"), 1==1,"")
+| sort sort
+| table business_service tier department anchor_service Maintenance
+| rename business_service AS "Business service", tier AS Tier, department AS Department, anchor_service AS "ITSI service (status)"</query>
+          <earliest>-1m</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Open Episodes (last 4h) - ITSI health and Zabbix correlated per business service</title>
+      <table>
+        <search>
+          <query>index=itsi_grouped_alerts business_service=*
+| eval src_tool=coalesce(src_tool,"itsi"), sev=tonumber(severity), svc_name=coalesce(itsi_service,svc)
+| stats min(_time) AS opened max(_time) AS last max(sev) AS sev count(eval(src_tool="itsi")) AS itsi count(eval(src_tool="zabbix")) AS zabbix dc(svc_name) AS services latest(title) AS latest by itsi_group_id business_service
+| eval Severity=`dcloud_sev_label(sev)`, Opened=strftime(opened,"%H:%M"), "Last event"=strftime(last,"%H:%M")
+| sort - last
+| table business_service Severity Opened "Last event" itsi zabbix services latest
+| rename business_service AS "Business service", itsi AS "ITSI notables", zabbix AS "Zabbix events", services AS "Services involved", latest AS "Latest event"</query>
+          <earliest>-4h</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+        <format type="color" field="Severity">
+          <colorPalette type="map">{"Critical":#DC4E41,"High":#F1813F,"Medium":#F8BE34,"Low":#5A87C5,"Normal":#53A051,"Info":#708794}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Routing decisions</title>
+      <table>
+        <search>
+          <query>index=loc1_notifications source="dcloud:routing"
+| eval Time=strftime(_time,"%a %H:%M:%S"), Period=if(period="business_hours","business hours","Pikett"), Escalation=if(prev_sev&gt;0,"escalated from ".case(prev_sev&gt;=6,"Critical",prev_sev&gt;=5,"High",prev_sev&gt;=4,"Medium",1==1,"Low"),"new")
+| table Time business_service tier sev_label Period target response Escalation events tools
+| rename business_service AS "Business service", tier AS Tier, sev_label AS Severity, target AS Target, response AS Response, events AS Events, tools AS Sources</query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+          <refresh>60s</refresh>
+          <refreshType>delay</refreshType>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+        <format type="color" field="Target">
+          <colorPalette type="map">{"pikett":#DC4E41,"ops":#F1813F,"ticket":#5A87C5,"none":#708794,"suppressed":#7B56DB}</colorPalette>
+        </format>
+        <format type="color" field="Severity">
+          <colorPalette type="map">{"Critical":#DC4E41,"High":#F1813F,"Medium":#F8BE34,"Low":#5A87C5}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Business hours (lookup dcloud_business_hours)</title>
+      <table>
+        <search>
+          <query>| inputlookup dcloud_business_hours | table day start end | rename day AS Day, start AS From, end AS To</query>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Holidays - Pikett all day (lookup dcloud_holidays)</title>
+      <table>
+        <search>
+          <query>| inputlookup dcloud_holidays | where strptime(date,"%Y-%m-%d")&gt;=relative_time(now(),"-1d@d") | head 8 | rename date AS Date, holiday AS Holiday</query>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</form>

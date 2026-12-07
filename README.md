@@ -363,11 +363,11 @@ into **one incident** and notify once. Two ways in this lab:
   Webex episode"** (`alerts/default/savedsearches.conf`, disabled by default) rolls all
   degraded Berlin components into a single summary and posts **one** Webex message. Enable
   it in *Settings → Searches*, then run `demo-chaos.sh break-web` — one grouped ping, not five.
-- **Native ITSI Notable Event Management (build in the UI):** create a **Correlation
-  Search** on `index=itsi_summary kpi=ServiceHealthScore alert_level>=5`, then a **Notable
-  Event Aggregation Policy** split by `service` with an action rule *"new episode → run
-  Webex message"*. Watch it in **Episode Review**. (API-seeding NEM objects is
-  version-fragile, so the UI is the supported path for the native version.)
+- **Native ITSI Notable Event Management (config-as-code + seeder):** two correlation
+  searches (`itsi_episodes` app: ITSI service health and Zabbix problems) and the
+  aggregation policy from `itsi/seed_itsi_episodes.py` build **one Episode per business
+  service**, routed by severity and business hours / Pikett — see
+  [Service Operations](#service-operations-correlation-routing-maintenance-status-page).
 
 ### ITSI Glass Tables (premium) — four ready-to-import tables
 
@@ -595,6 +595,93 @@ index=*_zabbix sourcetype=zabbix:event
 | stats latest(status) as status latest(severity) as severity latest(problem) as problem by event_id host_name
 | where status!="RESOLVED"
 ```
+
+Zabbix problems also become ITSI notables and join the ITSI Episodes — next section.
+
+## Service Operations (correlation, routing, maintenance, status page)
+
+The answer to "alarms are shown but nobody gets alerted": the **Service Operations** app
+(`splunk/apps/service_ops`) plus two ITSI correlation searches. Everything is lookup-driven,
+so thresholds of *who gets woken up* live in a CSV the customer can own.
+
+```
+ITSI service health ─┐                            ┌─ ops space      (business hours)
+                     ├─ notables ─ 1 Episode per ─┤─ Pikett space   (nights / weekends / holidays)
+Zabbix problems ─────┘   business service         ├─ ticket         (log only, next business day)
+                         (ITSI + Zabbix together) └─ suppressed     (maintenance window)
+```
+
+**1. Correlation — one Episode per outage.** Both correlation searches tag every notable
+with its `business_service` (`dcloud_service_catalog.csv`: ITSI service → business
+service; `dcloud_host_service.csv`: Zabbix host → ITSI service). The aggregation policy
+**dCloud - Business Service Episodes** groups by it, so `myabi-break-app 2` gives *one*
+myABI Episode holding the LOAS node / pool / myABI health notables **and** the Zabbix
+HTTP + agent problems. Zabbix severity maps to ITSI: Disaster→Critical, High→High,
+Average→Medium, Warning→Low; a Zabbix recovery is a Normal notable. Severity follows
+**business impact**: only the business service's own health (e.g. *myABI*) raises its
+notable to High/Critical — components (a node, the pool) are capped at Medium, so one dead
+node of a redundant pool is a ticket at night, while myABI down pages Pikett.
+
+**2. Routing — severity × tier × period.** The *Episode router* search (every minute) sends
+each new or escalated Episode to the targets in `dcloud_routing_policy.csv`:
+
+| Tier 1 (myABI, Directory App, Network/Datacenter Berlin) | Business hours (Mon–Fri 07–18) | Pikett |
+|---|---|---|
+| Critical | ops + Pikett | Pikett + ops |
+| High | ops | Pikett |
+| Medium | ops | ticket (next business day) |
+| Low | ticket | ticket |
+
+Tier 2 is one step softer (e.g. High at night → ticket). Business hours are
+`dcloud_business_hours.csv` in **Europe/Zurich** time (CET/CEST handled), Swiss holidays
+(`dcloud_holidays.csv`) count as Pikett all day. An Episode is notified once per severity
+step — if it escalates (Medium → Critical) it is routed again ("escalated from Medium").
+
+**3. Maintenance.** A business service in maintenance is not routed (logged as
+*suppressed*) and shows **Maintenance** on the status page. Set it on the *Alert Routing*
+dashboard, or — to also put the ITSI services into maintenance so their KPIs go grey:
+
+```bash
+sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi/itsi_maintenance.py \
+  start --service myABI --minutes 30 --reason "Patch app servers"     # ... stop --service myABI
+```
+
+**4. Status page for the business** — *Service Operations → Service Status*: one row per
+business service (Operational / Degraded performance / Partial outage / Major outage /
+Maintenance), with the department that uses it and planned maintenance. Users
+**subscribe** (service + email) right on the page; when a service's status changes, the
+*Status publisher* notifies its subscribers (Webex `status` space + email). Works for every
+role (`leo`, `ben`, ...), not just ITSI users.
+
+**5. Time-based thresholds (ITSI).** Latency and error-rate KPIs (myABI end-to-end
+latency, error rate, failed case writes, App Server Pool error rate, Directory App error
+rate, Web response latency) are **stricter during business hours** than at night, via ITSI
+time policies (`seed_itsi_demo.py`, `tod=` in the KPI spec) — e.g. myABI latency 250/800 ms
+by day, 500/1500 ms at night. ITSI evaluates the policy in its configured time zone.
+
+**Setup** (after `apply.sh`, with ITSI installed):
+
+```bash
+P="sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi"
+$P/seed_itsi_demo.py --verbose        # services + KPIs (time policies)
+$P/seed_itsi_episodes.py --verbose    # Episode policy + ITSI service key map (re-run after every seed_itsi_demo.py)
+```
+
+Webex: the default space in `$SPLUNK_HOME/var/lib/dcloud/webex.env` gets everything;
+add `WEBEX_WEBHOOK_URL_OPS=`, `WEBEX_WEBHOOK_URL_PIKETT=`, `WEBEX_WEBHOOK_URL_STATUS=`
+(or `WEBEX_ROOM_ID_<TARGET>` with the bot token) for separate spaces. Without them
+messages go to the default space tagged `[OPS]` / `[PIKETT]` / `[STATUS]`. Every decision
+is logged to `index=loc1_notifications` (*Alert Routing* dashboard), credential or not.
+
+**Demo** (≈5 min):
+1. *Alert Routing* → force **Pikett**. `myabi-break-app 2` → one myABI Episode collects the
+   ITSI node/pool notables and the Zabbix HTTP + agent problems; it is Medium (myABI still
+   serves on 3 nodes) → **ticket**, nobody woken up.
+2. `myabi-break-db-primary` → myABI itself goes Critical → same Episode, "escalated from
+   Medium" → **Pikett paged**; the status page flips myABI to **Major outage** and its
+   subscribers get the change. (Force **Business hours** and repeat: ops space instead.)
+3. Start maintenance for Directory App, `break-web` → Episode logged as *suppressed*,
+   status page shows **Maintenance**. `myabi-recover`, `recover`, period back to automatic.
 
 ## Splunk MCP Server (Claude Desktop)
 
@@ -972,7 +1059,8 @@ splunk/apps/
   alerts/                     # scheduled alerts + Webex/Proxmox actions
   correlation/                # 2/3-source + Client -> Hypervisor -> App dashboards
   customer_example/           # 10 Dashboard Studio use-case dashboards + overview (generated by scripts/build_customer_example.py)
-  itsi_episodes/              # config-as-code episode saved searches
+  itsi_episodes/              # ITSI correlation searches (service health + Zabbix -> notables)
+  service_ops/                # Episode router (severity x business hours / Pikett), maintenance, Service Status page
 ```
 
 > Roles are created via REST at runtime (in `apply.sh`), not from an `authorize.conf` file.
