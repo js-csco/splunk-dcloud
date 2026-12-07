@@ -43,6 +43,20 @@ def load_env():
     return cfg
 
 
+def for_target(env, target):
+    # Optional per-target space (ops, pikett, status ...): WEBEX_WEBHOOK_URL_<T> or
+    # WEBEX_ROOM_ID_<T> (with the shared bot token). Returns (env, tag); the tag
+    # prefixes the message when the target falls back to the default space.
+    t = "".join(c for c in (target or "").upper() if c.isalnum() or c == "_")
+    if not t:
+        return env, ""
+    if env.get("WEBEX_WEBHOOK_URL_" + t):
+        return {"WEBEX_WEBHOOK_URL": env["WEBEX_WEBHOOK_URL_" + t]}, ""
+    if env.get("WEBEX_BOT_TOKEN") and env.get("WEBEX_ROOM_ID_" + t):
+        return {"WEBEX_BOT_TOKEN": env["WEBEX_BOT_TOKEN"], "WEBEX_ROOM_ID": env["WEBEX_ROOM_ID_" + t]}, ""
+    return env, "[%s] " % t
+
+
 def post(url, data, headers):
     body = json.dumps(data).encode("utf-8")
     hdrs = {"Content-Type": "application/json"}
@@ -79,6 +93,8 @@ def main():
         except Exception:  # noqa: BLE001
             pass
         msg = "%s\n\n[View in Splunk](%s)" % (msg, link)
+    env, tag = for_target(env, cfg.get("target", ""))
+    msg = tag + msg
     try:
         if env.get("WEBEX_WEBHOOK_URL"):
             code = post(env["WEBEX_WEBHOOK_URL"], {"markdown": msg}, {})
