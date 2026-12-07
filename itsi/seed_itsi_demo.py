@@ -129,7 +129,7 @@ def myabi_services():
                  "rule": ("role", "myabi-app"), "depends_on": [ci for _, ci in MYABI_APPS],
                  "dep_urgency": {ci: MYABI_NODE_DEP_URGENCY for _, ci in MYABI_APPS}, "kpis": [
         _mk("Nodes Up %", _nodes_up([h for h, _ in MYABI_APPS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
-        _mk("Pool Error Rate %", "index=berlin_web sourcetype=myabi:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20),
+        _mk("Pool Error Rate %", "index=berlin_web sourcetype=myabi:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20, tod=(2, 10)),
         _mk("Pool Request Volume", "index=berlin_web sourcetype=myabi:access", "count", "count", "req", 0, 0),
     ]})
 
@@ -169,10 +169,10 @@ def myabi_services():
         # (VIP, an app server, the listener and a writable primary) works.
         _mk("Reachability", "index=berlin_web sourcetype=myabi:probe | stats count as c latest(reachable) as r "
             "| eval up=if(c>0 AND r=1,100,0)", "up", "max", "%", 50, 90),
-        _mk("End-to-End Latency", "index=berlin_web sourcetype=myabi:probe", "latency_ms", "avg", "ms", 500, 1500),
-        _mk("Error Rate %", "index=berlin_web sourcetype=haproxy:http host=%s | eval err=if(status>=500,100,0)" % vh, "err", "avg", "%", 5, 20),
+        _mk("End-to-End Latency", "index=berlin_web sourcetype=myabi:probe", "latency_ms", "avg", "ms", 500, 1500, tod=(250, 800)),
+        _mk("Error Rate %", "index=berlin_web sourcetype=haproxy:http host=%s | eval err=if(status>=500,100,0)" % vh, "err", "avg", "%", 5, 20, tod=(2, 10)),
         _mk("Case Writes Failing %", "index=berlin_web sourcetype=myabi:access action=create_case "
-            "| eval fail=if(ok=\"true\",0,100)", "fail", "avg", "%", 10, 50),
+            "| eval fail=if(ok=\"true\",0,100)", "fail", "avg", "%", 10, 50, tod=(5, 25)),
     ]})
     return svcs
 
@@ -232,7 +232,7 @@ SERVICES = [
         ("Reachability",        "index=berlin_web sourcetype=port:probe host=webapp-berlin | stats count as c latest(open) as o | eval up=if(c>0 AND o=1,100,0)", "up", "max", "%", 50, 90),
         # Enrichment (informational; Reachability gates). Response Latency is an
         # averaged metric -> good candidate for adaptive/ML thresholds (--adaptive).
-        ("Response Latency",    "index=berlin_web sourcetype=webapp:probe",              "latency_ms", "avg", "ms", 500, 1500),
+        ("Response Latency",    "index=berlin_web sourcetype=webapp:probe",              "latency_ms", "avg", "ms", 500, 1500, {"tod": (250, 800)}),
         ("HTTP Request Volume", "index=berlin_web sourcetype=webapp:access",             "count", "count", "req",    0, 0),
         ("HTTP Errors (5xx)",   "index=berlin_web sourcetype=webapp:access status>=500", "count", "count", "errors", 5,     25),
         # Container resources (the webapp-berlin LXC's own view, from its in-container
@@ -325,7 +325,7 @@ SERVICES = [
         ("Reachability", "index=berlin_web sourcetype=webapp:probe | stats count as c latest(reachable) as r | eval up=if(c>0 AND r=1,100,0)", "up", "max", "%", 50, 90),
         # Business error rate: % of app requests returning 5xx (incl. /healthz 503 when
         # the DB is down). Continuous - /healthz alone gives a steady stream. Higher=worse.
-        ("App Error Rate %", "index=berlin_web sourcetype=webapp:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20),
+        ("App Error Rate %", "index=berlin_web sourcetype=webapp:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20, {"tod": (2, 10)}),
         # Business transaction: % of add-employee writes that FAILED (the web->DB write
         # path). Sparse (only when someone adds a person) so enrichment - and a great live
         # demo: add an employee while the DB is down and this jumps to 100%.
@@ -530,11 +530,28 @@ def adaptive_thresholds(field):
     }
 
 
+def time_policies(field, medium, critical, bh_medium, bh_critical):
+    # ITSI time-based thresholds: the default policy (nights, weekends = Pikett
+    # time) keeps the KPI's normal thresholds; the business-hours policy (Mon-Fri
+    # 07:00-18:00, 660 min, in the ITSI time zone) is stricter, because a slow or
+    # failing app hurts most while departments are working.
+    off = thresholds(field, medium, critical)
+    bh = thresholds(field, bh_medium, bh_critical)
+    return {"policies": {
+        "default_policy": {"title": "Default (nights, weekends - Pikett)", "policy_type": "static",
+                           "time_blocks": [], "aggregate_thresholds": off, "entity_thresholds": off},
+        "business_hours": {"title": "Business hours (Mon-Fri 07:00-18:00)", "policy_type": "static",
+                           "time_blocks": [["0 7 * * %d" % d, 660] for d in range(1, 6)],
+                           "aggregate_thresholds": bh, "entity_thresholds": bh},
+    }}
+
+
 def kpi_payload(title, base_search, field, agg, unit, medium, critical, opts=None, adaptive=False):
     # opts (optional, used by the myABI services):
     #   thr="up"|"ha"  force up_thresholds / ha_thresholds
     #   gating=True    treat like Reachability (importance 11, gap=high, no backfill)
     #   set_urgency    write the importance into ITSI's `urgency` field
+    #   tod=(m, c)     stricter medium/critical during business hours (time policies)
     opts = opts or {}
     # Adaptive (ML) thresholding only makes sense on continuous averaged metrics
     # (CPU/mem/disk/latency), not on event counts.
@@ -627,6 +644,9 @@ def kpi_payload(title, base_search, field, agg, unit, medium, critical, opts=Non
         "aggregate_thresholds": thr,
         "entity_thresholds": thr,
     }
+    if opts.get("tod") and not use_adaptive and "thr" not in opts and not is_reach:
+        kpi["time_variate_thresholds"] = True
+        kpi["time_variate_thresholds_specification"] = time_policies(field, medium, critical, *opts["tod"])
     return kpi
 
 
