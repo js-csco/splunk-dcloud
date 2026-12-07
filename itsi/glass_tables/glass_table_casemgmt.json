@@ -1,6 +1,6 @@
 {
-  "title": "dCloud - myABI Application",
-  "description": "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. Cards are live; DB cards show the current replication role.",
+  "title": "dCloud - Case Management Application",
+  "description": "Case Management front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. Cards are live; DB cards show the current replication role.",
   "defaults": {
     "dataSources": {
       "global": {
@@ -27,7 +27,7 @@
       "items": [
         {
           "layoutId": "layout_1",
-          "label": "myABI"
+          "label": "Case Management"
         }
       ]
     },
@@ -2147,18 +2147,18 @@
     "ds_m_e2e": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:probe | where _time >= relative_time(now(), \"-2m\") | stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:probe | where _time >= relative_time(now(), \"-2m\") | stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
         }
       },
-      "name": "myABI end-to-end"
+      "name": "Case Management end-to-end"
     },
     "ds_m_lat": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:probe reachable=1 | stats count as n avg(latency_ms) as raw | eval v=round(coalesce(raw,0)), status=v | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:probe reachable=1 | stats count as n avg(latency_ms) as raw | eval v=round(coalesce(raw,0)), status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2191,7 +2191,7 @@
     "ds_m_writes": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:access action=create_case | stats count as n count(eval(ok!=\"true\")) as f | eval v=if(n>0, round(100*f/n,1), 0), status=v | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:access action=create_case | stats count as n count(eval(ok!=\"true\")) as f | eval v=if(n>0, round(100*f/n,1), 0), status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2213,7 +2213,7 @@
     "ds_m_vip": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40165 | stats count as c latest(open) as o | appendcols [ search index=berlin_web sourcetype=haproxy:stats host=kpsg-nnv-40165 proxy=myabi_app server!=BACKEND earliest=-2m | stats latest(status) as st by server | stats count(eval(match(st,\"^UP\"))) as up ] | eval up=coalesce(up,0), v=case(c=0 OR o!=1, 0, up=4, 100, true(), 50), status=if(v=0, \"DOWN\", \"UP \u00b7 \".up.\"/4 backends\") | table status v",
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40165 | stats count as c latest(open) as o | appendcols [ search index=berlin_web sourcetype=haproxy:stats host=kpsg-nnv-40165 proxy=casemgmt_app server!=BACKEND earliest=-2m | stats latest(status) as st by server | stats count(eval(match(st,\"^UP\"))) as up ] | eval up=coalesce(up,0), v=case(c=0 OR o!=1, 0, up=4, 100, true(), 50), status=if(v=0, \"DOWN\", \"UP \u00b7 \".up.\"/4 backends\") | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2235,7 +2235,7 @@
     "ds_m_app0_req": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40401 earliest=-5m | stats count as v | eval status=v | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:access host=kpsg-nnv-40401 earliest=-5m | stats count as v | eval status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2257,7 +2257,7 @@
     "ds_m_app1_req": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40402 earliest=-5m | stats count as v | eval status=v | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:access host=kpsg-nnv-40402 earliest=-5m | stats count as v | eval status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2279,7 +2279,7 @@
     "ds_m_app2_req": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40403 earliest=-5m | stats count as v | eval status=v | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:access host=kpsg-nnv-40403 earliest=-5m | stats count as v | eval status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2301,7 +2301,7 @@
     "ds_m_app3_req": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40404 earliest=-5m | stats count as v | eval status=v | table status v",
+        "query": "index=berlin_web sourcetype=casemgmt:access host=kpsg-nnv-40404 earliest=-5m | stats count as v | eval status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2878,7 +2878,7 @@
     "hdr_t": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "# myABI Application Health",
+        "markdown": "# Case Management Application Health",
         "fontColor": "#e8edf5",
         "fontSize": "extraLarge"
       }
@@ -4210,7 +4210,7 @@
     "m_vip_s": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "myABI-VIPGB-40165-PRD \u00b7 198.18.3.60",
+        "markdown": "CaseMgmt-VIPGB-40165-PRD \u00b7 198.18.3.60",
         "fontColor": "#7f93b2",
         "fontSize": "extraSmall"
       }
@@ -4334,7 +4334,7 @@
     "m_app0_s": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "myABI-LOAS-40401-PRD",
+        "markdown": "CaseMgmt-LOAS-40401-PRD",
         "fontColor": "#7f93b2",
         "fontSize": "extraSmall"
       }
@@ -4494,7 +4494,7 @@
     "m_app1_s": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "myABI-LOAS-40402-PRD",
+        "markdown": "CaseMgmt-LOAS-40402-PRD",
         "fontColor": "#7f93b2",
         "fontSize": "extraSmall"
       }
@@ -4654,7 +4654,7 @@
     "m_app2_s": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "myABI-LOAS-40403-PRD",
+        "markdown": "CaseMgmt-LOAS-40403-PRD",
         "fontColor": "#7f93b2",
         "fontSize": "extraSmall"
       }
@@ -4814,7 +4814,7 @@
     "m_app3_s": {
       "type": "splunk.markdown",
       "options": {
-        "markdown": "myABI-LOAS-40404-PRD",
+        "markdown": "CaseMgmt-LOAS-40404-PRD",
         "fontColor": "#7f93b2",
         "fontSize": "extraSmall"
       }

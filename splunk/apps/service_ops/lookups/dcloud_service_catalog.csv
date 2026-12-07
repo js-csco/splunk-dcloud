@@ -8,17 +8,17 @@ Router Berlin,Network Berlin
 Ubuntu London,Servers London
 Router London,Network London
 Splunk Core,Splunk Platform
-myABI-VIPGB-40165-PRD,myABI
-myABI-LOAS-40401-PRD,myABI
-myABI-LOAS-40402-PRD,myABI
-myABI-LOAS-40403-PRD,myABI
-myABI-LOAS-40404-PRD,myABI
-myABI App Server Pool,myABI
-Postgre-PGSSQL-40451-PRD,myABI
-Postgre-PGSSQL-40452-PRD,myABI
-myABI PostgreSQL Cluster,myABI
-Postgre-CLGRP-40453-PRD,myABI
-myABI,myABI
+CaseMgmt-VIPGB-40165-PRD,Case Management
+CaseMgmt-LOAS-40401-PRD,Case Management
+CaseMgmt-LOAS-40402-PRD,Case Management
+CaseMgmt-LOAS-40403-PRD,Case Management
+CaseMgmt-LOAS-40404-PRD,Case Management
+Case Management App Server Pool,Case Management
+Postgre-PGSSQL-40451-PRD,Case Management
+Postgre-PGSSQL-40452-PRD,Case Management
+Case Management PostgreSQL Cluster,Case Management
+Postgre-CLGRP-40453-PRD,Case Management
+Case Management,Case Management
 Berlin Infrastructure,-
 London Infrastructure,-
 Berlin,-

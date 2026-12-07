@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ===========================================================================
-# haproxy_stats.sh - UF scripted input on the myABI VIP and listener. Reads the
+# haproxy_stats.sh - UF scripted input on the Case Management VIP and listener. Reads the
 # local HAProxy stats CSV (:8404) and emits one key=value line per backend
 # server + backend total -> sourcetype haproxy:stats.
 #   status=UP|DOWN|MAINT|NOLB   scur=current sessions   stot=total sessions

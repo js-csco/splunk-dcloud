@@ -7,11 +7,11 @@ cat8kv-berlin,Router Berlin
 ubuntu-london,Ubuntu London
 cat8kv-london,Router London
 splunk,Splunk Core
-kpsg-nnv-40165,myABI-VIPGB-40165-PRD
-kpsg-nnv-40401,myABI-LOAS-40401-PRD
-kpsg-nnv-40402,myABI-LOAS-40402-PRD
-kpsg-nnv-40403,myABI-LOAS-40403-PRD
-kpsg-nnv-40404,myABI-LOAS-40404-PRD
+kpsg-nnv-40165,CaseMgmt-VIPGB-40165-PRD
+kpsg-nnv-40401,CaseMgmt-LOAS-40401-PRD
+kpsg-nnv-40402,CaseMgmt-LOAS-40402-PRD
+kpsg-nnv-40403,CaseMgmt-LOAS-40403-PRD
+kpsg-nnv-40404,CaseMgmt-LOAS-40404-PRD
 kpsg-sdv-40453,Postgre-CLGRP-40453-PRD
 kpsg-nnv-40451,Postgre-PGSSQL-40451-PRD
 kpsg-nnv-40452,Postgre-PGSSQL-40452-PRD

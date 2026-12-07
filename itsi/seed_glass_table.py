@@ -6,7 +6,7 @@
 #   1) dCloud - NOC Ops Wall      glass_tables/glass_table_noc.json
 #   2) dCloud - Service Topology  glass_tables/glass_table_topology.json
 #   3) dCloud - Business Services glass_tables/glass_table_exec.json
-#   4) dCloud - myABI Application glass_tables/glass_table_myabi.json
+#   4) dCloud - Case Management Application glass_tables/glass_table_casemgmt.json
 #
 # All of them read the SAME host-keyed live signals the ITSI KPIs use
 # (index=berlin_web sourcetype=port:probe ... / index=*_metrics
@@ -451,20 +451,20 @@ def build_exec():
 
 
 # ===========================================================================
-# STYLE 4 - myABI APPLICATION (front-to-back architecture view)
+# STYLE 4 - Case Management APPLICATION (front-to-back architecture view)
 # ===========================================================================
-# Same signals as the myABI ITSI services (itsi/seed_itsi_demo.py). Node tiles
+# Same signals as the Case Management ITSI services (itsi/seed_itsi_demo.py). Node tiles
 # key on the port probe the Splunk server runs, because a stopped container
 # sends nothing - its own metrics would just go stale, not turn red.
-MY_VIP = ("kpsg-nnv-40165", "myABI-VIPGB-40165-PRD", "198.18.3.60")
-MY_APPS = [("kpsg-nnv-40401", "myABI-LOAS-40401-PRD", "198.18.3.61"),
-           ("kpsg-nnv-40402", "myABI-LOAS-40402-PRD", "198.18.3.62"),
-           ("kpsg-nnv-40403", "myABI-LOAS-40403-PRD", "198.18.3.63"),
-           ("kpsg-nnv-40404", "myABI-LOAS-40404-PRD", "198.18.3.64")]
+MY_VIP = ("kpsg-nnv-40165", "CaseMgmt-VIPGB-40165-PRD", "198.18.3.60")
+MY_APPS = [("kpsg-nnv-40401", "CaseMgmt-LOAS-40401-PRD", "198.18.3.61"),
+           ("kpsg-nnv-40402", "CaseMgmt-LOAS-40402-PRD", "198.18.3.62"),
+           ("kpsg-nnv-40403", "CaseMgmt-LOAS-40403-PRD", "198.18.3.63"),
+           ("kpsg-nnv-40404", "CaseMgmt-LOAS-40404-PRD", "198.18.3.64")]
 MY_LISTENER = ("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD", "198.18.3.65")
 MY_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD", "198.18.3.66"),
           ("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD", "198.18.3.67")]
-# status text colors for the myABI table (status is colored text / borders on dark cards)
+# status text colors for the Case Management table (status is colored text / borders on dark cards)
 S_GREEN, S_AMBER, S_RED, S_TEAL = "#3ddc97", "#ffb547", "#ff5d6c", "#4cc9f0"
 M_BG, M_CARD, M_ZONE, M_EDGE, M_LINK = "#060a13", "#0e1626", "#0b1220", "#1c2840", "#2c3d5c"
 M_SUB = "#7f93b2"
@@ -484,14 +484,14 @@ def _probe_stats(host):
     return ("index=berlin_web sourcetype=port:probe host=%s | stats count as c latest(open) as o" % host)
 
 
-def myabi_data_sources():
+def casemgmt_data_sources():
     ds = {}
     ds["ds_m_e2e"] = _ds(
-        "index=berlin_web sourcetype=myabi:probe | where _time >= relative_time(now(), \"-2m\") "
+        "index=berlin_web sourcetype=casemgmt:probe | where _time >= relative_time(now(), \"-2m\") "
         "| stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,100,0), "
-        "status=if(v>=50,\"UP\",\"DOWN\") | table status v", "myABI end-to-end")
+        "status=if(v>=50,\"UP\",\"DOWN\") | table status v", "Case Management end-to-end")
     ds["ds_m_lat"] = _ds(
-        "index=berlin_web sourcetype=myabi:probe reachable=1 | stats count as n avg(latency_ms) as raw "
+        "index=berlin_web sourcetype=casemgmt:probe reachable=1 | stats count as n avg(latency_ms) as raw "
         "| eval v=round(coalesce(raw,0)), status=v | table status v", "End-to-end latency")
     ds["ds_m_req"] = _ds(
         "index=berlin_web sourcetype=haproxy:http host=%s | stats count as v | eval status=v | table status v"
@@ -500,7 +500,7 @@ def myabi_data_sources():
         "index=berlin_web sourcetype=haproxy:http host=%s | stats count as n count(eval(status>=500)) as e "
         "| eval v=if(n>0, round(100*e/n,1), 0), status=v | table status v" % MY_VIP[0], "VIP 5xx rate")
     ds["ds_m_writes"] = _ds(
-        "index=berlin_web sourcetype=myabi:access action=create_case | stats count as n "
+        "index=berlin_web sourcetype=casemgmt:access action=create_case | stats count as n "
         "count(eval(ok!=\"true\")) as f | eval v=if(n>0, round(100*f/n,1), 0), status=v | table status v",
         "Case writes failing")
     ds["ds_m_lag"] = _ds(
@@ -510,7 +510,7 @@ def myabi_data_sources():
     vh = MY_VIP[0]
     ds["ds_m_vip"] = _ds(
         _probe_stats(vh) +
-        " | appendcols [ search index=berlin_web sourcetype=haproxy:stats host=%s proxy=myabi_app "
+        " | appendcols [ search index=berlin_web sourcetype=haproxy:stats host=%s proxy=casemgmt_app "
         "server!=BACKEND earliest=-2m | stats latest(status) as st by server "
         "| stats count(eval(match(st,\"^UP\"))) as up ]"
         " | eval up=coalesce(up,0), v=case(c=0 OR o!=1, 0, up=%d, 100, true(), 50), "
@@ -521,7 +521,7 @@ def myabi_data_sources():
             _probe_stats(h) + " | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") "
             "| table status v", h)
         ds["ds_m_app%d_req" % i] = _ds(
-            "index=berlin_web sourcetype=myabi:access host=%s earliest=-5m | stats count as v "
+            "index=berlin_web sourcetype=casemgmt:access host=%s earliest=-5m | stats count as v "
             "| eval status=v | table status v" % h, "%s requests" % h)
     hosts = ",".join(h for h, _, _ in MY_APPS)
     ds["ds_m_pool"] = _ds(
@@ -646,8 +646,8 @@ def _chip(viz, st, cid, label, x, y, w=86):
     st.append(pos(cid, x + 10, y + 2, w - 14, 22))
 
 
-def build_myabi():
-    ds = myabi_data_sources()
+def build_casemgmt():
+    ds = casemgmt_data_sources()
     viz, st = {}, []
     W, H = 1920, 1080
 
@@ -667,7 +667,7 @@ def build_myabi():
 
     viz["hdr_k"] = text("BERLIN  ·  BUSINESS SERVICE  ·  LIVE", S_TEAL, "small")
     st.append(pos("hdr_k", 64, 30, 700, 26))
-    viz["hdr_t"] = text("# myABI Application Health", INK, "extraLarge")
+    viz["hdr_t"] = text("# Case Management Application Health", INK, "extraLarge")
     st.append(pos("hdr_t", 64, 54, 1000, 64))
     viz["hdr_s"] = text("NetScaler VIP  →  4 application servers  →  PostgreSQL listener  →  primary + streaming standby",
                         DIM, "default")
@@ -749,17 +749,17 @@ def build_myabi():
         st.append(pos("lg_txt%d" % i, lx + 20, 1000, 140, 26))
         lx += 40 + 9 * len(label)
 
-    return wrap("dCloud - myABI Application",
-                "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. "
+    return wrap("dCloud - Case Management Application",
+                "Case Management front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. "
                 "Cards are live; DB cards show the current replication role.",
-                W, H, st, viz, ds, label="myABI")
+                W, H, st, viz, ds, label="Case Management")
 
 
 BUILDERS = {
     "glass_table_noc.json": build_noc,
     "glass_table_topology.json": build_topology,
     "glass_table_exec.json": build_exec,
-    "glass_table_myabi.json": build_myabi,
+    "glass_table_casemgmt.json": build_casemgmt,
 }
 
 

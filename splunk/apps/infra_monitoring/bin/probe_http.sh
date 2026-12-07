@@ -5,7 +5,7 @@
 # gap): reachable=1 only for HTTP 200. Also records which backend answered via
 # the X-App-Node / X-VIP-Server response headers, so round-robin and failover
 # are visible in Splunk.
-#   [script://./bin/probe_http.sh http://198.18.3.60/healthz myabi]
+#   [script://./bin/probe_http.sh http://198.18.3.60/healthz casemgmt]
 # ===========================================================================
 set -u
 URL="${1:?usage: probe_http.sh <url> [node]}"

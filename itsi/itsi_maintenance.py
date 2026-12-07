@@ -12,8 +12,8 @@
 #
 # Run on the Splunk server:
 #   sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi/itsi_maintenance.py \
-#     start --service myABI --minutes 30 --reason "Patch app servers"
-#   ... stop --service myABI
+#     start --service "Case Management" --minutes 30 --reason "Patch app servers"
+#   ... stop --service "Case Management"
 #
 # The maintenance REST schema is ITSI-version-sensitive; --verbose prints any
 # rejection. The KV record (suppression + status page) is written either way.
@@ -131,7 +131,7 @@ def show(sp, _args):
 def main():
     ap = argparse.ArgumentParser(description="Business service maintenance windows (ITSI + routing suppression).")
     ap.add_argument("action", choices=["start", "stop", "list"])
-    ap.add_argument("--service", help="business service, e.g. myABI, 'Directory App', 'Network Berlin'")
+    ap.add_argument("--service", help="business service, e.g. Case Management, 'Directory App', 'Network Berlin'")
     ap.add_argument("--minutes", type=int, default=60)
     ap.add_argument("--reason", default="Planned maintenance")
     ap.add_argument("--host", default=os.environ.get("SPLUNK_MGMT", "https://localhost:8089"))

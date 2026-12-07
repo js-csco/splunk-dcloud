@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # ===========================================================================
-# deploy-node.sh - run INSIDE one myABI LXC container. Provisions the node for
+# deploy-node.sh - run INSIDE one Case Management LXC container. Provisions the node for
 # its role, then installs a Universal Forwarder that ships the role's logs +
 # host metrics to Splunk, stamped with the node's host label.
 #
-#   MYABI_ROLE   vip | app | listener | db-primary | db-standby
-#   MYABI_HOST   host label in Splunk (kpsg-nnv-40401, ...)
-#   MYABI_CI     CI name (myABI-LOAS-40401-PRD, ...), shown in the app
+#   CASEMGMT_ROLE   vip | app | listener | db-primary | db-standby
+#   CASEMGMT_HOST   host label in Splunk (kpsg-nnv-40401, ...)
+#   CASEMGMT_CI     CI name (CaseMgmt-LOAS-40401-PRD, ...), shown in the app
 #
 # Roles:
 #   vip        HAProxy :80 (the "NetScaler VIP") -> 4 app servers :8080, stats :8404,
 #              plus a small synthetic-traffic loop so the app always has load.
-#   app        myabi/app.py on :8080, DB via the listener.
+#   app        casemgmt/app.py on :8080, DB via the listener.
 #   listener   HAProxy :5432 (the PostgreSQL "cluster IP") -> the node whose
 #              pg_role_agent answers 200 on /primary, stats :8404.
 #   db-*       PostgreSQL with streaming replication + pg_role_agent :8008.
@@ -19,9 +19,9 @@
 #              pg_basebackup. Both are idempotent and never demote a node that
 #              holds the newer timeline (see the guard in setup_db_standby).
 #
-# Invoked by ubuntu/create-myabi-containers.sh, or by hand inside a container:
-#   curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/myabi/deploy-node.sh \
-#     | MYABI_ROLE=app MYABI_HOST=kpsg-nnv-40401 MYABI_CI=myABI-LOAS-40401-PRD bash
+# Invoked by ubuntu/create-casemgmt-containers.sh, or by hand inside a container:
+#   curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/casemgmt/deploy-node.sh \
+#     | CASEMGMT_ROLE=app CASEMGMT_HOST=kpsg-nnv-40401 CASEMGMT_CI=CaseMgmt-LOAS-40401-PRD bash
 # ===========================================================================
 set -euo pipefail
 
@@ -33,19 +33,19 @@ UF_HOME="${SPLUNK_UF_HOME:-/opt/splunkforwarder}"
 ADMIN_PW="${SPLUNK_ADMIN_PASSWORD:-C1sco12345}"
 UF_URL="${SPLUNK_UF_URL:-https://download.splunk.com/products/universalforwarder/releases/9.2.1/linux/splunkforwarder-9.2.1-78803f08aabb-Linux-x86_64.tgz}"
 
-ROLE="${MYABI_ROLE:?set MYABI_ROLE (vip|app|listener|db-primary|db-standby)}"
-HOSTLABEL="${MYABI_HOST:-$(hostname)}"
-CI="${MYABI_CI:-${HOSTLABEL}}"
+ROLE="${CASEMGMT_ROLE:?set CASEMGMT_ROLE (vip|app|listener|db-primary|db-standby)}"
+HOSTLABEL="${CASEMGMT_HOST:-$(hostname)}"
+CI="${CASEMGMT_CI:-${HOSTLABEL}}"
 
-# Topology (same defaults as create-myabi-containers.sh).
-APP_NODES="${MYABI_APP_NODES:-kpsg-nnv-40401=198.18.3.61 kpsg-nnv-40402=198.18.3.62 kpsg-nnv-40403=198.18.3.63 kpsg-nnv-40404=198.18.3.64}"
-DB_NODES="${MYABI_DB_NODES:-kpsg-nnv-40451=198.18.3.66 kpsg-nnv-40452=198.18.3.67}"
-LISTENER_IP="${MYABI_LISTENER_IP:-198.18.3.65}"
-DB_NAME="${MYABI_DB_NAME:-myabi}"; DB_USER="${MYABI_DB_USER:-myabi}"; DB_PASS="${MYABI_DB_PASS:-C1sco12345}"
-REPL_USER="${MYABI_REPL_USER:-replicator}"; REPL_PASS="${MYABI_REPL_PASS:-C1sco12345}"
-SUBNET="${MYABI_ALLOW_SUBNET:-198.18.3.0/24}"
+# Topology (same defaults as create-casemgmt-containers.sh).
+APP_NODES="${CASEMGMT_APP_NODES:-kpsg-nnv-40401=198.18.3.61 kpsg-nnv-40402=198.18.3.62 kpsg-nnv-40403=198.18.3.63 kpsg-nnv-40404=198.18.3.64}"
+DB_NODES="${CASEMGMT_DB_NODES:-kpsg-nnv-40451=198.18.3.66 kpsg-nnv-40452=198.18.3.67}"
+LISTENER_IP="${CASEMGMT_LISTENER_IP:-198.18.3.65}"
+DB_NAME="${CASEMGMT_DB_NAME:-casemgmt}"; DB_USER="${CASEMGMT_DB_USER:-casemgmt}"; DB_PASS="${CASEMGMT_DB_PASS:-C1sco12345}"
+REPL_USER="${CASEMGMT_REPL_USER:-replicator}"; REPL_PASS="${CASEMGMT_REPL_PASS:-C1sco12345}"
+SUBNET="${CASEMGMT_ALLOW_SUBNET:-198.18.3.0/24}"
 
-echo "== myABI deploy-node on $(hostname): role=${ROLE} label=${HOSTLABEL} ci=${CI} =="
+echo "== Case Management deploy-node on $(hostname): role=${ROLE} label=${HOSTLABEL} ci=${CI} =="
 export DEBIAN_FRONTEND=noninteractive
 APT_UPDATED=0
 need() { # <pkg>...  install packages that are missing
@@ -133,15 +133,15 @@ setup_vip() {
     haproxy_base
     cat <<'EOF'
 
-frontend myabi_vip
+frontend casemgmt_vip
     mode http
     bind *:80
     option forwardfor
     log-format "client_ip=%ci frontend=%f backend=%b server=%s status=%ST bytes=%B method=%HM path=%HP Tr=%Tr Tt=%Tt termination=%ts retries=%rc active_conn=%ac"
     http-response set-header X-VIP-Server %s
-    default_backend myabi_app
+    default_backend casemgmt_app
 
-backend myabi_app
+backend casemgmt_app
     mode http
     balance roundrobin
     option httpchk GET /healthz/local
@@ -157,21 +157,21 @@ EOF
 
   # Synthetic users: a page view every ~5s and a new case every ~minute, so the
   # pool always carries traffic and the 4-way round robin is visible in Splunk.
-  cat > /usr/local/bin/myabi-traffic <<'EOF'
+  cat > /usr/local/bin/casemgmt-traffic <<'EOF'
 #!/usr/bin/env bash
 i=0
 while true; do
-  curl -s -o /dev/null -m 5 -A "myabi-synthetic/1.0" http://127.0.0.1/ || true
+  curl -s -o /dev/null -m 5 -A "casemgmt-synthetic/1.0" http://127.0.0.1/ || true
   if [ $((i % 12)) -eq 0 ]; then
-    curl -s -o /dev/null -m 5 -A "myabi-synthetic/1.0" \
+    curl -s -o /dev/null -m 5 -A "casemgmt-synthetic/1.0" \
       --data-urlencode "customer=Kunde $((RANDOM % 900 + 100)) AG" \
       --data-urlencode "subject=Synthetic case $(date -u +%H:%M)" http://127.0.0.1/case || true
   fi
   i=$((i + 1)); sleep 5
 done
 EOF
-  chmod +x /usr/local/bin/myabi-traffic
-  write_unit myabi-traffic "myABI synthetic user traffic through the VIP" /usr/local/bin/myabi-traffic
+  chmod +x /usr/local/bin/casemgmt-traffic
+  write_unit casemgmt-traffic "Case Management synthetic user traffic through the VIP" /usr/local/bin/casemgmt-traffic
 }
 
 setup_listener() {
@@ -197,19 +197,19 @@ EOF
 
 setup_app() {
   need python3 python3-psycopg2
-  mkdir -p /opt/myabi /var/log/myabi
-  curl -fsSL "${RAW}/myabi/app.py" -o /opt/myabi/app.py
-  write_unit myabi-app "myABI application server (${CI})" "/usr/bin/python3 /opt/myabi/app.py" \
-"Environment=MYABI_PORT=8080
-Environment=MYABI_LOG=/var/log/myabi/access.log
-Environment=MYABI_NODE=${CI}
-Environment=MYABI_DB_NAMES=$(db_names_csv)
+  mkdir -p /opt/casemgmt /var/log/casemgmt
+  curl -fsSL "${RAW}/casemgmt/app.py" -o /opt/casemgmt/app.py
+  write_unit casemgmt-app "Case Management application server (${CI})" "/usr/bin/python3 /opt/casemgmt/app.py" \
+"Environment=CASEMGMT_PORT=8080
+Environment=CASEMGMT_LOG=/var/log/casemgmt/access.log
+Environment=CASEMGMT_NODE=${CI}
+Environment=CASEMGMT_DB_NAMES=$(db_names_csv)
 Environment=DB_HOST=${LISTENER_IP}
 Environment=DB_PORT=5432
 Environment=DB_NAME=${DB_NAME}
 Environment=DB_USER=${DB_USER}
 Environment=DB_PASS=${DB_PASS}"
-  echo "myABI app (${CI}) on :8080, DB via listener ${LISTENER_IP}:5432"
+  echo "Case Management app (${CI}) on :8080, DB via listener ${LISTENER_IP}:5432"
 }
 
 # --- PostgreSQL -------------------------------------------------------------
@@ -219,7 +219,7 @@ pg_common() {
   PG_CONF="/etc/postgresql/${PG_VER}/main"
   PG_DATA="/var/lib/postgresql/${PG_VER}/main"
   mkdir -p "${PG_CONF}/conf.d"
-  cat > "${PG_CONF}/conf.d/myabi.conf" <<EOF
+  cat > "${PG_CONF}/conf.d/casemgmt.conf" <<EOF
 listen_addresses = '*'
 wal_level = replica
 max_wal_senders = 10
@@ -230,18 +230,18 @@ log_disconnections = on
 log_statement = 'mod'
 log_line_prefix = '%m [%p] %u@%d %r '
 EOF
-  grep -q "myabi-demo" "${PG_CONF}/pg_hba.conf" || cat >> "${PG_CONF}/pg_hba.conf" <<EOF
-# myabi-demo
+  grep -q "casemgmt-demo" "${PG_CONF}/pg_hba.conf" || cat >> "${PG_CONF}/pg_hba.conf" <<EOF
+# casemgmt-demo
 host    ${DB_NAME}      ${DB_USER}      ${SUBNET}    md5
 host    replication     ${REPL_USER}    ${SUBNET}    md5
 EOF
 
   # Re-seeds this node as a standby of <primary_ip>. Used by db-standby below and
-  # by demo-chaos.sh myabi-recover after a failover. DESTROYS local data.
-  cat > /usr/local/sbin/myabi-pg-reseed <<EOF
+  # by demo-chaos.sh casemgmt-recover after a failover. DESTROYS local data.
+  cat > /usr/local/sbin/casemgmt-pg-reseed <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
-PRIMARY="\${1:?usage: myabi-pg-reseed <primary_ip>}"
+PRIMARY="\${1:?usage: casemgmt-pg-reseed <primary_ip>}"
 echo "Re-seeding \$(hostname) as standby of \${PRIMARY} ..."
 for i in \$(seq 1 30); do timeout 2 bash -c ">/dev/tcp/\${PRIMARY}/5432" 2>/dev/null && break; sleep 2; done
 systemctl stop postgresql
@@ -252,20 +252,20 @@ runuser -u postgres -- pg_basebackup -D "${PG_DATA}" -R -X stream -c fast \\
 systemctl start postgresql
 echo "\$(hostname) is now a standby of \${PRIMARY}."
 EOF
-  chmod 755 /usr/local/sbin/myabi-pg-reseed
+  chmod 755 /usr/local/sbin/casemgmt-pg-reseed
 
-  mkdir -p /opt/myabi
-  curl -fsSL "${RAW}/myabi/pg_role_agent.py" -o /opt/myabi/pg_role_agent.py
+  mkdir -p /opt/casemgmt
+  curl -fsSL "${RAW}/casemgmt/pg_role_agent.py" -o /opt/casemgmt/pg_role_agent.py
   systemctl enable postgresql >/dev/null 2>&1 || true
   systemctl restart postgresql
   for _ in $(seq 1 30); do runuser -u postgres -- pg_isready -q 2>/dev/null && break; sleep 1; done
-  write_unit myabi-pg-agent "myABI PostgreSQL role agent (:8008, listener health check)" \
-    "/usr/bin/python3 /opt/myabi/pg_role_agent.py" \
+  write_unit casemgmt-pg-agent "Case Management PostgreSQL role agent (:8008, listener health check)" \
+    "/usr/bin/python3 /opt/casemgmt/pg_role_agent.py" \
 "User=postgres
-Environment=MYABI_NODE=${HOSTLABEL}
-Environment=MYABI_PG_PEER=$(my_db_peer)
-Environment=MYABI_PG_PRIORITY=$(db_priority)
-Environment=MYABI_AGENT_PORT=8008"
+Environment=CASEMGMT_NODE=${HOSTLABEL}
+Environment=CASEMGMT_PG_PEER=$(my_db_peer)
+Environment=CASEMGMT_PG_PRIORITY=$(db_priority)
+Environment=CASEMGMT_AGENT_PORT=8008"
 }
 
 pg_in_recovery() { runuser -u postgres -- psql -XAtqc "SELECT pg_is_in_recovery()" 2>/dev/null; }
@@ -303,7 +303,7 @@ CREATE TABLE IF NOT EXISTS cases (
 ALTER SEQUENCE cases_ref_seq OWNER TO ${DB_USER};
 ALTER TABLE cases OWNER TO ${DB_USER};
 INSERT INTO cases(ref, customer, subject, status, app_node)
-SELECT 'ABI-SEED-' || lpad(g::text, 3, '0'), c, s, st, 'seed'
+SELECT 'CM-SEED-' || lpad(g::text, 3, '0'), c, s, st, 'seed'
 FROM (VALUES (1,'Muster AG','Address change','closed'),
              (2,'Beispiel GmbH','Contract renewal','open'),
              (3,'Nordlicht KG','Invoice dispute','in progress'),
@@ -315,7 +315,7 @@ SQL
 
 setup_db_standby() {
   pg_common
-  local primary="${MYABI_PRIMARY_IP:-$(db_ip_of "${DB_NODES%%=*}")}"
+  local primary="${CASEMGMT_PRIMARY_IP:-$(db_ip_of "${DB_NODES%%=*}")}"
   if [ "$(pg_in_recovery)" = "t" ] && [ "${FORCE_RESEED:-0}" != "1" ]; then
     echo "${HOSTLABEL} is already a standby - nothing to re-seed."
     return 0
@@ -333,16 +333,16 @@ setup_db_standby() {
     echo "ERROR: primary ${primary} is not ready (state: ${peer:-unreachable}). Deploy the primary first." >&2
     exit 1
   fi
-  /usr/local/sbin/myabi-pg-reseed "${primary}"
+  /usr/local/sbin/casemgmt-pg-reseed "${primary}"
 }
 
 case "${ROLE}" in
   vip)        setup_vip;        LOG_MON="/var/log/haproxy.log"; LOG_ST="haproxy:http"; IDX="berlin_web" ;;
   listener)   setup_listener;   LOG_MON="/var/log/haproxy.log"; LOG_ST="haproxy:tcp";  IDX="berlin_db" ;;
-  app)        setup_app;        LOG_MON="/var/log/myabi/access.log"; LOG_ST="myabi:access"; IDX="berlin_web" ;;
+  app)        setup_app;        LOG_MON="/var/log/casemgmt/access.log"; LOG_ST="casemgmt:access"; IDX="berlin_web" ;;
   db-primary) setup_db_primary; LOG_MON="/var/log/postgresql/postgresql-*-main.log"; LOG_ST="postgres:log"; IDX="berlin_db" ;;
   db-standby) setup_db_standby; LOG_MON="/var/log/postgresql/postgresql-*-main.log"; LOG_ST="postgres:log"; IDX="berlin_db" ;;
-  *) echo "ERROR: unknown MYABI_ROLE=${ROLE}" >&2; exit 2 ;;
+  *) echo "ERROR: unknown CASEMGMT_ROLE=${ROLE}" >&2; exit 2 ;;
 esac
 
 # --- keepalive: keep this container's MAC learned upstream (see deploy-webapp.sh)
@@ -366,12 +366,12 @@ defaultGroup = dcloud_indexers
 server = ${INDEXER}:${RECV_PORT}
 EOF
 
-TA="${UF_HOME}/etc/apps/TA-dcloud-myabi"
+TA="${UF_HOME}/etc/apps/TA-dcloud-casemgmt"
 mkdir -p "${TA}/bin" "${TA}/local"
 curl -fsSL "${RAW}/splunk/apps/infra_monitoring/bin/collect_host_metrics.sh" -o "${TA}/bin/collect_host_metrics.sh"
 curl -fsSL "${RAW}/splunk/uf-apps/TA-dcloud-host/bin/collect_processes.sh"   -o "${TA}/bin/collect_processes.sh"
-curl -fsSL "${RAW}/myabi/bin/haproxy_stats.sh" -o "${TA}/bin/haproxy_stats.sh"
-curl -fsSL "${RAW}/myabi/bin/pg_metrics.sh"    -o "${TA}/bin/pg_metrics.sh"
+curl -fsSL "${RAW}/casemgmt/bin/haproxy_stats.sh" -o "${TA}/bin/haproxy_stats.sh"
+curl -fsSL "${RAW}/casemgmt/bin/pg_metrics.sh"    -o "${TA}/bin/pg_metrics.sh"
 chmod +x "${TA}/bin/"*.sh
 {
   cat <<EOF

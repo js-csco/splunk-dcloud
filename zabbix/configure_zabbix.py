@@ -5,8 +5,8 @@
 # idempotent: every object is matched by name and created or updated.
 #
 #   * Admin password -> lab password
-#   * host groups      dCloud/Network, dCloud/Datacenter, dCloud/Directory App, dCloud/myABI
-#   * hosts            routers (SNMP), Proxmox (API), webapp/db + the 8 myABI LXCs
+#   * host groups      dCloud/Network, dCloud/Datacenter, dCloud/Directory App, dCloud/Case Management
+#   * hosts            routers (SNMP), Proxmox (API), webapp/db + the 8 Case Management LXCs
 #                      (Zabbix agent 2 + agentless ICMP / HTTP checks). Technical host
 #                      name = the Splunk host label, visible name = CI name, so events
 #                      line up with every other Splunk source.
@@ -39,7 +39,7 @@ PRESENT = set(os.environ.get("ZBX_PRESENT", "").split()) if os.environ.get("ZBX_
 T_CISCO, T_PVE, T_LINUX = "Cisco IOS by SNMP", "Proxmox VE by HTTP", "Linux by Zabbix agent"
 T_PG, T_HAPROXY, T_ICMP = "PostgreSQL by Zabbix agent 2", "HAProxy by HTTP", "ICMP Ping"
 
-G_NET, G_DC, G_DIR, G_MYABI = "dCloud/Network", "dCloud/Datacenter", "dCloud/Directory App", "dCloud/myABI"
+G_NET, G_DC, G_DIR, G_CASEMGMT = "dCloud/Network", "dCloud/Datacenter", "dCloud/Directory App", "dCloud/Case Management"
 
 PG_MACROS = {"{$PG.CONNSTRING.AGENT2}": "tcp://localhost:5432", "{$PG.URI}": "tcp://localhost:5432",
              "{$PG.USER}": PG_MON_USER, "{$PG.PASSWORD}": PG_MON_PW,
@@ -66,20 +66,20 @@ HOSTS = [
       [T_LINUX, T_ICMP], web=[("Directory App healthz", "http://198.18.3.50:8080/healthz", 4)], container=True),
     H("db-berlin", "db-berlin (Directory App DB)", "198.18.3.51", G_DIR, "berlin", "Directory App",
       [T_LINUX, T_PG, T_ICMP], macros=PG_MACROS, container=True),
-    H("kpsg-nnv-40165", "myABI-VIPGB-40165-PRD", "198.18.3.60", G_MYABI, "berlin", "myABI",
+    H("kpsg-nnv-40165", "CaseMgmt-VIPGB-40165-PRD", "198.18.3.60", G_CASEMGMT, "berlin", "Case Management",
       [T_LINUX, T_HAPROXY, T_ICMP], macros=HAPROXY_MACROS,
-      web=[("myABI end-to-end", "http://198.18.3.60/healthz", 5)], container=True),
+      web=[("Case Management end-to-end", "http://198.18.3.60/healthz", 5)], container=True),
 ] + [
-    H("kpsg-nnv-4040%d" % n, "myABI-LOAS-4040%d-PRD" % n, "198.18.3.6%d" % n, G_MYABI, "berlin", "myABI",
+    H("kpsg-nnv-4040%d" % n, "CaseMgmt-LOAS-4040%d-PRD" % n, "198.18.3.6%d" % n, G_CASEMGMT, "berlin", "Case Management",
       [T_LINUX, T_ICMP], web=[("App server healthz", "http://198.18.3.6%d:8080/healthz/local" % n, 3)],
       container=True)
     for n in (1, 2, 3, 4)
 ] + [
-    H("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD", "198.18.3.65", G_MYABI, "berlin", "myABI",
+    H("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD", "198.18.3.65", G_CASEMGMT, "berlin", "Case Management",
       [T_LINUX, T_HAPROXY, T_ICMP], macros=HAPROXY_MACROS, container=True),
-    H("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD", "198.18.3.66", G_MYABI, "berlin", "myABI",
+    H("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD", "198.18.3.66", G_CASEMGMT, "berlin", "Case Management",
       [T_LINUX, T_PG, T_ICMP], macros=PG_MACROS, container=True),
-    H("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD", "198.18.3.67", G_MYABI, "berlin", "myABI",
+    H("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD", "198.18.3.67", G_CASEMGMT, "berlin", "Case Management",
       [T_LINUX, T_PG, T_ICMP], macros=PG_MACROS, container=True),
 ]
 

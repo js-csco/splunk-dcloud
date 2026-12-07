@@ -18,11 +18,11 @@
 # believes it is primary. Each node compares its WAL timeline with its peer's
 # (promotion bumps the timeline); the lower timeline is "stale_primary" and
 # answers 503 on /primary, so the listener never routes to it. On equal
-# timelines the lower MYABI_PG_PRIORITY wins. demo-chaos.sh myabi-recover then
-# re-seeds the stale node as a standby (myabi-pg-reseed).
+# timelines the lower CASEMGMT_PG_PRIORITY wins. demo-chaos.sh casemgmt-recover then
+# re-seeds the stale node as a standby (casemgmt-pg-reseed).
 #
-# Env: MYABI_PG_PEER (peer IP or ip:port), MYABI_PG_PRIORITY (1 = preferred),
-#      MYABI_AGENT_PORT (8008), MYABI_NODE (label for /metrics).
+# Env: CASEMGMT_PG_PEER (peer IP or ip:port), CASEMGMT_PG_PRIORITY (1 = preferred),
+#      CASEMGMT_AGENT_PORT (8008), CASEMGMT_NODE (label for /metrics).
 # ===========================================================================
 import json
 import os
@@ -32,10 +32,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import urlopen
 
-PORT = int(os.environ.get("MYABI_AGENT_PORT", "8008"))
-PEER = os.environ.get("MYABI_PG_PEER", "")
-PRIORITY = int(os.environ.get("MYABI_PG_PRIORITY", "1"))
-NODE = os.environ.get("MYABI_NODE", socket.gethostname())
+PORT = int(os.environ.get("CASEMGMT_AGENT_PORT", "8008"))
+PEER = os.environ.get("CASEMGMT_PG_PEER", "")
+PRIORITY = int(os.environ.get("CASEMGMT_PG_PRIORITY", "1"))
+NODE = os.environ.get("CASEMGMT_NODE", socket.gethostname())
 
 _peer_cache = {"t": 0.0, "v": None}
 
@@ -104,7 +104,7 @@ def role(st):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "myabi-pg-agent/1.0"
+    server_version = "casemgmt-pg-agent/1.0"
 
     def _send(self, code, body, ctype="text/plain"):
         b = body.encode()

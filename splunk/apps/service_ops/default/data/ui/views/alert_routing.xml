@@ -146,7 +146,7 @@
         <option name="drilldown">none</option>
       </table>
       <html>
-        <p style="font-size:12px;color:#9aa4b2">This only suppresses notifications and changes the status page. To also put the ITSI services into maintenance (KPIs grey instead of red), run <code>itsi/itsi_maintenance.py start --service myABI --minutes 30</code> on the Splunk server.</p>
+        <p style="font-size:12px;color:#9aa4b2">This only suppresses notifications and changes the status page. To also put the ITSI services into maintenance (KPIs grey instead of red), run <code>itsi/itsi_maintenance.py start --service "Case Management" --minutes 30</code> on the Splunk server.</p>
       </html>
     </panel>
   </row>

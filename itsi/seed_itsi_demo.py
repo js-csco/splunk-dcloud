@@ -14,9 +14,9 @@
 #                  right hosts attach automatically.
 #   * KPIs       - ad-hoc KPIs over data already flowing in the lab
 #                  (CPU %, Memory %, HTTP request volume).
-#   * myABI      - the 8-container app (ubuntu/create-myabi-containers.sh):
+#   * Case Management      - the 8-container app (ubuntu/create-casemgmt-containers.sh):
 #                  one service per node, the App Server Pool and PostgreSQL
-#                  Cluster tiers, and the myABI business service under Berlin.
+#                  Cluster tiers, and the Case Management business service under Berlin.
 #
 # RUN IT ONCE, AFTER ITE-W IS INSTALLED AND SPLUNK HAS RESTARTED:
 #   sudo -u splunk /opt/splunk/bin/splunk cmd python3 \
@@ -56,29 +56,29 @@ ENTITIES = [
     ("ubuntu-berlin",   "berlin", "server",     "Ubuntu server (Berlin)"),
     ("cat8kv-berlin",   "berlin", "router",     "Cisco Catalyst 8000v router (Berlin)"),
     ("splunk",          "loc1",   "splunk",     "Splunk server (Location 1)"),
-    # myABI (ubuntu/create-myabi-containers.sh) - 8 LXCs on proxmox-berlin.
-    ("kpsg-nnv-40165",  "berlin", "myabi-vip",      "myABI-VIPGB-40165-PRD - NetScaler VIP (HAProxy), 198.18.3.60"),
-    ("kpsg-nnv-40401",  "berlin", "myabi-app",      "myABI-LOAS-40401-PRD - application server, 198.18.3.61"),
-    ("kpsg-nnv-40402",  "berlin", "myabi-app",      "myABI-LOAS-40402-PRD - application server, 198.18.3.62"),
-    ("kpsg-nnv-40403",  "berlin", "myabi-app",      "myABI-LOAS-40403-PRD - application server, 198.18.3.63"),
-    ("kpsg-nnv-40404",  "berlin", "myabi-app",      "myABI-LOAS-40404-PRD - application server, 198.18.3.64"),
-    ("kpsg-sdv-40453",  "berlin", "myabi-listener", "Postgre-CLGRP-40453-PRD - PostgreSQL listener (HAProxy), 198.18.3.65"),
-    ("kpsg-nnv-40451",  "berlin", "myabi-db",       "Postgre-PGSSQL-40451-PRD - PostgreSQL node, 198.18.3.66"),
-    ("kpsg-nnv-40452",  "berlin", "myabi-db",       "Postgre-PGSSQL-40452-PRD - PostgreSQL node, 198.18.3.67"),
+    # Case Management (ubuntu/create-casemgmt-containers.sh) - 8 LXCs on proxmox-berlin.
+    ("kpsg-nnv-40165",  "berlin", "casemgmt-vip",      "CaseMgmt-VIPGB-40165-PRD - NetScaler VIP (HAProxy), 198.18.3.60"),
+    ("kpsg-nnv-40401",  "berlin", "casemgmt-app",      "CaseMgmt-LOAS-40401-PRD - application server, 198.18.3.61"),
+    ("kpsg-nnv-40402",  "berlin", "casemgmt-app",      "CaseMgmt-LOAS-40402-PRD - application server, 198.18.3.62"),
+    ("kpsg-nnv-40403",  "berlin", "casemgmt-app",      "CaseMgmt-LOAS-40403-PRD - application server, 198.18.3.63"),
+    ("kpsg-nnv-40404",  "berlin", "casemgmt-app",      "CaseMgmt-LOAS-40404-PRD - application server, 198.18.3.64"),
+    ("kpsg-sdv-40453",  "berlin", "casemgmt-listener", "Postgre-CLGRP-40453-PRD - PostgreSQL listener (HAProxy), 198.18.3.65"),
+    ("kpsg-nnv-40451",  "berlin", "casemgmt-db",       "Postgre-PGSSQL-40451-PRD - PostgreSQL node, 198.18.3.66"),
+    ("kpsg-nnv-40452",  "berlin", "casemgmt-db",       "Postgre-PGSSQL-40452-PRD - PostgreSQL node, 198.18.3.67"),
 ]
 
-# --- myABI service definitions ----------------------------------------------
+# --- Case Management service definitions ----------------------------------------------
 # Built by helpers because the tree has 8 near-identical node services. Every
-# myABI KPI carries an opts dict (8th tuple element) so kpi_payload sets ITSI's
+# Case Management KPI carries an opts dict (8th tuple element) so kpi_payload sets ITSI's
 # `urgency` explicitly: gating KPIs 11, enrichment 0.
-MYABI_APPS = [("kpsg-nnv-40401", "myABI-LOAS-40401-PRD"), ("kpsg-nnv-40402", "myABI-LOAS-40402-PRD"),
-              ("kpsg-nnv-40403", "myABI-LOAS-40403-PRD"), ("kpsg-nnv-40404", "myABI-LOAS-40404-PRD")]
-MYABI_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD"), ("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD")]
-MYABI_VIP = ("kpsg-nnv-40165", "myABI-VIPGB-40165-PRD")
-MYABI_LISTENER = ("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD")
+CASEMGMT_APPS = [("kpsg-nnv-40401", "CaseMgmt-LOAS-40401-PRD"), ("kpsg-nnv-40402", "CaseMgmt-LOAS-40402-PRD"),
+              ("kpsg-nnv-40403", "CaseMgmt-LOAS-40403-PRD"), ("kpsg-nnv-40404", "CaseMgmt-LOAS-40404-PRD")]
+CASEMGMT_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD"), ("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD")]
+CASEMGMT_VIP = ("kpsg-nnv-40165", "CaseMgmt-VIPGB-40165-PRD")
+CASEMGMT_LISTENER = ("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD")
 # Child node services weigh in lightly on their pool so ONE dead node degrades
 # the pool via its "Nodes Up %" KPI instead of turning it red.
-MYABI_NODE_DEP_URGENCY = 3
+CASEMGMT_NODE_DEP_URGENCY = 3
 
 
 def _mk(title, search, field, agg, unit, medium, critical, **opts):
@@ -104,37 +104,37 @@ def _host_kpis(host):
     ]
 
 
-def myabi_services():
+def casemgmt_services():
     svcs = []
-    vh, vci = MYABI_VIP
-    svcs.append({"title": vci, "desc": "myABI NetScaler VIP (HAProxy :80 on %s) - load-balances the 4 app servers." % vh,
+    vh, vci = CASEMGMT_VIP
+    svcs.append({"title": vci, "desc": "Case Management NetScaler VIP (HAProxy :80 on %s) - load-balances the 4 app servers." % vh,
                  "rule": ("host", vh), "depends_on": ["Proxmox Hypervisor"], "kpis": [
         _mk("Reachability", _probe(vh), "up", "max", "%", 50, 90),
-        _mk("Backend Servers Up %", "index=berlin_web sourcetype=haproxy:stats host=%s proxy=myabi_app server!=BACKEND "
+        _mk("Backend Servers Up %", "index=berlin_web sourcetype=haproxy:stats host=%s proxy=casemgmt_app server!=BACKEND "
             "| stats latest(status) as st by server | eval u=if(match(st,\"^UP\"),100,0)" % vh, "u", "avg", "%", 0, 0, thr="ha"),
         _mk("Request Volume", "index=berlin_web sourcetype=haproxy:http host=%s" % vh, "count", "count", "req", 0, 0),
         _mk("HTTP Errors (5xx)", "index=berlin_web sourcetype=haproxy:http host=%s status>=500" % vh, "count", "count", "errors", 5, 25),
         _mk("Response Time", "index=berlin_web sourcetype=haproxy:http host=%s" % vh, "Tt", "avg", "ms", 500, 1500),
     ] + _host_kpis(vh)})
 
-    for host, ci in MYABI_APPS:
-        svcs.append({"title": ci, "desc": "myABI application server %s (:8080)." % host,
+    for host, ci in CASEMGMT_APPS:
+        svcs.append({"title": ci, "desc": "Case Management application server %s (:8080)." % host,
                      "rule": ("host", host), "depends_on": ["Proxmox Hypervisor"], "kpis": [
             _mk("Reachability", _probe(host), "up", "max", "%", 50, 90),
-            _mk("Request Volume", "index=berlin_web sourcetype=myabi:access host=%s" % host, "count", "count", "req", 0, 0),
-            _mk("HTTP Errors (5xx)", "index=berlin_web sourcetype=myabi:access host=%s status>=500" % host, "count", "count", "errors", 5, 25),
-            _mk("Response Latency", "index=berlin_web sourcetype=myabi:access host=%s" % host, "latency_ms", "avg", "ms", 300, 1000),
+            _mk("Request Volume", "index=berlin_web sourcetype=casemgmt:access host=%s" % host, "count", "count", "req", 0, 0),
+            _mk("HTTP Errors (5xx)", "index=berlin_web sourcetype=casemgmt:access host=%s status>=500" % host, "count", "count", "errors", 5, 25),
+            _mk("Response Latency", "index=berlin_web sourcetype=casemgmt:access host=%s" % host, "latency_ms", "avg", "ms", 300, 1000),
         ] + _host_kpis(host)})
-    svcs.append({"title": "myABI App Server Pool", "desc": "The 4 myABI application servers behind the VIP.",
-                 "rule": ("role", "myabi-app"), "depends_on": [ci for _, ci in MYABI_APPS],
-                 "dep_urgency": {ci: MYABI_NODE_DEP_URGENCY for _, ci in MYABI_APPS}, "kpis": [
-        _mk("Nodes Up %", _nodes_up([h for h, _ in MYABI_APPS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
-        _mk("Pool Error Rate %", "index=berlin_web sourcetype=myabi:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20, tod=(2, 10)),
-        _mk("Pool Request Volume", "index=berlin_web sourcetype=myabi:access", "count", "count", "req", 0, 0),
+    svcs.append({"title": "Case Management App Server Pool", "desc": "The 4 Case Management application servers behind the VIP.",
+                 "rule": ("role", "casemgmt-app"), "depends_on": [ci for _, ci in CASEMGMT_APPS],
+                 "dep_urgency": {ci: CASEMGMT_NODE_DEP_URGENCY for _, ci in CASEMGMT_APPS}, "kpis": [
+        _mk("Nodes Up %", _nodes_up([h for h, _ in CASEMGMT_APPS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
+        _mk("Pool Error Rate %", "index=berlin_web sourcetype=casemgmt:access | eval err=if(status>=500,100,0)", "err", "avg", "%", 5, 20, tod=(2, 10)),
+        _mk("Pool Request Volume", "index=berlin_web sourcetype=casemgmt:access", "count", "count", "req", 0, 0),
     ]})
 
-    for host, ci in MYABI_DBS:
-        svcs.append({"title": ci, "desc": "myABI PostgreSQL node %s (streaming replication)." % host,
+    for host, ci in CASEMGMT_DBS:
+        svcs.append({"title": ci, "desc": "Case Management PostgreSQL node %s (streaming replication)." % host,
                      "rule": ("host", host), "depends_on": ["Proxmox Hypervisor"], "kpis": [
             _mk("Reachability", _probe(host), "up", "max", "%", 50, 90),
             _mk("Replication Lag (MB)", "index=berlin_db sourcetype=postgres:metrics host=%s | eval lag_mb=round(repl_lag_bytes/1048576,2)" % host,
@@ -142,11 +142,11 @@ def myabi_services():
             _mk("DB Connections", "index=berlin_db sourcetype=postgres:metrics host=%s" % host, "connections", "max", "conns", 80, 95),
             _mk("DB Errors", "index=berlin_db sourcetype=postgres:log host=%s (ERROR OR FATAL)" % host, "count", "count", "errors", 1, 10),
         ] + _host_kpis(host)})
-    db_hosts = ",".join(h for h, _ in MYABI_DBS)
-    svcs.append({"title": "myABI PostgreSQL Cluster", "desc": "Primary + streaming standby behind the listener.",
-                 "rule": ("role", "myabi-db"), "depends_on": [ci for _, ci in MYABI_DBS],
-                 "dep_urgency": {ci: MYABI_NODE_DEP_URGENCY for _, ci in MYABI_DBS}, "kpis": [
-        _mk("Nodes Up %", _nodes_up([h for h, _ in MYABI_DBS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
+    db_hosts = ",".join(h for h, _ in CASEMGMT_DBS)
+    svcs.append({"title": "Case Management PostgreSQL Cluster", "desc": "Primary + streaming standby behind the listener.",
+                 "rule": ("role", "casemgmt-db"), "depends_on": [ci for _, ci in CASEMGMT_DBS],
+                 "dep_urgency": {ci: CASEMGMT_NODE_DEP_URGENCY for _, ci in CASEMGMT_DBS}, "kpis": [
+        _mk("Nodes Up %", _nodes_up([h for h, _ in CASEMGMT_DBS]), "up", "max", "%", 0, 0, thr="ha", gating=True),
         # A cluster without an authoritative primary cannot take writes -> RED.
         _mk("Primary Available", "index=berlin_db sourcetype=postgres:metrics host IN (%s) | stats latest(role) as r by host "
             "| eval p=if(r==\"primary\",1,0) | stats max(p) as p | fillnull value=0 p | eval up=p*100" % db_hosts,
@@ -155,23 +155,23 @@ def myabi_services():
             "replicas", "max", "", 0, 0),
     ]})
 
-    lh, lci = MYABI_LISTENER
-    svcs.append({"title": lci, "desc": "myABI PostgreSQL listener (HAProxy :5432 on %s) - routes to the current primary." % lh,
+    lh, lci = CASEMGMT_LISTENER
+    svcs.append({"title": lci, "desc": "Case Management PostgreSQL listener (HAProxy :5432 on %s) - routes to the current primary." % lh,
                  "rule": ("host", lh), "depends_on": ["Proxmox Hypervisor"], "kpis": [
         _mk("Reachability", _probe(lh), "up", "max", "%", 50, 90),
         _mk("Active DB Sessions", "index=berlin_db sourcetype=haproxy:stats host=%s proxy=pg_primary server=BACKEND" % lh, "scur", "max", "sess", 0, 0),
         _mk("Session Volume", "index=berlin_db sourcetype=haproxy:tcp host=%s" % lh, "count", "count", "sess", 0, 0),
     ] + _host_kpis(lh)})
 
-    svcs.append({"title": "myABI", "desc": "myABI business service: VIP -> 4 app servers -> listener -> PostgreSQL cluster.",
-                 "rule": None, "depends_on": [vci, "myABI App Server Pool", lci, "myABI PostgreSQL Cluster"], "kpis": [
+    svcs.append({"title": "Case Management", "desc": "Case Management business service: VIP -> 4 app servers -> listener -> PostgreSQL cluster.",
+                 "rule": None, "depends_on": [vci, "Case Management App Server Pool", lci, "Case Management PostgreSQL Cluster"], "kpis": [
         # END-TO-END: Splunk server -> VIP /healthz, 200 only if the whole chain
         # (VIP, an app server, the listener and a writable primary) works.
-        _mk("Reachability", "index=berlin_web sourcetype=myabi:probe | stats count as c latest(reachable) as r "
+        _mk("Reachability", "index=berlin_web sourcetype=casemgmt:probe | stats count as c latest(reachable) as r "
             "| eval up=if(c>0 AND r=1,100,0)", "up", "max", "%", 50, 90),
-        _mk("End-to-End Latency", "index=berlin_web sourcetype=myabi:probe", "latency_ms", "avg", "ms", 500, 1500, tod=(250, 800)),
+        _mk("End-to-End Latency", "index=berlin_web sourcetype=casemgmt:probe", "latency_ms", "avg", "ms", 500, 1500, tod=(250, 800)),
         _mk("Error Rate %", "index=berlin_web sourcetype=haproxy:http host=%s | eval err=if(status>=500,100,0)" % vh, "err", "avg", "%", 5, 20, tod=(2, 10)),
-        _mk("Case Writes Failing %", "index=berlin_web sourcetype=myabi:access action=create_case "
+        _mk("Case Writes Failing %", "index=berlin_web sourcetype=casemgmt:access action=create_case "
             "| eval fail=if(ok=\"true\",0,100)", "fail", "avg", "%", 10, 50, tod=(5, 25)),
     ]})
     return svcs
@@ -333,12 +333,12 @@ SERVICES = [
      ]},
     {"title": "Berlin Infrastructure", "desc": "Berlin site hosts and network.",
      "rule": None, "depends_on": ["Ubuntu Berlin", "Router Berlin"], "kpis": []},
-] + myabi_services() + [
+] + casemgmt_services() + [
     {"title": "London Infrastructure", "desc": "London site hosts and network.",
      "rule": None, "depends_on": ["Ubuntu London", "Router London"], "kpis": []},
     # ---- location branches -----------------------------------------------
     {"title": "Berlin", "desc": "Berlin location.",
-     "rule": None, "depends_on": ["Directory App", "myABI", "Berlin Infrastructure"], "kpis": []},
+     "rule": None, "depends_on": ["Directory App", "Case Management", "Berlin Infrastructure"], "kpis": []},
     {"title": "London", "desc": "London location.",
      "rule": None, "depends_on": ["London Infrastructure"], "kpis": []},
     {"title": "Location 1", "desc": "Location 1 (the Splunk core site).",
@@ -547,7 +547,7 @@ def time_policies(field, medium, critical, bh_medium, bh_critical):
 
 
 def kpi_payload(title, base_search, field, agg, unit, medium, critical, opts=None, adaptive=False):
-    # opts (optional, used by the myABI services):
+    # opts (optional, used by the Case Management services):
     #   thr="up"|"ha"  force up_thresholds / ha_thresholds
     #   gating=True    treat like Reachability (importance 11, gap=high, no backfill)
     #   set_urgency    write the importance into ITSI's `urgency` field
@@ -696,6 +696,9 @@ def main():
                     help="DELETE every existing ITSI service (and its KPIs/scheduled searches) "
                          "before seeding, for a clean slate. Use after repeated re-seeds have "
                          "left orphaned KPIs that corrupt the health score.")
+    ap.add_argument("--prune-prefix", action="append", default=[], metavar="PREFIX",
+                    help="after seeding, DELETE services whose title starts with PREFIX and that "
+                         "are not part of the tree (e.g. services left over from a rename). Repeatable.")
     args = ap.parse_args()
 
     if args.dry_run:
@@ -774,6 +777,13 @@ def main():
     print("Pruning deprecated services ...")
     for title in DEPRECATED_SERVICES:
         itsi.delete("service", title)
+    if args.prune_prefix:
+        current = {s["title"] for s in SERVICES}
+        code, res = itsi._call("GET", "%s/itoa_interface/service" % APP_NS, params={"fields": "_key,title"})
+        for s in (res if code == 200 and isinstance(res, list) else []):
+            t = s.get("title", "")
+            if t not in current and any(t.startswith(p) for p in args.prune_prefix):
+                itsi.delete("service", t)
 
     print("\nDone. Open IT Service Intelligence -> Service Analyzer -> Tree view to see the "
           "location hierarchy. KPIs need a few minutes of scheduled runs (backfill seeds recent "

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # ===========================================================================
-# seed_deep_dive.py - create the "myABI - Deep Dive" in ITSI.
+# seed_deep_dive.py - create the "Case Management - Deep Dive" in ITSI.
 #
-# One swim lane per question an operator asks during a myABI incident, top to
+# One swim lane per question an operator asks during a Case Management incident, top to
 # bottom = user impact first, then front-to-back through the tiers:
 #
-#   USER IMPACT   myABI health score, end-to-end /healthz, latency, 5xx,
+#   USER IMPACT   Case Management health score, end-to-end /healthz, latency, 5xx,
 #                 failing case writes
 #   NETSCALER     VIP backends up %, VIP response time, VIP request volume
 #   APP TIER      pool nodes up %, pool error rate, per-node latency
@@ -26,7 +26,7 @@
 # RUN (after seed_itsi_demo.py):
 #   sudo -u splunk /opt/splunk/bin/splunk cmd python3 \
 #     /opt/dcloud-splunk/itsi/seed_deep_dive.py --user admin --password C1sco12345 --verbose
-# Then: ITSI -> Deep Dives -> "myABI - Deep Dive".  Idempotent per title.
+# Then: ITSI -> Deep Dives -> "Case Management - Deep Dive".  Idempotent per title.
 # ===========================================================================
 import argparse
 import copy
@@ -34,31 +34,31 @@ import json
 import os
 import sys
 
-from seed_itsi_demo import ITSI, APP_NS, SEC_GRP, MYABI_VIP, MYABI_LISTENER, MYABI_DBS, MYABI_APPS
+from seed_itsi_demo import ITSI, APP_NS, SEC_GRP, CASEMGMT_VIP, CASEMGMT_LISTENER, CASEMGMT_DBS, CASEMGMT_APPS
 
-TITLE = "myABI - Deep Dive"
-DESCRIPTION = ("myABI front to back: user impact, NetScaler VIP, app server pool, "
+TITLE = "Case Management - Deep Dive"
+DESCRIPTION = ("Case Management front to back: user impact, NetScaler VIP, app server pool, "
                "PostgreSQL listener + cluster, Proxmox.")
 
-VIP, LISTENER = MYABI_VIP[1], MYABI_LISTENER[1]
-DB1, DB2 = MYABI_DBS[0][1], MYABI_DBS[1][1]
-APP_HOSTS = ",".join(h for h, _ in MYABI_APPS)
+VIP, LISTENER = CASEMGMT_VIP[1], CASEMGMT_LISTENER[1]
+DB1, DB2 = CASEMGMT_DBS[0][1], CASEMGMT_DBS[1][1]
+APP_HOSTS = ",".join(h for h, _ in CASEMGMT_APPS)
 
 # (lane title, service title, KPI title). KPI None = the service health score.
 KPI_LANES = [
-    ("myABI - Service Health", "myABI", None),
-    ("myABI - End-to-End Reachability (/healthz via VIP)", "myABI", "Reachability"),
-    ("myABI - End-to-End Latency (ms)", "myABI", "End-to-End Latency"),
-    ("myABI - Error Rate % (VIP 5xx)", "myABI", "Error Rate %"),
-    ("myABI - Case Writes Failing %", "myABI", "Case Writes Failing %"),
+    ("Case Management - Service Health", "Case Management", None),
+    ("Case Management - End-to-End Reachability (/healthz via VIP)", "Case Management", "Reachability"),
+    ("Case Management - End-to-End Latency (ms)", "Case Management", "End-to-End Latency"),
+    ("Case Management - Error Rate % (VIP 5xx)", "Case Management", "Error Rate %"),
+    ("Case Management - Case Writes Failing %", "Case Management", "Case Writes Failing %"),
     ("NetScaler VIP - Backend Servers Up %", VIP, "Backend Servers Up %"),
     ("NetScaler VIP - Response Time (ms)", VIP, "Response Time"),
     ("NetScaler VIP - Request Volume", VIP, "Request Volume"),
-    ("App Server Pool - Nodes Up %", "myABI App Server Pool", "Nodes Up %"),
-    ("App Server Pool - Error Rate %", "myABI App Server Pool", "Pool Error Rate %"),
+    ("App Server Pool - Nodes Up %", "Case Management App Server Pool", "Nodes Up %"),
+    ("App Server Pool - Error Rate %", "Case Management App Server Pool", "Pool Error Rate %"),
     ("PostgreSQL Listener - Active DB Sessions", LISTENER, "Active DB Sessions"),
-    ("PostgreSQL Cluster - Primary Available", "myABI PostgreSQL Cluster", "Primary Available"),
-    ("PostgreSQL Cluster - Replicas Streaming", "myABI PostgreSQL Cluster", "Replicas Streaming"),
+    ("PostgreSQL Cluster - Primary Available", "Case Management PostgreSQL Cluster", "Primary Available"),
+    ("PostgreSQL Cluster - Replicas Streaming", "Case Management PostgreSQL Cluster", "Replicas Streaming"),
     ("DB Node 1 - Replication Lag (MB)", DB1, "Replication Lag (MB)"),
     ("DB Node 2 - Replication Lag (MB)", DB2, "Replication Lag (MB)"),
     ("DB Node 1 - DB Connections", DB1, "DB Connections"),
@@ -69,14 +69,14 @@ KPI_LANES = [
 # Ad-hoc metric lanes: raw signals with no KPI of their own (one series each).
 METRIC_LANES = [
     ("App Servers - Slowest Node Latency (ms)",
-     "index=berlin_web sourcetype=myabi:access host IN (%s) "
+     "index=berlin_web sourcetype=casemgmt:access host IN (%s) "
      "| bin _time span=1m | stats avg(latency_ms) as l by _time host "
      "| stats max(l) as slowest_ms by _time | timechart span=1m max(slowest_ms) as slowest_ms" % APP_HOSTS),
     ("App Servers - Requests per Minute",
-     "index=berlin_web sourcetype=myabi:access host IN (%s) | timechart span=1m count as requests" % APP_HOSTS),
+     "index=berlin_web sourcetype=casemgmt:access host IN (%s) | timechart span=1m count as requests" % APP_HOSTS),
     ("PostgreSQL - Errors / Fatals in DB Log",
      "index=berlin_db sourcetype=postgres:log (ERROR OR FATAL) | timechart span=1m count as db_errors"),
-    ("Zabbix - myABI Problems Raised",
+    ("Zabbix - Case Management Problems Raised",
      "index=*_zabbix status=PROBLEM host=kpsg-* | timechart span=5m dc(event_id) as problems"),
 ]
 
@@ -186,7 +186,7 @@ def find_template(itsi, wanted, explicit):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Create the myABI deep dive in ITSI.")
+    ap = argparse.ArgumentParser(description="Create the Case Management deep dive in ITSI.")
     ap.add_argument("--host", default=os.environ.get("SPLUNK_MGMT", "https://localhost:8089"))
     ap.add_argument("--user", default=os.environ.get("SPLUNK_ADMIN_USER", "admin"))
     ap.add_argument("--password", default=os.environ.get("SPLUNK_ADMIN_PASSWORD", "C1sco12345"))
@@ -228,7 +228,7 @@ def main():
         sys.stderr.write("  WARN skipped lanes (service/KPI not found - run seed_itsi_demo.py first):\n    %s\n"
                          % "\n    ".join(missing))
     if not focus:
-        sys.stderr.write("No myABI services found in ITSI - run seed_itsi_demo.py first.\n")
+        sys.stderr.write("No Case Management services found in ITSI - run seed_itsi_demo.py first.\n")
         return 1
 
     payload = dict(b.top)

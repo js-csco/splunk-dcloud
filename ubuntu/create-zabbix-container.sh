@@ -7,7 +7,7 @@
 #   zabbix-berlin   198.18.3.70   VMID 220   Zabbix server + UI :80 (Admin / C1sco12345)
 #
 # Zabbix monitors the routers (SNMP), Proxmox (API token minted here), the
-# Directory App + myABI containers (agent 2 + ICMP/HTTP checks) and pushes every
+# Directory App + Case Management containers (agent 2 + ICMP/HTTP checks) and pushes every
 # problem / recovery / update to Splunk HEC -> index berlin_zabbix / london_zabbix.
 #
 # Run it EITHER:
@@ -17,7 +17,7 @@
 #       curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-zabbix-container.sh | sudo bash
 #
 # Idempotent: an existing VMID is (re)started and re-provisioned, never recreated.
-# Re-run it after creating more containers (e.g. myABI) so they get an agent and
+# Re-run it after creating more containers (e.g. Case Management) so they get an agent and
 # a Zabbix host. Overridable via env: PROXMOX_HOST, PROXMOX_PW, CT_GW, CT_DNS,
 # CT_BRIDGE, CT_STORAGE, CT_TEMPLATE, ZBX_VMID, ZBX_IP, DCLOUD_REPO, DCLOUD_BRANCH.
 # ===========================================================================
@@ -31,7 +31,7 @@ CT_DNS="${CT_DNS:-${CT_GW}}"
 VMID="${ZBX_VMID:-220}"; HOSTNAME_CT="zabbix-berlin"; IP="${ZBX_IP:-198.18.3.70}"
 REPO="${DCLOUD_REPO:-js-csco/splunk-dcloud}"; BRANCH="${DCLOUD_BRANCH:-main}"
 RAW="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-# Containers that get an agent if they exist: webapp, db, myABI.
+# Containers that get an agent if they exist: webapp, db, Case Management.
 AGENT_VMIDS=(200 201 210 211 212 213 214 215 216 217)
 
 run_root() { if [ "$(id -u)" = "0" ]; then "$@"; else sudo "$@"; fi; }
@@ -119,5 +119,5 @@ cat <<EOF
 Done. Zabbix UI: http://${IP}/  (Admin / ${PPW})
 Problems, recoveries and updates go to Splunk HEC -> index berlin_zabbix / london_zabbix
 (sourcetype zabbix:event). Dashboard: Infrastructure Monitoring -> Zabbix Problems.
-Try it: shut an interface on cat8kv-berlin, or demo-chaos.sh myabi-break-app 2.
+Try it: shut an interface on cat8kv-berlin, or demo-chaos.sh casemgmt-break-app 2.
 EOF

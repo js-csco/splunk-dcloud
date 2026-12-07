@@ -1,5 +1,5 @@
 business_service,tier,anchor_service,department,description,status_page,sort
-myABI,1,myABI,Case Management,Case management application (web front end and case database),1,1
+Case Management,1,Case Management,Case Management,Case management application (web front end and case database),1,1
 Directory App,1,Directory App,HR,Employee directory (web app and database),1,2
 Network Berlin,1,Router Berlin,All departments,Berlin site network and WAN uplink,1,3
 Datacenter Berlin,1,Proxmox Hypervisor,IT Infrastructure,Berlin virtualization platform (hosts all Berlin applications),1,4

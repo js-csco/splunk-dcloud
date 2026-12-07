@@ -34,7 +34,7 @@ it up automatically. The dCloud startup command never changes.
 | ubuntu-berlin-snmp (SC4SNMP) | Berlin | 198.18.3.52 | SC4SNMP → HEC → `berlin_snmp` |
 | ubuntu-berlin | Berlin | 198.18.3.x | UF → `berlin_linux`, `berlin_metrics` |
 | cat8kv-berlin (router) | Berlin | 198.18.3.32 | SSH poll → `berlin_network` |
-| myABI (8 LXCs: VIP, 4 app servers, PG listener, 2 PG nodes) | Berlin | 198.18.3.60–67 | UF → `berlin_web`, `berlin_db`, `berlin_metrics` — see [myABI](#myabi-multi-tier-app-8-containers) |
+| Case Management (8 LXCs: VIP, 4 app servers, PG listener, 2 PG nodes) | Berlin | 198.18.3.60–67 | UF → `berlin_web`, `berlin_db`, `berlin_metrics` — see [Case Management](#case-management-multi-tier-app-8-containers) |
 | zabbix-berlin (Zabbix 7.0 LXC) | Berlin | 198.18.3.70 | alert script → HEC → `berlin_zabbix`, `london_zabbix` — see [Zabbix](#zabbix-third-party-monitoring--splunk) |
 
 Demo logins (all password `C1sco12345`): `admin` · `gary` (global) · `leo` (London) · `ben` (Berlin).
@@ -45,7 +45,7 @@ Demo logins (all password `C1sco12345`): `admin` · `gary` (global) · `leo` (Lo
 
 - **Setup:** [How it works](#how-it-works) · [Startup (each session)](#startup-each-session) · [Cisco routers](#cisco-routers-console-bring-up) · [Troubleshooting: DNS](#troubleshooting-dns)
 - **Core design:** [Location-based RBAC](#location-based-rbac-the-core-design)
-- **Use cases (demos):** [Dashboards](#dashboards-lab-overview-app) · [Host & infra metrics](#host--infrastructure-metrics) · [Alerts & ITSI](#alerts) · [Asset Configuration](#asset-configuration-inventory--enrichment) · [Client → Hypervisor → App](#client--hypervisor--app-correlation) · [myABI multi-tier app](#myabi-multi-tier-app-8-containers) · [Splunk MCP Server](#splunk-mcp-server-claude-desktop) · [Customer Example](#customer-example-workshop-use-cases) · [Save to GitHub](#save-to-github-persisting-demo-changes)
+- **Use cases (demos):** [Dashboards](#dashboards-lab-overview-app) · [Host & infra metrics](#host--infrastructure-metrics) · [Alerts & ITSI](#alerts) · [Asset Configuration](#asset-configuration-inventory--enrichment) · [Client → Hypervisor → App](#client--hypervisor--app-correlation) · [Case Management multi-tier app](#case-management-multi-tier-app-8-containers) · [Splunk MCP Server](#splunk-mcp-server-claude-desktop) · [Customer Example](#customer-example-workshop-use-cases) · [Save to GitHub](#save-to-github-persisting-demo-changes)
 - **Reference:** [Get Data In](#get-data-in-ingestion-methods) · [SNMP (SC4SNMP)](#snmp-via-splunk-connect-for-snmp-sc4snmp) · [Install ITSI / ITE-W](#install-itsi--it-essentials-work) · [Repo layout](#repo-layout) · [Environment](#environment-assumptions) · [Roadmap](#roadmap)
 
 ---
@@ -165,14 +165,14 @@ the lab network):
 curl http://198.18.3.50:8080/
 ```
 
-**5c. (optional) myABI multi-tier app (Berlin)** — 8 more LXCs (VMIDs 210–217,
+**5c. (optional) Case Management multi-tier app (Berlin)** — 8 more LXCs (VMIDs 210–217,
 `198.18.3.60–67`): HAProxy "NetScaler VIP" → 4 app servers → HAProxy PostgreSQL
 listener → PostgreSQL primary + streaming standby. Same two ways to run it; it builds
 back to front and takes a while (one UF per container). Details in
-[myABI multi-tier app](#myabi-multi-tier-app-8-containers).
+[Case Management multi-tier app](#case-management-multi-tier-app-8-containers).
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-myabi-containers.sh | bash
+curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-casemgmt-containers.sh | bash
 ```
 
 **6. (optional) demo data** — correlated events on the Ubuntu boxes (shared services
@@ -383,13 +383,13 @@ the tree (Database → Directory App → Berlin → Global).
 | **NOC Ops Wall** | `itsi/glass_tables/glass_table_noc.json` | Big-screen SOC wall — glowing UP/DOWN tiles grouped by site under a global health hero |
 | **Service Topology** | `itsi/glass_tables/glass_table_topology.json` | Dependency map with orthogonal connectors — shows blast radius |
 | **Business Services** | `itsi/glass_tables/glass_table_exec.json` | Leadership view — branded cards with per-service KPI breakdown and a global-health ring |
-| **myABI Application** | `itsi/glass_tables/glass_table_myabi.json` | [myABI](#myabi-multi-tier-app-8-containers) front to back — VIP → 4 app servers → PG listener → primary + standby, with end-to-end health, latency, 5xx / failed writes, replication lag, and each DB node's live role |
+| **Case Management Application** | `itsi/glass_tables/glass_table_casemgmt.json` | [Case Management](#case-management-multi-tier-app-8-containers) front to back — VIP → 4 app servers → PG listener → primary + standby, with end-to-end health, latency, 5xx / failed writes, replication lag, and each DB node's live role |
 
-The myABI table follows the chaos actions: `myabi-break-app 2` turns that app tile red and
-the pool and VIP amber (3/4); `myabi-break-db-primary` turns the cluster red ("NO PRIMARY")
-and end-to-end red; after `myabi-failover-db` the other node shows **PRIMARY**, the
+The Case Management table follows the chaos actions: `casemgmt-break-app 2` turns that app tile red and
+the pool and VIP amber (3/4); `casemgmt-break-db-primary` turns the cluster red ("NO PRIMARY")
+and end-to-end red; after `casemgmt-failover-db` the other node shows **PRIMARY**, the
 listener tile shows the new target and the cluster reads "PRIMARY · no standby" (amber);
-`myabi-recover` brings the old primary back (briefly **STALE PRIMARY**, amber) and re-seeds it
+`casemgmt-recover` brings the old primary back (briefly **STALE PRIMARY**, amber) and re-seeds it
 as **STANDBY** (teal).
 
 ```bash
@@ -402,10 +402,10 @@ sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi/seed_g
 (Or seed via the API — `seed_glass_table.py --seed --verbose` — best-effort and
 reset-proof, but the GTv2 API schema shifts between versions, so import-by-hand always works.)
 
-### myABI Deep Dive
+### Case Management Deep Dive
 
-`itsi/seed_deep_dive.py` creates **myABI - Deep Dive** (ITSI → *Deep Dives*): 22 lanes,
-user impact first, then front to back. The first lanes cover the myABI health score,
+`itsi/seed_deep_dive.py` creates **Case Management - Deep Dive** (ITSI → *Deep Dives*): 22 lanes,
+user impact first, then front to back. The first lanes cover the Case Management health score,
 end-to-end `/healthz`, latency, 5xx rate and failing case writes. Next come the VIP
 (backends up %, response time, requests), the app pool (nodes up %, error rate,
 slowest node, requests/min) and the database (listener sessions, primary available,
@@ -494,7 +494,7 @@ rollup) go **red** via the *App/DB Reachability* KPI; **Correlation → Root Cau
 pinpoints the down layer; and if you enabled the Webex alert, a Webex message fires.
 `recover` turns it all green again.
 
-## myABI multi-tier app (8 containers)
+## Case Management multi-tier app (8 containers)
 
 A second, bigger app on the Berlin Proxmox modelled on a real customer architecture:
 a load-balanced app tier in front of a replicated PostgreSQL cluster. Every box is a
@@ -502,8 +502,8 @@ real LXC with its own UF; the names are the customer's CI names, the IPs are lab
 
 | Tier | CI name | Host | IP | VMID | Runs |
 |---|---|---|---|---|---|
-| NetScaler VIP | myABI-VIPGB-40165-PRD | kpsg-nnv-40165 | 198.18.3.60 | 210 | HAProxy `:80` → app servers, stats `:8404` |
-| Applikations-Server | myABI-LOAS-40401..40404-PRD | kpsg-nnv-40401..40404 | 198.18.3.61–64 | 211–214 | `myabi/app.py` `:8080` (case management) |
+| NetScaler VIP | CaseMgmt-VIPGB-40165-PRD | kpsg-nnv-40165 | 198.18.3.60 | 210 | HAProxy `:80` → app servers, stats `:8404` |
+| Applikations-Server | CaseMgmt-LOAS-40401..40404-PRD | kpsg-nnv-40401..40404 | 198.18.3.61–64 | 211–214 | `casemgmt/app.py` `:8080` (case management) |
 | PostgreSQL Listener | Postgre-CLGRP-40453-PRD | kpsg-sdv-40453 | 198.18.3.65 | 215 | HAProxy `:5432` → current primary, stats `:8404` |
 | PostgreSQL Datenbank | Postgre-PGSSQL-40451-PRD | kpsg-nnv-40451 | 198.18.3.66 | 216 | PostgreSQL (preferred primary) + role agent `:8008` |
 | | Postgre-PGSSQL-40452-PRD | kpsg-nnv-40452 | 198.18.3.67 | 217 | PostgreSQL streaming standby + role agent `:8008` |
@@ -511,7 +511,7 @@ real LXC with its own UF; the names are the customer's CI names, the IPs are lab
 Open **http://198.18.3.60/**: each page shows which app server and which DB node
 served it. The VIP runs a small synthetic-traffic loop, so the pool always has load.
 
-**How failover works.** Each DB node runs `myabi/pg_role_agent.py`, a Patroni-style
+**How failover works.** Each DB node runs `casemgmt/pg_role_agent.py`, a Patroni-style
 endpoint: `GET /primary` answers 200 only on the authoritative primary. The listener
 health-checks it every 2s and routes `:5432` only to that node, so after a promotion
 the app follows the new primary with no config change. When an old primary comes back
@@ -523,16 +523,16 @@ it still thinks it is primary; the agents compare WAL timelines, mark it
 | Source | Index / sourcetype |
 |---|---|
 | VIP access log (HAProxy, key=value) | `berlin_web` / `haproxy:http` |
-| App server access log (JSON, incl. `app_node`, `db_node`, `latency_ms`) | `berlin_web` / `myabi:access` |
+| App server access log (JSON, incl. `app_node`, `db_node`, `latency_ms`) | `berlin_web` / `casemgmt:access` |
 | Listener sessions (HAProxy) | `berlin_db` / `haproxy:tcp` |
 | HAProxy backend status (VIP + listener, every 30s) | `berlin_web`, `berlin_db` / `haproxy:stats` |
 | PostgreSQL log / role, timeline, replication lag | `berlin_db` / `postgres:log`, `postgres:metrics` |
 | Host metrics + processes (every container) | `berlin_metrics` / `linux:metrics`, `linux:ps` |
-| Port probe per node + end-to-end `/healthz` via the VIP (from the Splunk server) | `berlin_web` / `port:probe`, `myabi:probe` |
+| Port probe per node + end-to-end `/healthz` via the VIP (from the Splunk server) | `berlin_web` / `port:probe`, `casemgmt:probe` |
 
 **ITSI** (`itsi/seed_itsi_demo.py`, re-run it after creating the containers). The tree
-mirrors the diagram: **Berlin → myABI** → *myABI-VIPGB-40165-PRD*, *myABI App Server
-Pool* (→ 4 LOAS nodes), *Postgre-CLGRP-40453-PRD*, *myABI PostgreSQL Cluster* (→ 2 PGSSQL
+mirrors the diagram: **Berlin → Case Management** → *CaseMgmt-VIPGB-40165-PRD*, *Case Management App Server
+Pool* (→ 4 LOAS nodes), *Postgre-CLGRP-40453-PRD*, *Case Management PostgreSQL Cluster* (→ 2 PGSSQL
 nodes), and every node depends on *Proxmox Hypervisor*. The pool and the cluster are
 redundant: their **Nodes Up %** KPI reads amber when a node is lost and red only when all
 are gone, and each node weighs in on its pool at reduced urgency, so a single dead node
@@ -543,18 +543,18 @@ node is an authoritative primary.
 
 ```bash
 C="curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/demo-chaos.sh"
-$C | bash -s -- myabi-status
-$C | bash -s -- myabi-break-app 2        # one app server down  -> pool amber, myABI up
-$C | bash -s -- myabi-break-db-primary   # primary down         -> no writes, myABI red
-$C | bash -s -- myabi-failover-db        # promote the standby  -> myABI green, cluster amber
-$C | bash -s -- myabi-recover            # all up, old primary re-seeded as standby -> green
+$C | bash -s -- casemgmt-status
+$C | bash -s -- casemgmt-break-app 2        # one app server down  -> pool amber, Case Management up
+$C | bash -s -- casemgmt-break-db-primary   # primary down         -> no writes, Case Management red
+$C | bash -s -- casemgmt-failover-db        # promote the standby  -> Case Management green, cluster amber
+$C | bash -s -- casemgmt-recover            # all up, old primary re-seeded as standby -> green
 ```
 
-Also: `myabi-break-apps`, `myabi-break-vip`, `myabi-break-listener`, `myabi-break-db-standby`.
+Also: `casemgmt-break-apps`, `casemgmt-break-vip`, `casemgmt-break-listener`, `casemgmt-break-db-standby`.
 Each break/recover sends the same SNMP trap as the Directory App chaos.
 
 > Proxmox capacity: the 8 containers need about 5 GB RAM and 36 GB disk in total. A
-> single node can be rebuilt with `create-myabi-containers.sh | bash -s -- kpsg-nnv-40402`.
+> single node can be rebuilt with `create-casemgmt-containers.sh | bash -s -- kpsg-nnv-40402`.
 
 ## Zabbix (third-party monitoring → Splunk)
 
@@ -577,7 +577,7 @@ and alert routing).
 | dCloud/Network | cat8kv-berlin, cat8kv-london | SNMP v2c (`Cisco IOS by SNMP`: interfaces, CPU, memory, ICMP) |
 | dCloud/Datacenter | proxmox-berlin | Proxmox API with a read-only token `root@pam!zabbix` (PVEAuditor), minted by the create script |
 | dCloud/Directory App | webapp-berlin, db-berlin | Zabbix agent 2 (Linux, PostgreSQL) + ICMP + HTTP check on `/healthz` |
-| dCloud/myABI | the 8 myABI LXCs | agent 2 (Linux, HAProxy stats on the VIP/listener, PostgreSQL on the DB nodes) + ICMP + HTTP checks (end-to-end via the VIP = Disaster, per app server = Average) |
+| dCloud/Case Management | the 8 Case Management LXCs | agent 2 (Linux, HAProxy stats on the VIP/listener, PostgreSQL on the DB nodes) + ICMP + HTTP checks (end-to-end via the VIP = Disaster, per app server = Average) |
 
 Containers that don't exist yet are skipped; re-run the create script after building
 them and they get an agent and a Zabbix host.
@@ -601,10 +601,10 @@ carries `status` (PROBLEM / RESOLVED / UPDATE), `event_id`, `severity`/`nseverit
 message, all Zabbix tags (`site`, `service`, `ci`, ...) and a `zabbix_url` back to the
 event. The `site` tag picks the index, so the per-location roles apply as everywhere else.
 
-**Demo.** Run any chaos action (e.g. `myabi-break-app 2` or `break-web`): Zabbix raises
+**Demo.** Run any chaos action (e.g. `casemgmt-break-app 2` or `break-web`): Zabbix raises
 the HTTP/agent problems within a minute or two and they show up as open problems on
 the dashboard. Acknowledge one in Zabbix with a comment (an UPDATE event) and run
-`myabi-recover`: the problem resolves, and *Time to resolve by severity* fills in.
+`casemgmt-recover`: the problem resolves, and *Time to resolve by severity* fills in.
 
 ```spl
 index=*_zabbix sourcetype=zabbix:event
@@ -630,18 +630,18 @@ Zabbix problems ─────┘   business service         ├─ ticket     
 **1. Correlation — one Episode per outage.** Both correlation searches tag every notable
 with its `business_service` (`dcloud_service_catalog.csv`: ITSI service → business
 service; `dcloud_host_service.csv`: Zabbix host → ITSI service). The aggregation policy
-**dCloud - Business Service Episodes** groups by it, so `myabi-break-app 2` gives *one*
-myABI Episode holding the LOAS node / pool / myABI health notables **and** the Zabbix
+**dCloud - Business Service Episodes** groups by it, so `casemgmt-break-app 2` gives *one*
+Case Management Episode holding the LOAS node / pool / Case Management health notables **and** the Zabbix
 HTTP + agent problems. Zabbix severity maps to ITSI: Disaster→Critical, High→High,
 Average→Medium, Warning→Low; a Zabbix recovery is a Normal notable. Severity follows
-**business impact**: only the business service's own health (e.g. *myABI*) raises its
+**business impact**: only the business service's own health (e.g. *Case Management*) raises its
 notable to High/Critical — components (a node, the pool) are capped at Medium, so one dead
-node of a redundant pool is a ticket at night, while myABI down pages Pikett.
+node of a redundant pool is a ticket at night, while Case Management down pages Pikett.
 
 **2. Routing — severity × tier × period.** The *Episode router* search (every minute) sends
 each new or escalated Episode to the targets in `dcloud_routing_policy.csv`:
 
-| Tier 1 (myABI, Directory App, Network/Datacenter Berlin) | Business hours (Mon–Fri 07–18) | Pikett |
+| Tier 1 (Case Management, Directory App, Network/Datacenter Berlin) | Business hours (Mon–Fri 07–18) | Pikett |
 |---|---|---|
 | Critical | ops + Pikett | Pikett + ops |
 | High | ops | Pikett |
@@ -659,7 +659,7 @@ dashboard, or — to also put the ITSI services into maintenance so their KPIs g
 
 ```bash
 sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi/itsi_maintenance.py \
-  start --service myABI --minutes 30 --reason "Patch app servers"     # ... stop --service myABI
+  start --service "Case Management" --minutes 30 --reason "Patch app servers"     # ... stop --service "Case Management"
 ```
 
 **4. Status page for the business** — *Service Operations → Service Status*: one row per
@@ -669,10 +669,10 @@ Maintenance), with the department that uses it and planned maintenance. Users
 *Status publisher* notifies its subscribers (Webex `status` space + email). Works for every
 role (`leo`, `ben`, ...), not just ITSI users.
 
-**5. Time-based thresholds (ITSI).** Latency and error-rate KPIs (myABI end-to-end
+**5. Time-based thresholds (ITSI).** Latency and error-rate KPIs (Case Management end-to-end
 latency, error rate, failed case writes, App Server Pool error rate, Directory App error
 rate, Web response latency) are **stricter during business hours** than at night, via ITSI
-time policies (`seed_itsi_demo.py`, `tod=` in the KPI spec) — e.g. myABI latency 250/800 ms
+time policies (`seed_itsi_demo.py`, `tod=` in the KPI spec) — e.g. Case Management latency 250/800 ms
 by day, 500/1500 ms at night. ITSI evaluates the policy in its configured time zone.
 
 **Setup** (after `apply.sh`, with ITSI installed):
@@ -690,14 +690,14 @@ messages go to the default space tagged `[OPS]` / `[PIKETT]` / `[STATUS]`. Every
 is logged to `index=loc1_notifications` (*Alert Routing* dashboard), credential or not.
 
 **Demo** (≈5 min):
-1. *Alert Routing* → force **Pikett**. `myabi-break-app 2` → one myABI Episode collects the
-   ITSI node/pool notables and the Zabbix HTTP + agent problems; it is Medium (myABI still
+1. *Alert Routing* → force **Pikett**. `casemgmt-break-app 2` → one Case Management Episode collects the
+   ITSI node/pool notables and the Zabbix HTTP + agent problems; it is Medium (Case Management still
    serves on 3 nodes) → **ticket**, nobody woken up.
-2. `myabi-break-db-primary` → myABI itself goes Critical → same Episode, "escalated from
-   Medium" → **Pikett paged**; the status page flips myABI to **Major outage** and its
+2. `casemgmt-break-db-primary` → Case Management itself goes Critical → same Episode, "escalated from
+   Medium" → **Pikett paged**; the status page flips Case Management to **Major outage** and its
    subscribers get the change. (Force **Business hours** and repeat: ops space instead.)
 3. Start maintenance for Directory App, `break-web` → Episode logged as *suppressed*,
-   status page shows **Maintenance**. `myabi-recover`, `recover`, period back to automatic.
+   status page shows **Maintenance**. `casemgmt-recover`, `recover`, period back to automatic.
 
 ## Splunk MCP Server (Claude Desktop)
 
@@ -1064,7 +1064,7 @@ routers/                      # versioned Cisco Cat8kv baseline configs
 snmp/                         # enable-snmpd + SC4SNMP setup
 ubuntu/                       # forwarders, containers, chaos + activity generators
 webapp/                       # stdlib Python org-chart app (Directory App web tier)
-myabi/                        # myABI multi-tier app: node provisioning, app server, PG role agent, UF scripts
+casemgmt/                        # Case Management multi-tier app: node provisioning, app server, PG role agent, UF scripts
 zabbix/                       # Zabbix 7.0 server install, API configuration, agent 2 install, Splunk HEC alert script
 itsi/                         # ITSI/ITE-W seeders: demo services/KPIs, glass tables, predictive-history backfill
 splunk/uf-apps/               # TA-dcloud-host, TA-dcloud-proxmox (Universal Forwarder TAs)

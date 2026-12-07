@@ -22,16 +22,16 @@
 #   recover      start both again
 #   status       show current status of both containers
 #
-# myABI (ubuntu/create-myabi-containers.sh, VMIDs 210-217):
-#   myabi-break-app [1-4]    stop one app server (default 1) -> pool degraded (amber), app still up
-#   myabi-break-apps         stop all 4 app servers          -> myABI red
-#   myabi-break-vip          stop the VIP                    -> myABI red
-#   myabi-break-listener     stop the PostgreSQL listener    -> myABI red (no DB path)
-#   myabi-break-db-primary   stop whichever DB node is PRIMARY -> no writable primary, myABI red
-#   myabi-break-db-standby   stop the standby                -> cluster degraded, app still up
-#   myabi-failover-db        promote the surviving standby; the listener follows it -> myABI green again
-#   myabi-recover            start all 8, re-seed a stale old primary as standby -> all green
-#   myabi-status             container + PostgreSQL role status
+# Case Management (ubuntu/create-casemgmt-containers.sh, VMIDs 210-217):
+#   casemgmt-break-app [1-4]    stop one app server (default 1) -> pool degraded (amber), app still up
+#   casemgmt-break-apps         stop all 4 app servers          -> Case Management red
+#   casemgmt-break-vip          stop the VIP                    -> Case Management red
+#   casemgmt-break-listener     stop the PostgreSQL listener    -> Case Management red (no DB path)
+#   casemgmt-break-db-primary   stop whichever DB node is PRIMARY -> no writable primary, Case Management red
+#   casemgmt-break-db-standby   stop the standby                -> cluster degraded, app still up
+#   casemgmt-failover-db        promote the surviving standby; the listener follows it -> Case Management green again
+#   casemgmt-recover            start all 8, re-seed a stale old primary as standby -> all green
+#   casemgmt-status             container + PostgreSQL role status
 #
 # Overridable via env: PROXMOX_HOST, PROXMOX_PW, WEB_VMID, DB_VMID.
 # ===========================================================================
@@ -99,8 +99,8 @@ missing_note() {
    Nothing to ${2}. (Re)create the lab containers first, on the Proxmox host:
      curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-webapp-container.sh | bash
      curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-db-container.sh | bash
-   myABI (VMIDs 210-217):
-     curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-myabi-containers.sh | bash
+   Case Management (VMIDs 210-217):
+     curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-casemgmt-containers.sh | bash
 EOF
 }
 
@@ -134,12 +134,12 @@ show_status() {
   done
 }
 
-# --- myABI ---------------------------------------------------------------------
-MYABI_VIP_VMID=210; MYABI_APP_VMIDS=(211 212 213 214); MYABI_LISTENER_VMID=215; MYABI_DB_VMIDS=(216 217)
-declare -A MYABI_LABEL=([210]="myABI-VIPGB-40165-PRD" [211]="myABI-LOAS-40401-PRD" [212]="myABI-LOAS-40402-PRD"
-  [213]="myABI-LOAS-40403-PRD" [214]="myABI-LOAS-40404-PRD" [215]="Postgre-CLGRP-40453-PRD"
+# --- Case Management ---------------------------------------------------------------------
+CASEMGMT_VIP_VMID=210; CASEMGMT_APP_VMIDS=(211 212 213 214); CASEMGMT_LISTENER_VMID=215; CASEMGMT_DB_VMIDS=(216 217)
+declare -A CASEMGMT_LABEL=([210]="CaseMgmt-VIPGB-40165-PRD" [211]="CaseMgmt-LOAS-40401-PRD" [212]="CaseMgmt-LOAS-40402-PRD"
+  [213]="CaseMgmt-LOAS-40403-PRD" [214]="CaseMgmt-LOAS-40404-PRD" [215]="Postgre-CLGRP-40453-PRD"
   [216]="Postgre-PGSSQL-40451-PRD" [217]="Postgre-PGSSQL-40452-PRD")
-declare -A MYABI_IP=([216]="198.18.3.66" [217]="198.18.3.67")
+declare -A CASEMGMT_IP=([216]="198.18.3.66" [217]="198.18.3.67")
 
 ct_running() { remote "pct status ${1}" 2>/dev/null | grep -q running; }
 
@@ -152,78 +152,78 @@ pg_role() {
   printf '%s' "${st}" | sed -n 's/.*"role": "\([a-z_]*\)".*/\1/p' | grep . || echo down
 }
 
-myabi_db_with_role() { # <role> -> first DB vmid with that role
-  local v; for v in "${MYABI_DB_VMIDS[@]}"; do [ "$(pg_role "$v")" = "$1" ] && { echo "$v"; return 0; }; done; return 1
+casemgmt_db_with_role() { # <role> -> first DB vmid with that role
+  local v; for v in "${CASEMGMT_DB_VMIDS[@]}"; do [ "$(pg_role "$v")" = "$1" ] && { echo "$v"; return 0; }; done; return 1
 }
 
-myabi_failover() {
+casemgmt_failover() {
   local p s
-  if p="$(myabi_db_with_role primary)"; then
-    echo "${MYABI_LABEL[$p]} is already primary - nothing to fail over."; return 0
+  if p="$(casemgmt_db_with_role primary)"; then
+    echo "${CASEMGMT_LABEL[$p]} is already primary - nothing to fail over."; return 0
   fi
-  s="$(myabi_db_with_role standby)" || { echo "!! No running standby to promote." >&2; return 1; }
-  echo "== FAILOVER: promoting ${MYABI_LABEL[$s]} (VMID ${s}) to primary =="
+  s="$(casemgmt_db_with_role standby)" || { echo "!! No running standby to promote." >&2; return 1; }
+  echo "== FAILOVER: promoting ${CASEMGMT_LABEL[$s]} (VMID ${s}) to primary =="
   remote "pct exec ${s} -- runuser -u postgres -- psql -XAtqc 'SELECT pg_promote()'"
-  send_trap "${MYABI_LABEL[$s]}" "PROMOTED" "Berlin / myABI"
-  echo "   The listener health-checks /primary every 2s and now routes :5432 to ${MYABI_LABEL[$s]}."
+  send_trap "${CASEMGMT_LABEL[$s]}" "PROMOTED" "Berlin / Case Management"
+  echo "   The listener health-checks /primary every 2s and now routes :5432 to ${CASEMGMT_LABEL[$s]}."
 }
 
-myabi_recover() {
-  echo "== RECOVER: starting all myABI containers =="
+casemgmt_recover() {
+  echo "== RECOVER: starting all Case Management containers =="
   local v
-  for v in "${MYABI_DB_VMIDS[@]}" "${MYABI_LISTENER_VMID}" "${MYABI_APP_VMIDS[@]}" "${MYABI_VIP_VMID}"; do
+  for v in "${CASEMGMT_DB_VMIDS[@]}" "${CASEMGMT_LISTENER_VMID}" "${CASEMGMT_APP_VMIDS[@]}" "${CASEMGMT_VIP_VMID}"; do
     ct_exists "$v" || { missing_note "$v" "start"; continue; }
-    ct_running "$v" || { remote "pct start ${v}" || true; send_trap "${MYABI_LABEL[$v]}" "UP" "Berlin / myABI"; }
+    ct_running "$v" || { remote "pct start ${v}" || true; send_trap "${CASEMGMT_LABEL[$v]}" "UP" "Berlin / Case Management"; }
   done
   echo "Waiting for the PostgreSQL role agents ..."
   sleep 8
   local p stale
-  if ! p="$(myabi_db_with_role primary)"; then
-    echo "!! No primary yet - run: demo-chaos.sh myabi-failover-db   (then myabi-recover again)" >&2
+  if ! p="$(casemgmt_db_with_role primary)"; then
+    echo "!! No primary yet - run: demo-chaos.sh casemgmt-failover-db   (then casemgmt-recover again)" >&2
     return 0
   fi
-  if stale="$(myabi_db_with_role stale_primary)"; then
-    echo "== ${MYABI_LABEL[$stale]} came back as an outdated primary - re-seeding it as standby of ${MYABI_LABEL[$p]} =="
-    remote "pct exec ${stale} -- /usr/local/sbin/myabi-pg-reseed ${MYABI_IP[$p]}"
+  if stale="$(casemgmt_db_with_role stale_primary)"; then
+    echo "== ${CASEMGMT_LABEL[$stale]} came back as an outdated primary - re-seeding it as standby of ${CASEMGMT_LABEL[$p]} =="
+    remote "pct exec ${stale} -- /usr/local/sbin/casemgmt-pg-reseed ${CASEMGMT_IP[$p]}"
   fi
 }
 
-myabi_status() {
-  echo "myABI containers:"
+casemgmt_status() {
+  echo "Case Management containers:"
   local v st role
-  for v in "${MYABI_VIP_VMID}" "${MYABI_APP_VMIDS[@]}" "${MYABI_LISTENER_VMID}" "${MYABI_DB_VMIDS[@]}"; do
+  for v in "${CASEMGMT_VIP_VMID}" "${CASEMGMT_APP_VMIDS[@]}" "${CASEMGMT_LISTENER_VMID}" "${CASEMGMT_DB_VMIDS[@]}"; do
     if ct_exists "$v"; then st="$(remote "pct status ${v}" 2>/dev/null | awk '{print $2}')"; else st="NOT CREATED"; fi
     role=""
-    case " ${MYABI_DB_VMIDS[*]} " in *" $v "*) [ "$st" = running ] && role="  pg=$(pg_role "$v")" ;; esac
-    printf '  %-26s (VMID %s): %s%s\n' "${MYABI_LABEL[$v]}" "$v" "${st:-unknown}" "${role}"
+    case " ${CASEMGMT_DB_VMIDS[*]} " in *" $v "*) [ "$st" = running ] && role="  pg=$(pg_role "$v")" ;; esac
+    printf '  %-26s (VMID %s): %s%s\n' "${CASEMGMT_LABEL[$v]}" "$v" "${st:-unknown}" "${role}"
   done
 }
 
-if [[ "${ACTION}" == myabi-* ]]; then
+if [[ "${ACTION}" == casemgmt-* ]]; then
   case "${ACTION}" in
-    myabi-break-app)
-      n="${2:-1}"; [[ "$n" =~ ^[1-4]$ ]] || { echo "myabi-break-app takes 1-4" >&2; exit 2; }
-      v="${MYABI_APP_VMIDS[$((n-1))]}"; break_ct "$v" "${MYABI_LABEL[$v]}" "Berlin / myABI" ;;
-    myabi-break-apps)     for v in "${MYABI_APP_VMIDS[@]}"; do break_ct "$v" "${MYABI_LABEL[$v]}" "Berlin / myABI"; done ;;
-    myabi-break-vip)      break_ct "${MYABI_VIP_VMID}" "${MYABI_LABEL[${MYABI_VIP_VMID}]}" "Berlin / myABI" ;;
-    myabi-break-listener) break_ct "${MYABI_LISTENER_VMID}" "${MYABI_LABEL[${MYABI_LISTENER_VMID}]}" "Berlin / myABI" ;;
-    myabi-break-db-primary)
-      if v="$(myabi_db_with_role primary)"; then break_ct "$v" "${MYABI_LABEL[$v]}" "Berlin / myABI"; else echo "!! No running primary found." >&2; fi ;;
-    myabi-break-db-standby)
-      if v="$(myabi_db_with_role standby)"; then break_ct "$v" "${MYABI_LABEL[$v]}" "Berlin / myABI"; else echo "!! No running standby found." >&2; fi ;;
-    myabi-failover-db)    myabi_failover ;;
-    myabi-recover)        myabi_recover ;;
-    myabi-status)         : ;;
-    *) echo "Unknown myABI action ${ACTION} - see the header of demo-chaos.sh" >&2; exit 2 ;;
+    casemgmt-break-app)
+      n="${2:-1}"; [[ "$n" =~ ^[1-4]$ ]] || { echo "casemgmt-break-app takes 1-4" >&2; exit 2; }
+      v="${CASEMGMT_APP_VMIDS[$((n-1))]}"; break_ct "$v" "${CASEMGMT_LABEL[$v]}" "Berlin / Case Management" ;;
+    casemgmt-break-apps)     for v in "${CASEMGMT_APP_VMIDS[@]}"; do break_ct "$v" "${CASEMGMT_LABEL[$v]}" "Berlin / Case Management"; done ;;
+    casemgmt-break-vip)      break_ct "${CASEMGMT_VIP_VMID}" "${CASEMGMT_LABEL[${CASEMGMT_VIP_VMID}]}" "Berlin / Case Management" ;;
+    casemgmt-break-listener) break_ct "${CASEMGMT_LISTENER_VMID}" "${CASEMGMT_LABEL[${CASEMGMT_LISTENER_VMID}]}" "Berlin / Case Management" ;;
+    casemgmt-break-db-primary)
+      if v="$(casemgmt_db_with_role primary)"; then break_ct "$v" "${CASEMGMT_LABEL[$v]}" "Berlin / Case Management"; else echo "!! No running primary found." >&2; fi ;;
+    casemgmt-break-db-standby)
+      if v="$(casemgmt_db_with_role standby)"; then break_ct "$v" "${CASEMGMT_LABEL[$v]}" "Berlin / Case Management"; else echo "!! No running standby found." >&2; fi ;;
+    casemgmt-failover-db)    casemgmt_failover ;;
+    casemgmt-recover)        casemgmt_recover ;;
+    casemgmt-status)         : ;;
+    *) echo "Unknown Case Management action ${ACTION} - see the header of demo-chaos.sh" >&2; exit 2 ;;
   esac
-  myabi_status
+  casemgmt_status
   cat <<'EOF'
 
-Watch the effect in ITSI (Service Analyzer -> Berlin -> myABI):
-  * one app server or the standby down -> that node red, the pool/cluster AMBER, myABI stays up
-  * VIP, listener, all app servers, or the primary down -> myABI RED (end-to-end /healthz fails)
-  * myabi-failover-db -> the listener follows the new primary: myABI green, cluster amber
-  * myabi-recover -> all green; a stale old primary is re-seeded as the new standby
+Watch the effect in ITSI (Service Analyzer -> Berlin -> Case Management):
+  * one app server or the standby down -> that node red, the pool/cluster AMBER, Case Management stays up
+  * VIP, listener, all app servers, or the primary down -> Case Management RED (end-to-end /healthz fails)
+  * casemgmt-failover-db -> the listener follows the new primary: Case Management green, cluster amber
+  * casemgmt-recover -> all green; a stale old primary is re-seeded as the new standby
 EOF
   exit 0
 fi
@@ -237,7 +237,7 @@ case "${ACTION}" in
     start_ct "${WEB_VMID}" "web-app"; start_ct "${DB_VMID}" "database" ;;
   status) : ;;
   *)
-    echo "Usage: demo-chaos.sh <break-web|break-db|break-all|recover|status|myabi-...>" >&2
+    echo "Usage: demo-chaos.sh <break-web|break-db|break-all|recover|status|casemgmt-...>" >&2
     exit 2 ;;
 esac
 

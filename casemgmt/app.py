@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ===========================================================================
-# app.py - myABI application server (runs on each of the four LOAS containers,
+# app.py - Case Management application server (runs on each of the four LOAS containers,
 # kpsg-nnv-40401..40404). Pure stdlib HTTP server; psycopg2 for the DB.
 #
 # Request path:  client -> VIP (HAProxy, kpsg-nnv-40165:80)
@@ -17,11 +17,11 @@
 #   GET  /healthz/local  200 while this process is alive. The VIP health-checks
 #                        this, so a DB outage doesn't eject every app node.
 #
-# Every request is one JSON line in /var/log/myabi/access.log -> Splunk
-# (index=berlin_web, sourcetype=myabi:access).
+# Every request is one JSON line in /var/log/casemgmt/access.log -> Splunk
+# (index=berlin_web, sourcetype=casemgmt:access).
 #
-# Env: MYABI_PORT (8080), MYABI_LOG, DB_HOST (listener, 198.18.3.65), DB_PORT,
-#      DB_NAME (myabi), DB_USER (myabi), DB_PASS, MYABI_NODE (CI name label).
+# Env: CASEMGMT_PORT (8080), CASEMGMT_LOG, DB_HOST (listener, 198.18.3.65), DB_PORT,
+#      DB_NAME (casemgmt), DB_USER (casemgmt), DB_PASS, CASEMGMT_NODE (CI name label).
 # ===========================================================================
 import html
 import json
@@ -31,19 +31,19 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-PORT = int(os.environ.get("MYABI_PORT", "8080"))
-LOG = os.environ.get("MYABI_LOG", "/var/log/myabi/access.log")
+PORT = int(os.environ.get("CASEMGMT_PORT", "8080"))
+LOG = os.environ.get("CASEMGMT_LOG", "/var/log/casemgmt/access.log")
 DB_HOST = os.environ.get("DB_HOST", "198.18.3.65")
 DB_PORT = int(os.environ.get("DB_PORT", "5432"))
-DB_NAME = os.environ.get("DB_NAME", "myabi")
-DB_USER = os.environ.get("DB_USER", "myabi")
+DB_NAME = os.environ.get("DB_NAME", "casemgmt")
+DB_USER = os.environ.get("DB_USER", "casemgmt")
 DB_PASS = os.environ.get("DB_PASS", "C1sco12345")
 HOSTNAME = socket.gethostname()
-NODE = os.environ.get("MYABI_NODE", HOSTNAME)
+NODE = os.environ.get("CASEMGMT_NODE", HOSTNAME)
 
 # Map DB node IPs to their names so the page / logs say which DB answered.
 DB_NODES = dict(p.split("=", 1) for p in os.environ.get(
-    "MYABI_DB_NAMES", "198.18.3.66=Postgre-PGSSQL-40451-PRD,198.18.3.67=Postgre-PGSSQL-40452-PRD").split(",") if "=" in p)
+    "CASEMGMT_DB_NAMES", "198.18.3.66=Postgre-PGSSQL-40451-PRD,198.18.3.67=Postgre-PGSSQL-40452-PRD").split(",") if "=" in p)
 
 CSS = """
 body{font-family:system-ui,sans-serif;background:#0b1320;color:#e6edf3;margin:0;padding:0 16px 40px}
@@ -69,7 +69,7 @@ def db_connect():
     import psycopg2  # lazy import so the app (and /healthz/local) still start without it
     return psycopg2.connect(host=DB_HOST, port=DB_PORT, dbname=DB_NAME, user=DB_USER,
                             password=DB_PASS, connect_timeout=3,
-                            application_name="myabi@%s" % HOSTNAME)
+                            application_name="casemgmt@%s" % HOSTNAME)
 
 
 def db_status():
@@ -103,7 +103,7 @@ def create_case(customer, subject, src_ip):
     c = db_connect()
     cur = c.cursor()
     cur.execute("""INSERT INTO cases(ref, customer, subject, status, app_node, src_ip)
-                   VALUES ('ABI-' || to_char(now(), 'YYMMDD') || '-' || lpad(nextval('cases_ref_seq')::text, 5, '0'),
+                   VALUES ('CM-' || to_char(now(), 'YYMMDD') || '-' || lpad(nextval('cases_ref_seq')::text, 5, '0'),
                            %s, %s, 'open', %s, %s)
                    RETURNING ref""", (customer, subject, NODE, src_ip))
     ref = cur.fetchone()[0]
@@ -114,11 +114,11 @@ def create_case(customer, subject, src_ip):
 
 def render(msg=""):
     ok, db_node, err = db_status()
-    p = ['<!doctype html><html><head><meta charset="utf-8"><title>myABI</title>',
+    p = ['<!doctype html><html><head><meta charset="utf-8"><title>Case Management</title>',
          "<style>%s</style></head><body><div class='wrap'>" % CSS,
-         "<h1>myABI</h1><p class='sub'>Case management &middot; PRD &middot; Berlin</p>",
+         "<h1>Case Management</h1><p class='sub'>Case management &middot; PRD &middot; Berlin</p>",
          "<div class='card'><div class='chain'>"
-         "<div class='hop'><b>NetScaler VIP</b><span>myABI-VIPGB-40165-PRD</span></div><span class='arrow'>&rarr;</span>"
+         "<div class='hop'><b>NetScaler VIP</b><span>CaseMgmt-VIPGB-40165-PRD</span></div><span class='arrow'>&rarr;</span>"
          "<div class='hop'><b>App server</b><span>%s</span></div><span class='arrow'>&rarr;</span>"
          "<div class='hop'><b>PostgreSQL listener</b><span>Postgre-CLGRP-40453-PRD</span></div><span class='arrow'>&rarr;</span>"
          "<div class='hop'><b>PostgreSQL primary</b><span class='%s'>%s</span></div>"
@@ -146,7 +146,7 @@ def render(msg=""):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "myabi-loas/1.0"
+    server_version = "casemgmt-loas/1.0"
 
     def _src_ip(self):
         xff = self.headers.get("X-Forwarded-For", "")
@@ -231,5 +231,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    print("myabi app %s listening on :%d, db via %s:%d/%s" % (NODE, PORT, DB_HOST, DB_PORT, DB_NAME), flush=True)
+    print("casemgmt app %s listening on :%d, db via %s:%d/%s" % (NODE, PORT, DB_HOST, DB_PORT, DB_NAME), flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

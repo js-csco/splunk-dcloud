@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ===========================================================================
-# install-agent2.sh - run INSIDE a monitored LXC (webapp, db, myABI nodes).
+# install-agent2.sh - run INSIDE a monitored LXC (webapp, db, Case Management nodes).
 # Installs Zabbix agent 2 (passive, polled by the Zabbix server) with the
 # container's hostname as its Zabbix host name. On PostgreSQL nodes it also
 # adds the agent 2 PostgreSQL plugin and a pg_monitor login for it (created on

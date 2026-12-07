@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ===========================================================================
-# create-myabi-containers.sh - create the 8 LXC containers of the myABI app on
-# the Berlin Proxmox and provision each one with myabi/deploy-node.sh.
+# create-casemgmt-containers.sh - create the 8 LXC containers of the Case Management app on
+# the Berlin Proxmox and provision each one with casemgmt/deploy-node.sh.
 #
-#   NetScaler VIP        myABI-VIPGB-40165-PRD     kpsg-nnv-40165  198.18.3.60  VMID 210  HAProxy :80
-#   Applikations-Server  myABI-LOAS-40401-PRD      kpsg-nnv-40401  198.18.3.61  VMID 211  app :8080
-#                        myABI-LOAS-40402-PRD      kpsg-nnv-40402  198.18.3.62  VMID 212
-#                        myABI-LOAS-40403-PRD      kpsg-nnv-40403  198.18.3.63  VMID 213
-#                        myABI-LOAS-40404-PRD      kpsg-nnv-40404  198.18.3.64  VMID 214
+#   NetScaler VIP        CaseMgmt-VIPGB-40165-PRD     kpsg-nnv-40165  198.18.3.60  VMID 210  HAProxy :80
+#   Applikations-Server  CaseMgmt-LOAS-40401-PRD      kpsg-nnv-40401  198.18.3.61  VMID 211  app :8080
+#                        CaseMgmt-LOAS-40402-PRD      kpsg-nnv-40402  198.18.3.62  VMID 212
+#                        CaseMgmt-LOAS-40403-PRD      kpsg-nnv-40403  198.18.3.63  VMID 213
+#                        CaseMgmt-LOAS-40404-PRD      kpsg-nnv-40404  198.18.3.64  VMID 214
 #   PostgreSQL Listener  Postgre-CLGRP-40453-PRD   kpsg-sdv-40453  198.18.3.65  VMID 215  HAProxy :5432
 #   PostgreSQL Datenbank Postgre-PGSSQL-40451-PRD  kpsg-nnv-40451  198.18.3.66  VMID 216  primary
 #                        Postgre-PGSSQL-40452-PRD  kpsg-nnv-40452  198.18.3.67  VMID 217  streaming standby
@@ -17,9 +17,9 @@
 #
 # Run it EITHER:
 #   * directly on the Proxmox host as root (recommended - runs pct locally):
-#       curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-myabi-containers.sh | bash
+#       curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-casemgmt-containers.sh | bash
 #   * OR on ubuntu-berlin (SSHes to Proxmox):
-#       curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-myabi-containers.sh | sudo bash
+#       curl -fsSL https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/ubuntu/create-casemgmt-containers.sh | sudo bash
 #
 # Optional args: host labels to (re)build only those, e.g. `... | bash -s -- kpsg-nnv-40402`.
 # Idempotent: an existing VMID is (re)started and re-provisioned, never recreated.
@@ -34,18 +34,18 @@ BRIDGE="${CT_BRIDGE:-vmbr0}"
 CT_GW="${CT_GW:-$(ip route 2>/dev/null | awk '/^default/{print $3; exit}')}"
 CT_DNS="${CT_DNS:-${CT_GW}}"
 REPO="${DCLOUD_REPO:-js-csco/splunk-dcloud}"; BRANCH="${DCLOUD_BRANCH:-main}"
-DEPLOY_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/myabi/deploy-node.sh"
+DEPLOY_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/casemgmt/deploy-node.sh"
 
 # vmid|host label|ip|role|CI name|cores|memory MB|disk GB  (build order)
 NODES=(
   "216|kpsg-nnv-40451|198.18.3.66|db-primary|Postgre-PGSSQL-40451-PRD|1|1024|6"
   "217|kpsg-nnv-40452|198.18.3.67|db-standby|Postgre-PGSSQL-40452-PRD|1|1024|6"
   "215|kpsg-sdv-40453|198.18.3.65|listener|Postgre-CLGRP-40453-PRD|1|512|4"
-  "211|kpsg-nnv-40401|198.18.3.61|app|myABI-LOAS-40401-PRD|1|512|4"
-  "212|kpsg-nnv-40402|198.18.3.62|app|myABI-LOAS-40402-PRD|1|512|4"
-  "213|kpsg-nnv-40403|198.18.3.63|app|myABI-LOAS-40403-PRD|1|512|4"
-  "214|kpsg-nnv-40404|198.18.3.64|app|myABI-LOAS-40404-PRD|1|512|4"
-  "210|kpsg-nnv-40165|198.18.3.60|vip|myABI-VIPGB-40165-PRD|1|512|4"
+  "211|kpsg-nnv-40401|198.18.3.61|app|CaseMgmt-LOAS-40401-PRD|1|512|4"
+  "212|kpsg-nnv-40402|198.18.3.62|app|CaseMgmt-LOAS-40402-PRD|1|512|4"
+  "213|kpsg-nnv-40403|198.18.3.63|app|CaseMgmt-LOAS-40403-PRD|1|512|4"
+  "214|kpsg-nnv-40404|198.18.3.64|app|CaseMgmt-LOAS-40404-PRD|1|512|4"
+  "210|kpsg-nnv-40165|198.18.3.60|vip|CaseMgmt-VIPGB-40165-PRD|1|512|4"
 )
 
 run_root() { if [ "$(id -u)" = "0" ]; then "$@"; else sudo "$@"; fi; }
@@ -85,7 +85,7 @@ create_ct() { # <vmid> <host> <ip> <ci> <cores> <mem> <disk> <storage>
   remote "pct create $1 '${TEMPLATE}' --hostname $2 --cores $5 --memory $6 --swap 256 \
     --net0 name=eth0,bridge=${BRIDGE},ip=$3/24,gw=${CT_GW} --nameserver ${CT_DNS} \
     --storage $8 --rootfs $8:$7 --unprivileged 1 --features nesting=1 \
-    --onboot 1 --password '${PPW}' --description 'myABI demo: $4 ($2)'"
+    --onboot 1 --password '${PPW}' --description 'Case Management demo: $4 ($2)'"
 }
 
 build_node() { # <spec>
@@ -108,11 +108,11 @@ build_node() { # <spec>
   for _ in $(seq 1 15); do remote "pct exec ${vmid} -- ping -c1 -W1 ${CT_GW}" >/dev/null 2>&1 && break; sleep 2; done
   remote "pct exec ${vmid} -- bash -c 'export DEBIAN_FRONTEND=noninteractive; \
     (command -v curl >/dev/null || (apt-get update -y && apt-get install -y curl)); \
-    curl -fsSL ${DEPLOY_URL} | MYABI_ROLE=${role} MYABI_HOST=${host} MYABI_CI=${ci} \
+    curl -fsSL ${DEPLOY_URL} | CASEMGMT_ROLE=${role} CASEMGMT_HOST=${host} CASEMGMT_CI=${ci} \
       DCLOUD_REPO=${REPO} DCLOUD_BRANCH=${BRANCH} bash'"
 }
 
-echo "== myABI: building on Proxmox ${PROX}, gw ${CT_GW}, repo ${REPO}@${BRANCH} =="
+echo "== Case Management: building on Proxmox ${PROX}, gw ${CT_GW}, repo ${REPO}@${BRANCH} =="
 built=0
 for spec in "${NODES[@]}"; do
   host="$(cut -d'|' -f2 <<<"${spec}")"
@@ -127,7 +127,7 @@ done
 
 cat <<EOF
 
-Done (${built} node(s)). myABI is served at http://198.18.3.60/ (VIP), stats on :8404
+Done (${built} node(s)). Case Management is served at http://198.18.3.60/ (VIP), stats on :8404
 of the VIP and the listener. Seed ITSI afterwards (itsi/seed_itsi_demo.py) and try
-  demo-chaos.sh myabi-status | myabi-break-app 2 | myabi-break-db-primary | myabi-failover-db | myabi-recover
+  demo-chaos.sh casemgmt-status | casemgmt-break-app 2 | casemgmt-break-db-primary | casemgmt-failover-db | casemgmt-recover
 EOF
