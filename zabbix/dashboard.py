@@ -13,6 +13,9 @@
 #   3 Case Management   web checks, VIP backends, 5xx, app server CPU/mem, DB
 #                       replication lag + connections, problems
 #   4 Network & Directory App   router CPU / traffic, Directory App hosts + checks
+#   5 Business Services (ITSI)  health / status pushed from Splunk ITSI (host
+#                       "ITSI Business Services"), and every open problem with
+#                       the comments Splunk added to it (Actions column)
 #
 # Only pattern-based widgets (host/item NAME patterns, host groups) are used, so
 # the dashboard needs no item ids: it works before low-level discovery has run
@@ -55,9 +58,11 @@ UP_DOWN = [(0, RED), (1, GREEN)]
 PCT = [(0, GREEN), (70, AMBER), (90, RED)]
 
 
-def honeycomb(name, x, y, w, h, scope, items, steps, label="{HOST.NAME}", units=None):
+def honeycomb(name, x, y, w, h, scope, items, steps, label="{HOST.NAME}", units=None, decimals=None):
     f = scope + [F("items.%d" % i, it) for i, it in enumerate(items)]
     f += [F("primary_label", label), F("primary_label_type", 0)]
+    if decimals is not None:
+        f += [F("secondary_label_decimal_places", decimals)]
     if units is not None:
         f += [F("secondary_label_units_show", 1), F("secondary_label_units", units)]
     return W("honeycomb", name, x, y, w, h, f + thresholds("", steps))
@@ -181,10 +186,25 @@ def build_pages(g, pve_hostid):
         problems("Network + Directory App problems", 0, 8, 72, 6, [g["net"], g["dir"]], lines=8),
     ]
 
-    return [{"name": "Overview", "widgets": overview},
-            {"name": "Proxmox", "widgets": proxmox},
-            {"name": "Case Management", "widgets": case_mgmt},
-            {"name": "Network & Directory App", "widgets": net_dir}]
+    pages = [{"name": "Overview", "widgets": overview},
+             {"name": "Proxmox", "widgets": proxmox},
+             {"name": "Case Management", "widgets": case_mgmt},
+             {"name": "Network & Directory App", "widgets": net_dir}]
+    if g.get("biz"):
+        biz = groups([g["biz"]])
+        pages.append({"name": "Business Services (ITSI)", "widgets": [
+            honeycomb("ITSI health score (pushed by Splunk)", 0, 0, 40, 5, biz, ["* - ITSI health"],
+                      [(0, RED), (40, AMBER), (70, GREEN)], label="{ITEM.NAME}", decimals=0),
+            honeycomb("ITSI status (0 operational .. 3 major outage)", 40, 0, 32, 5, biz, ["* - ITSI status"],
+                      [(0, GREEN), (1, AMBER), (2, "FF7F50"), (3, RED), (4, BLUE), (5, "5A6B85")],
+                      label="{ITEM.NAME}"),
+            graph("ITSI health over time", 0, 5, 40, 5,
+                  [("ITSI Business Services", "* - ITSI health", BLUE)], ymax=100),
+            problems("Business service problems (from ITSI)", 40, 5, 32, 5, [g["biz"]], lines=8),
+            problems("All open problems - Splunk comments in the Actions column", 0, 10, 72, 8,
+                     [g["net"], g["dc"], g["dir"], g["cm"]], lines=12),
+        ]})
+    return pages
 
 
 def ensure_dashboard(z, gids, pve_hostid=None):
@@ -195,4 +215,4 @@ def ensure_dashboard(z, gids, pve_hostid=None):
         z.call("dashboard.update", dict(d, dashboardid=got[0]["dashboardid"]))
     else:
         z.call("dashboard.create", d)
-    print("Dashboard '%s' (4 pages: Overview, Proxmox, Case Management, Network & Directory App)." % NAME)
+    print("Dashboard '%s' (%s)." % (NAME, ", ".join(p["name"] for p in d["pages"])))

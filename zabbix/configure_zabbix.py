@@ -12,6 +12,9 @@
 #                      line up with every other Splunk source.
 #   * "Splunk HEC" media type + user + action: every problem, recovery and
 #     update is pushed to Splunk HEC (zabbix/splunk_hec.py).
+#   * "ITSI Business Services" host (dCloud/Business Services): trapper items
+#     itsi.health[...] / itsi.status[...] per business service, fed by Splunk
+#     (zabbix_bridge app, "dCloud - ITSI health to Zabbix"), with triggers.
 #
 # Environment: ZBX_ADMIN_PW, ZBX_URL, HEC_URL, HEC_TOKEN, SNMP_COMMUNITY,
 #   PVE_HOST, PVE_TOKEN_ID, PVE_TOKEN_SECRET, PG_MON_USER, PG_MON_PW,
@@ -42,6 +45,14 @@ T_CISCO, T_PVE, T_LINUX = "Cisco IOS by SNMP", "Proxmox VE by HTTP", "Linux by Z
 T_PG, T_HAPROXY, T_ICMP = "PostgreSQL by Zabbix agent 2", "HAProxy by HTTP", "ICMP Ping"
 
 G_NET, G_DC, G_DIR, G_CASEMGMT = "dCloud/Network", "dCloud/Datacenter", "dCloud/Directory App", "dCloud/Case Management"
+G_BIZ = "dCloud/Business Services"
+
+# Same names as splunk/apps/service_ops/lookups/dcloud_business_services.csv.
+BUSINESS_SERVICES = [("Case Management", 1), ("Directory App", 1), ("Network Berlin", 1),
+                     ("Datacenter Berlin", 1), ("Network London", 2), ("Splunk Platform", 2),
+                     ("Servers Berlin", 2), ("Servers London", 2)]
+ITSI_HOST = "itsi-business-services"
+ITSI_STATUS = ["Operational", "Degraded performance", "Partial outage", "Major outage", "Maintenance", "No data"]
 
 PG_MACROS = {"{$PG.CONNSTRING.AGENT2}": "tcp://localhost:5432", "{$PG.URI}": "tcp://localhost:5432",
              "{$PG.USER}": PG_MON_USER, "{$PG.PASSWORD}": PG_MON_PW,
@@ -237,6 +248,67 @@ def ensure_splunk_forwarding(z):
     print("Splunk forwarding: media type 'Splunk HEC' -> %s, action 'Forward to Splunk'." % HEC_URL)
 
 
+def ensure_itsi_host(z, gid):
+    # Tag source=itsi: the Splunk side skips these problems (they come from ITSI).
+    tags = [{"tag": "site", "value": "berlin"}, {"tag": "source", "value": "itsi"},
+            {"tag": "ci", "value": "ITSI"}]
+    got = z.call("host.get", {"filter": {"host": [ITSI_HOST]}, "output": ["hostid"]})
+    base = {"name": "ITSI Business Services", "groups": [{"groupid": gid}], "tags": tags,
+            "description": "Pushed by Splunk ITSI (zabbix_bridge app) every minute - not polled."}
+    if got:
+        hid = got[0]["hostid"]
+        z.call("host.update", dict(base, hostid=hid))
+    else:
+        hid = z.call("host.create", dict(base, host=ITSI_HOST))["hostids"][0]
+
+    vm = z.call("valuemap.get", {"hostids": [hid], "filter": {"name": ["ITSI status"]}, "output": ["valuemapid"]})
+    maps = [{"value": str(i), "newvalue": t} for i, t in enumerate(ITSI_STATUS)]
+    if vm:
+        vmid = vm[0]["valuemapid"]
+        z.call("valuemap.update", {"valuemapid": vmid, "mappings": maps})
+    else:
+        vmid = z.call("valuemap.create", {"hostid": hid, "name": "ITSI status", "mappings": maps})["valuemapids"][0]
+
+    def item(key, name, vtype, svc=None, units="", valuemap=None):
+        p = {"name": name, "key_": key, "type": 2, "value_type": vtype, "units": units,
+             "history": "31d", "trends": "365d" if vtype in (0, 3) else "0",
+             "tags": [{"tag": "service", "value": svc}] if svc else [{"tag": "component", "value": "bridge"}],
+             "valuemapid": valuemap or "0"}
+        got = z.call("item.get", {"hostids": [hid], "filter": {"key_": [key]}, "output": ["itemid"]})
+        if got:
+            z.call("item.update", dict(p, itemid=got[0]["itemid"]))
+        else:
+            z.call("item.create", dict(p, hostid=hid))
+
+    def trigger(desc, expr, prio, svc=None, opdata=""):
+        tags = [{"tag": "service", "value": svc}] if svc else []
+        p = {"description": desc, "expression": expr, "priority": prio, "manual_close": 1,
+             "opdata": opdata, "tags": tags + [{"tag": "check", "value": "itsi"}]}
+        got = z.call("trigger.get", {"hostids": [hid], "filter": {"description": [desc]}, "output": ["triggerid"]})
+        if got:
+            z.call("trigger.update", dict({k: v for k, v in p.items() if k != "expression"},
+                                          triggerid=got[0]["triggerid"], expression=expr))
+        else:
+            z.call("trigger.create", p)
+
+    item("itsi.bridge.services", "ITSI bridge: business services pushed", 3)
+    trigger("Splunk ITSI bridge: no health data for 10m",
+            "nodata(/%s/itsi.bridge.services,10m)=1" % ITSI_HOST, 2)
+    for svc, tier in BUSINESS_SERVICES:
+        hk, sk = 'itsi.health["%s"]' % svc, 'itsi.status["%s"]' % svc
+        item(hk, "%s - ITSI health" % svc, 3, svc)
+        item(sk, "%s - ITSI status" % svc, 3, svc, valuemap=vmid)
+        st = "last(/%s/%s)" % (ITSI_HOST, sk)
+        od = "Health {ITEM.LASTVALUE2}"
+        hl = "last(/%s/%s)" % (ITSI_HOST, hk)
+        # Tier 1 outages page as Disaster / High, Tier 2 one level lower.
+        trigger("ITSI: %s - major outage" % svc, "%s=3 and %s>=0" % (st, hl), 5 if tier == 1 else 4, svc, od)
+        trigger("ITSI: %s - partial outage" % svc, "%s=2 and %s>=0" % (st, hl), 4 if tier == 1 else 3, svc, od)
+        trigger("ITSI: %s - degraded" % svc, "%s=1 and %s>=0" % (st, hl), 2, svc, od)
+    print("ITSI host '%s': %d business services (health + status items, triggers)." % (ITSI_HOST, len(BUSINESS_SERVICES)))
+    return hid
+
+
 def main():
     z = Zabbix(API)
     print("Zabbix API %s" % wait_for_api(z))
@@ -267,7 +339,12 @@ def main():
     ensure_splunk_forwarding(z)
 
     gids = {k: groups.get(name) or ensure_group(z, name)
-            for k, name in (("net", G_NET), ("dc", G_DC), ("dir", G_DIR), ("cm", G_CASEMGMT))}
+            for k, name in (("net", G_NET), ("dc", G_DC), ("dir", G_DIR), ("cm", G_CASEMGMT),
+                            ("biz", G_BIZ))}
+    try:
+        ensure_itsi_host(z, gids["biz"])
+    except ZabbixError as exc:
+        print("WARN: ITSI host not configured (%s)" % str(exc)[:300])
     pve = z.call("host.get", {"filter": {"host": ["proxmox-berlin"]}, "output": ["hostid"]})
     try:
         ensure_dashboard(z, gids, pve[0]["hostid"] if pve else None)
