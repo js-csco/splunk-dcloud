@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "Splunk dCloud MCP": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://198.18.1.124:8000/en-US/splunkd/__raw/services/mcp",
+        "--allow-http",
+        "--header",
+        "Authorization: Bearer ${env:SPLUNK_MCP_TOKEN}"
+      ]
+    }
+  }
+}

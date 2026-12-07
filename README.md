@@ -644,6 +644,12 @@ Desktop** dashboard walks through it and shows whether the app loaded. The
 > `[mcp] ssl_verify = false` in the app's `mcp.conf`, and Claude Desktop must reach
 > `198.18.1.124:8089`.
 
+**Cursor.** The repo ships `.cursor/mcp.json` with a **Splunk dCloud MCP** server: the
+same endpoint through Splunk Web (`http://198.18.1.124:8000/en-US/splunkd/__raw/services/mcp`,
+via `mcp-remote --allow-http`). It reads the token from `SPLUNK_MCP_TOKEN`, so set that
+in your shell before starting Cursor (or as a Cloud Agents secret) instead of editing the
+file. Cursor must be able to reach `198.18.1.124:8000` (dCloud VPN / workstation).
+
 ## Customer Example (workshop use cases)
 
 The **Customer Example** app (`splunk/apps/customer_example`) turns nine pain points from a
