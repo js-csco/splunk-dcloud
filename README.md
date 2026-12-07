@@ -368,9 +368,9 @@ into **one incident** and notify once. Two ways in this lab:
   Webex message"*. Watch it in **Episode Review**. (API-seeding NEM objects is
   version-fragile, so the UI is the supported path for the native version.)
 
-### ITSI Glass Tables (premium) — three ready-to-import styles
+### ITSI Glass Tables (premium) — four ready-to-import tables
 
-Three native **GTv2 (Dashboard Studio) glass tables** ship as config-as-code, all reading
+Four native **GTv2 (Dashboard Studio) glass tables** ship as config-as-code, all reading
 the **same host-keyed live signals** the ITSI KPIs use (`index=berlin_web
 sourcetype=port:probe host=…` reachability, `index=*_metrics sourcetype=linux:metrics
 host=…` heartbeats). Because they key on **host**, not on ITSI service `_key`s, they render
@@ -382,6 +382,14 @@ the tree (Database → Directory App → Berlin → Global).
 | **NOC Ops Wall** | `itsi/glass_tables/glass_table_noc.json` | Big-screen SOC wall — glowing UP/DOWN tiles grouped by site under a global health hero |
 | **Service Topology** | `itsi/glass_tables/glass_table_topology.json` | Dependency map with orthogonal connectors — shows blast radius |
 | **Business Services** | `itsi/glass_tables/glass_table_exec.json` | Leadership view — branded cards with per-service KPI breakdown and a global-health ring |
+| **myABI Application** | `itsi/glass_tables/glass_table_myabi.json` | [myABI](#myabi-multi-tier-app-8-containers) front to back — VIP → 4 app servers → PG listener → primary + standby, with end-to-end health, latency, 5xx / failed writes, replication lag, and each DB node's live role |
+
+The myABI table follows the chaos actions: `myabi-break-app 2` turns that app tile red and
+the pool and VIP amber (3/4); `myabi-break-db-primary` turns the cluster red ("NO PRIMARY")
+and end-to-end red; after `myabi-failover-db` the other node shows **PRIMARY**, the
+listener tile shows the new target and the cluster reads "PRIMARY · no standby" (amber);
+`myabi-recover` brings the old primary back (briefly **STALE PRIMARY**, amber) and re-seeds it
+as **STANDBY** (teal).
 
 ```bash
 # regenerate the files (source of truth is the generator, edit there not the JSON):

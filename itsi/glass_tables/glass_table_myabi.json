@@ -1,0 +1,1854 @@
+{
+  "title": "dCloud - myABI Application",
+  "description": "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. Tiles are live; DB tiles show the current replication role.",
+  "defaults": {
+    "dataSources": {
+      "global": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          },
+          "refreshType": "delay",
+          "refresh": "$global_refresh_rate$"
+        }
+      }
+    }
+  },
+  "layout": {
+    "options": {
+      "showTitleAndDescription": true
+    },
+    "globalInputs": [
+      "input_global_trp",
+      "input_global_refresh_rate"
+    ],
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_1",
+          "label": "myABI"
+        }
+      ]
+    },
+    "layoutDefinitions": {
+      "layout_1": {
+        "type": "absolute",
+        "options": {
+          "width": 1920,
+          "height": 1080
+        },
+        "structure": [
+          {
+            "item": "bg_canvas",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 1920,
+              "h": 1080
+            }
+          },
+          {
+            "item": "hdr",
+            "type": "block",
+            "position": {
+              "x": 60,
+              "y": 30,
+              "w": 1100,
+              "h": 90
+            }
+          },
+          {
+            "item": "mark",
+            "type": "block",
+            "position": {
+              "x": 1420,
+              "y": 45,
+              "w": 440,
+              "h": 60
+            }
+          },
+          {
+            "item": "viz_m_e2e",
+            "type": "block",
+            "position": {
+              "x": 60,
+              "y": 135,
+              "w": 380,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_kpi_0",
+            "type": "block",
+            "position": {
+              "x": 470,
+              "y": 135,
+              "w": 262,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_kpi_1",
+            "type": "block",
+            "position": {
+              "x": 748,
+              "y": 135,
+              "w": 262,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_kpi_2",
+            "type": "block",
+            "position": {
+              "x": 1026,
+              "y": 135,
+              "w": 262,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_kpi_3",
+            "type": "block",
+            "position": {
+              "x": 1304,
+              "y": 135,
+              "w": 262,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_kpi_4",
+            "type": "block",
+            "position": {
+              "x": 1582,
+              "y": 135,
+              "w": 262,
+              "h": 130
+            }
+          },
+          {
+            "item": "col_0",
+            "type": "block",
+            "position": {
+              "x": 90,
+              "y": 300,
+              "w": 300,
+              "h": 30
+            }
+          },
+          {
+            "item": "col_1",
+            "type": "block",
+            "position": {
+              "x": 520,
+              "y": 300,
+              "w": 420,
+              "h": 30
+            }
+          },
+          {
+            "item": "col_2",
+            "type": "block",
+            "position": {
+              "x": 1030,
+              "y": 300,
+              "w": 300,
+              "h": 30
+            }
+          },
+          {
+            "item": "col_3",
+            "type": "block",
+            "position": {
+              "x": 1420,
+              "y": 300,
+              "w": 440,
+              "h": 30
+            }
+          },
+          {
+            "item": "zone_pool",
+            "type": "block",
+            "position": {
+              "x": 520,
+              "y": 340,
+              "w": 420,
+              "h": 600
+            }
+          },
+          {
+            "item": "zone_cluster",
+            "type": "block",
+            "position": {
+              "x": 1420,
+              "y": 340,
+              "w": 440,
+              "h": 600
+            }
+          },
+          {
+            "item": "c_vip_app0_0",
+            "type": "block",
+            "position": {
+              "x": 390,
+              "y": 639,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app0_1",
+            "type": "block",
+            "position": {
+              "x": 464,
+              "y": 519,
+              "w": 3,
+              "h": 123
+            }
+          },
+          {
+            "item": "c_vip_app0_2",
+            "type": "block",
+            "position": {
+              "x": 465,
+              "y": 519,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app1_0",
+            "type": "block",
+            "position": {
+              "x": 390,
+              "y": 639,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app1_1",
+            "type": "block",
+            "position": {
+              "x": 464,
+              "y": 634,
+              "w": 3,
+              "h": 8
+            }
+          },
+          {
+            "item": "c_vip_app1_2",
+            "type": "block",
+            "position": {
+              "x": 465,
+              "y": 634,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app2_0",
+            "type": "block",
+            "position": {
+              "x": 390,
+              "y": 639,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app2_1",
+            "type": "block",
+            "position": {
+              "x": 464,
+              "y": 639,
+              "w": 3,
+              "h": 113
+            }
+          },
+          {
+            "item": "c_vip_app2_2",
+            "type": "block",
+            "position": {
+              "x": 465,
+              "y": 749,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app3_0",
+            "type": "block",
+            "position": {
+              "x": 390,
+              "y": 639,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_vip_app3_1",
+            "type": "block",
+            "position": {
+              "x": 464,
+              "y": 639,
+              "w": 3,
+              "h": 228
+            }
+          },
+          {
+            "item": "c_vip_app3_2",
+            "type": "block",
+            "position": {
+              "x": 465,
+              "y": 864,
+              "w": 75,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_pool_lst_0",
+            "type": "block",
+            "position": {
+              "x": 940,
+              "y": 639,
+              "w": 45,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_pool_lst_1",
+            "type": "block",
+            "position": {
+              "x": 984,
+              "y": 639,
+              "w": 3,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_pool_lst_2",
+            "type": "block",
+            "position": {
+              "x": 985,
+              "y": 639,
+              "w": 45,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_lst_db0_0",
+            "type": "block",
+            "position": {
+              "x": 1330,
+              "y": 639,
+              "w": 55,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_lst_db0_1",
+            "type": "block",
+            "position": {
+              "x": 1384,
+              "y": 564,
+              "w": 3,
+              "h": 78
+            }
+          },
+          {
+            "item": "c_lst_db0_2",
+            "type": "block",
+            "position": {
+              "x": 1385,
+              "y": 564,
+              "w": 55,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_lst_db1_0",
+            "type": "block",
+            "position": {
+              "x": 1330,
+              "y": 639,
+              "w": 55,
+              "h": 3
+            }
+          },
+          {
+            "item": "c_lst_db1_1",
+            "type": "block",
+            "position": {
+              "x": 1384,
+              "y": 639,
+              "w": 3,
+              "h": 138
+            }
+          },
+          {
+            "item": "c_lst_db1_2",
+            "type": "block",
+            "position": {
+              "x": 1385,
+              "y": 774,
+              "w": 55,
+              "h": 3
+            }
+          },
+          {
+            "item": "viz_m_vip",
+            "type": "block",
+            "position": {
+              "x": 90,
+              "y": 575,
+              "w": 300,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_pool",
+            "type": "block",
+            "position": {
+              "x": 540,
+              "y": 360,
+              "w": 380,
+              "h": 90
+            }
+          },
+          {
+            "item": "viz_m_app0",
+            "type": "block",
+            "position": {
+              "x": 540,
+              "y": 470,
+              "w": 260,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app0_req",
+            "type": "block",
+            "position": {
+              "x": 812,
+              "y": 470,
+              "w": 108,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app1",
+            "type": "block",
+            "position": {
+              "x": 540,
+              "y": 585,
+              "w": 260,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app1_req",
+            "type": "block",
+            "position": {
+              "x": 812,
+              "y": 585,
+              "w": 108,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app2",
+            "type": "block",
+            "position": {
+              "x": 540,
+              "y": 700,
+              "w": 260,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app2_req",
+            "type": "block",
+            "position": {
+              "x": 812,
+              "y": 700,
+              "w": 108,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app3",
+            "type": "block",
+            "position": {
+              "x": 540,
+              "y": 815,
+              "w": 260,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_app3_req",
+            "type": "block",
+            "position": {
+              "x": 812,
+              "y": 815,
+              "w": 108,
+              "h": 100
+            }
+          },
+          {
+            "item": "viz_m_listener",
+            "type": "block",
+            "position": {
+              "x": 1030,
+              "y": 575,
+              "w": 300,
+              "h": 130
+            }
+          },
+          {
+            "item": "viz_m_cluster",
+            "type": "block",
+            "position": {
+              "x": 1440,
+              "y": 360,
+              "w": 400,
+              "h": 90
+            }
+          },
+          {
+            "item": "viz_m_db0",
+            "type": "block",
+            "position": {
+              "x": 1440,
+              "y": 490,
+              "w": 270,
+              "h": 150
+            }
+          },
+          {
+            "item": "viz_m_db0_conn",
+            "type": "block",
+            "position": {
+              "x": 1722,
+              "y": 490,
+              "w": 118,
+              "h": 150
+            }
+          },
+          {
+            "item": "viz_m_db1",
+            "type": "block",
+            "position": {
+              "x": 1440,
+              "y": 700,
+              "w": 270,
+              "h": 150
+            }
+          },
+          {
+            "item": "viz_m_db1_conn",
+            "type": "block",
+            "position": {
+              "x": 1722,
+              "y": 700,
+              "w": 118,
+              "h": 150
+            }
+          },
+          {
+            "item": "hv_lbl",
+            "type": "block",
+            "position": {
+              "x": 560,
+              "y": 985,
+              "w": 220,
+              "h": 30
+            }
+          },
+          {
+            "item": "viz_m_proxmox",
+            "type": "block",
+            "position": {
+              "x": 780,
+              "y": 960,
+              "w": 420,
+              "h": 90
+            }
+          },
+          {
+            "item": "legend",
+            "type": "block",
+            "position": {
+              "x": 1300,
+              "y": 985,
+              "w": 560,
+              "h": 40
+            }
+          }
+        ]
+      }
+    }
+  },
+  "dataSources": {
+    "ds_m_e2e": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:probe | where _time >= relative_time(now(), \"-2m\") | stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "myABI end-to-end"
+    },
+    "ds_m_lat": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:probe reachable=1 | stats avg(latency_ms) as raw | eval v=round(coalesce(raw,0)), status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "End-to-end latency"
+    },
+    "ds_m_req": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=haproxy:http host=kpsg-nnv-40165 | stats count as v | eval status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "VIP requests"
+    },
+    "ds_m_err": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=haproxy:http host=kpsg-nnv-40165 | stats count as n count(eval(status>=500)) as e | eval v=if(n>0, round(100*e/n,1), 0), status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "VIP 5xx rate"
+    },
+    "ds_m_writes": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:access action=create_case | stats count as n count(eval(ok!=\"true\")) as f | eval v=if(n>0, round(100*f/n,1), 0), status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "Case writes failing"
+    },
+    "ds_m_lag": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics role=primary | stats latest(repl_lag_bytes) as b | eval v=round(coalesce(b,0)/1048576,2), status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "Replication lag"
+    },
+    "ds_m_vip": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40165 | stats count as c latest(open) as o | appendcols [ search index=berlin_web sourcetype=haproxy:stats host=kpsg-nnv-40165 proxy=myabi_app server!=BACKEND earliest=-2m | stats latest(status) as st by server | stats count(eval(match(st,\"^UP\"))) as up ] | eval up=coalesce(up,0), v=case(c=0 OR o!=1, 0, up=4, 100, true(), 50), status=if(v=0, \"DOWN\", \"UP \u00b7 \".up.\"/4 backends\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "VIP"
+    },
+    "ds_m_app0": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40401 | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40401"
+    },
+    "ds_m_app0_req": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40401 earliest=-5m | stats count as v | eval status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40401 requests"
+    },
+    "ds_m_app1": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40402 | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40402"
+    },
+    "ds_m_app1_req": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40402 earliest=-5m | stats count as v | eval status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40402 requests"
+    },
+    "ds_m_app2": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40403 | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40403"
+    },
+    "ds_m_app2_req": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40403 earliest=-5m | stats count as v | eval status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40403 requests"
+    },
+    "ds_m_app3": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40404 | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40404"
+    },
+    "ds_m_app3_req": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=myabi:access host=kpsg-nnv-40404 earliest=-5m | stats count as v | eval status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40404 requests"
+    },
+    "ds_m_pool": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host IN (kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404) | stats latest(open) as o by host | stats sum(o) as n | fillnull value=0 n | eval v=round(100*n/4), status=n.\"/4 NODES UP\" | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "App Server Pool"
+    },
+    "ds_m_listener": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-sdv-40453 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=haproxy:stats host=kpsg-sdv-40453 proxy=pg_primary server!=BACKEND earliest=-2m | stats latest(status) as st by server | where match(st,\"^UP\") | stats values(server) as to | eval to=mvjoin(to,\", \") ] | eval v=case(c=0 OR o!=1, 0, isnull(to), 50, true(), 100), status=case(v=0, \"DOWN\", v=50, \"UP \u00b7 no primary\", true(), \"UP \u2192 \".to) | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "Listener"
+    },
+    "ds_m_db0": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40451 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40451 earliest=-90s | stats latest(role) as r ] | eval r=if(c>0 AND o=1, coalesce(r,\"unknown\"), \"down\"), v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"unknown\",50, true(),0), status=upper(replace(r,\"_\",\" \")) | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40451"
+    },
+    "ds_m_db0_conn": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40451 earliest=-3m | stats latest(connections) as v | eval v=coalesce(v,0), status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40451 connections"
+    },
+    "ds_m_db1": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40452 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40452 earliest=-90s | stats latest(role) as r ] | eval r=if(c>0 AND o=1, coalesce(r,\"unknown\"), \"down\"), v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"unknown\",50, true(),0), status=upper(replace(r,\"_\",\" \")) | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40452"
+    },
+    "ds_m_db1_conn": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40452 earliest=-3m | stats latest(connections) as v | eval v=coalesce(v,0), status=v | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "kpsg-nnv-40452 connections"
+    },
+    "ds_m_cluster": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics host IN (kpsg-nnv-40451,kpsg-nnv-40452) earliest=-90s | stats latest(role) as r by host | stats count(eval(r=\"primary\")) as p count(eval(r=\"standby\")) as s | fillnull value=0 p s | eval v=case(p=0, 0, s=0, 50, true(), 100), status=case(p=0, \"NO PRIMARY\", s=0, \"PRIMARY \u00b7 no standby\", true(), \"PRIMARY + STANDBY\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "PostgreSQL Cluster"
+    },
+    "ds_m_proxmox": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=port:probe host=proxmox-berlin | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") | table status v",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      },
+      "name": "Proxmox Hypervisor"
+    }
+  },
+  "visualizations": {
+    "bg_canvas": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#0a0e16",
+        "fillOpacity": 1.0,
+        "strokeColor": "#0a0e16",
+        "strokeWidth": 0
+      }
+    },
+    "hdr": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:800 26px Inter,sans-serif;color:#e8edf5'>myABI &mdash; Application Health</div><div style='font:600 13px monospace;color:#9fb0c6;letter-spacing:.12em'>BERLIN &middot; VIP &rarr; APP SERVERS &rarr; PG LISTENER &rarr; POSTGRESQL CLUSTER</div>"
+      }
+    },
+    "mark": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "![splunk](https://raw.githubusercontent.com/js-csco/splunk-dcloud/main/itsi/glass_tables/assets/splunk_mark.svg)"
+      }
+    },
+    "viz_m_e2e": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83c\udf10 myABI END-TO-END",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 50,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 50,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_e2e"
+      },
+      "title": "\ud83c\udf10 myABI END-TO-END"
+    },
+    "viz_m_kpi_0": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "E2E latency",
+        "unitPosition": "after",
+        "unit": "ms"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 500,
+            "value": "#2E8B4F"
+          },
+          {
+            "from": 500,
+            "to": 1500,
+            "value": "#C9821B"
+          },
+          {
+            "from": 1500,
+            "value": "#B23B3B"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lat"
+      },
+      "title": "E2E latency"
+    },
+    "viz_m_kpi_1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "VIP requests",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_req"
+      },
+      "title": "VIP requests"
+    },
+    "viz_m_kpi_2": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "VIP 5xx rate",
+        "unitPosition": "after",
+        "unit": "%"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 5,
+            "value": "#2E8B4F"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#C9821B"
+          },
+          {
+            "from": 20,
+            "value": "#B23B3B"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_err"
+      },
+      "title": "VIP 5xx rate"
+    },
+    "viz_m_kpi_3": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "Case writes failing",
+        "unitPosition": "after",
+        "unit": "%"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 5,
+            "value": "#2E8B4F"
+          },
+          {
+            "from": 5,
+            "to": 20,
+            "value": "#C9821B"
+          },
+          {
+            "from": 20,
+            "value": "#B23B3B"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_writes"
+      },
+      "title": "Case writes failing"
+    },
+    "viz_m_kpi_4": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "Replication lag",
+        "unitPosition": "after",
+        "unit": "MB"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 16,
+            "value": "#2E8B4F"
+          },
+          {
+            "from": 16,
+            "to": 64,
+            "value": "#C9821B"
+          },
+          {
+            "from": 64,
+            "value": "#B23B3B"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_lag"
+      },
+      "title": "Replication lag"
+    },
+    "col_0": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>NETSCALER VIP</div>"
+      }
+    },
+    "col_1": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>APPLIKATIONS-SERVER</div>"
+      }
+    },
+    "col_2": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>POSTGRESQL LISTENER</div>"
+      }
+    },
+    "col_3": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:700 14px monospace;color:#9fb0c6;letter-spacing:.12em'>POSTGRESQL DATENBANK</div>"
+      }
+    },
+    "zone_pool": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#12303a",
+        "fillOpacity": 0.35,
+        "strokeColor": "#1f6f8b",
+        "strokeWidth": 2,
+        "rounding": 14
+      }
+    },
+    "zone_cluster": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2a2438",
+        "fillOpacity": 0.35,
+        "strokeColor": "#7a5cff",
+        "strokeWidth": 2,
+        "rounding": 14
+      }
+    },
+    "c_vip_app0_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app0_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app0_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app1_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app1_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app1_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app2_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app2_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app2_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app3_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app3_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_vip_app3_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_pool_lst_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_pool_lst_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_pool_lst_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db0_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db0_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db0_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db1_0": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db1_1": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "c_lst_db1_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#33445e",
+        "fillOpacity": 1.0,
+        "strokeColor": "#33445e",
+        "strokeWidth": 0
+      }
+    },
+    "viz_m_vip": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 26,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\udd00 myABI-VIPGB-40165-PRD \u00b7 198.18.3.60",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 1,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#C9821B"
+          },
+          {
+            "from": 100,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_vip"
+      },
+      "title": "\ud83d\udd00 myABI-VIPGB-40165-PRD \u00b7 198.18.3.60"
+    },
+    "viz_m_pool": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 26,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "App Server Pool (round robin)",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 1,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#C9821B"
+          },
+          {
+            "from": 100,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_pool"
+      },
+      "title": "App Server Pool (round robin)"
+    },
+    "viz_m_app0": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40401-PRD \u00b7 198.18.3.61",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 50,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 50,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0"
+      },
+      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40401-PRD \u00b7 198.18.3.61"
+    },
+    "viz_m_app0_req": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req 5m",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app0_req"
+      },
+      "title": "req 5m"
+    },
+    "viz_m_app1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40402-PRD \u00b7 198.18.3.62",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 50,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 50,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1"
+      },
+      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40402-PRD \u00b7 198.18.3.62"
+    },
+    "viz_m_app1_req": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req 5m",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app1_req"
+      },
+      "title": "req 5m"
+    },
+    "viz_m_app2": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40403-PRD \u00b7 198.18.3.63",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 50,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 50,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2"
+      },
+      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40403-PRD \u00b7 198.18.3.63"
+    },
+    "viz_m_app2_req": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req 5m",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app2_req"
+      },
+      "title": "req 5m"
+    },
+    "viz_m_app3": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\udda5\ufe0f myABI-LOAS-40404-PRD \u00b7 198.18.3.64",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 50,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 50,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3"
+      },
+      "title": "\ud83d\udda5\ufe0f myABI-LOAS-40404-PRD \u00b7 198.18.3.64"
+    },
+    "viz_m_app3_req": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "req 5m",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_app3_req"
+      },
+      "title": "req 5m"
+    },
+    "viz_m_listener": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 22,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\udd00 Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 1,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#C9821B"
+          },
+          {
+            "from": 100,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_listener"
+      },
+      "title": "\ud83d\udd00 Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65"
+    },
+    "viz_m_cluster": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "PostgreSQL Cluster (streaming replication)",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 1,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 1,
+            "to": 100,
+            "value": "#C9821B"
+          },
+          {
+            "from": 100,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_cluster"
+      },
+      "title": "PostgreSQL Cluster (streaming replication)"
+    },
+    "viz_m_db0": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40451-PRD \u00b7 198.18.3.66",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 30,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#C9821B"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#1f7a8c"
+          },
+          {
+            "from": 100,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db0"
+      },
+      "title": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40451-PRD \u00b7 198.18.3.66"
+    },
+    "viz_m_db0_conn": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "connections",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db0_conn"
+      },
+      "title": "connections"
+    },
+    "viz_m_db1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 30,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40452-PRD \u00b7 198.18.3.67",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 30,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#C9821B"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#1f7a8c"
+          },
+          {
+            "from": 100,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db1"
+      },
+      "title": "\ud83d\uddc4\ufe0f Postgre-PGSSQL-40452-PRD \u00b7 198.18.3.67"
+    },
+    "viz_m_db1_conn": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "connections",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "from": -1000000000000.0,
+            "value": "#1f4e6b"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_db1_conn"
+      },
+      "title": "connections"
+    },
+    "hv_lbl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:600 13px monospace;color:#9fb0c6;letter-spacing:.1em'>ALL 8 LXCs RUN ON</div>"
+      }
+    },
+    "viz_m_proxmox": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorValue": "> primary | seriesByName('status')",
+        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "majorColor": "#ffffff",
+        "majorFontSize": 24,
+        "sparklineDisplay": "off",
+        "numberPrecision": 0,
+        "underLabel": "\ud83e\uddf1 Proxmox Hypervisor \u00b7 proxmox-berlin",
+        "unitPosition": "after"
+      },
+      "context": {
+        "bg": [
+          {
+            "to": 50,
+            "value": "#B23B3B"
+          },
+          {
+            "from": 50,
+            "value": "#2E8B4F"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_m_proxmox"
+      },
+      "title": "\ud83e\uddf1 Proxmox Hypervisor \u00b7 proxmox-berlin"
+    },
+    "legend": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "<div style='font:500 12px monospace;color:#9fb0c6;line-height:1.6'><span style='color:#2E8B4F'>&#9632;</span> up / primary &nbsp; <span style='color:#1f7a8c'>&#9632;</span> standby &nbsp; <span style='color:#C9821B'>&#9632;</span> degraded / stale &nbsp; <span style='color:#B23B3B'>&#9632;</span> down</div>"
+      }
+    }
+  },
+  "inputs": {
+    "input_global_trp": {
+      "options": {
+        "defaultValue": "-60m@m, now",
+        "token": "global_time"
+      },
+      "type": "input.timerange",
+      "title": "Global Time Range"
+    },
+    "input_global_refresh_rate": {
+      "options": {
+        "items": [
+          {
+            "value": "60s",
+            "label": "1 Minute"
+          },
+          {
+            "value": "300s",
+            "label": "5 Minutes"
+          },
+          {
+            "value": "1800s",
+            "label": "30 Minutes"
+          }
+        ],
+        "defaultValue": "60s",
+        "token": "global_refresh_rate"
+      },
+      "type": "input.dropdown",
+      "title": "Global Refresh Rate"
+    }
+  }
+}

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # ===========================================================================
-# seed_glass_table.py - generate (and optionally seed) THREE native ITSI
+# seed_glass_table.py - generate (and optionally seed) FOUR native ITSI
 # Glass Tables (GTv2 / Dashboard-Studio schema) for the dCloud lab:
 #
 #   1) dCloud - NOC Ops Wall      glass_tables/glass_table_noc.json
 #   2) dCloud - Service Topology  glass_tables/glass_table_topology.json
 #   3) dCloud - Business Services glass_tables/glass_table_exec.json
+#   4) dCloud - myABI Application glass_tables/glass_table_myabi.json
 #
-# All three read the SAME host-keyed live signals the ITSI KPIs use
+# All of them read the SAME host-keyed live signals the ITSI KPIs use
 # (index=berlin_web sourcetype=port:probe ... / index=*_metrics
 # sourcetype=linux:metrics ...), so they render correctly with no service
 # _keys and survive every re-seed.
@@ -449,10 +450,229 @@ def build_exec():
                 W, H, st, viz, ds, label="Services")
 
 
+# ===========================================================================
+# STYLE 4 - myABI APPLICATION (front-to-back architecture view)
+# ===========================================================================
+# Same signals as the myABI ITSI services (itsi/seed_itsi_demo.py). Node tiles
+# key on the port probe the Splunk server runs, because a stopped container
+# sends nothing - its own metrics would just go stale, not turn red.
+MY_VIP = ("kpsg-nnv-40165", "myABI-VIPGB-40165-PRD", "198.18.3.60")
+MY_APPS = [("kpsg-nnv-40401", "myABI-LOAS-40401-PRD", "198.18.3.61"),
+           ("kpsg-nnv-40402", "myABI-LOAS-40402-PRD", "198.18.3.62"),
+           ("kpsg-nnv-40403", "myABI-LOAS-40403-PRD", "198.18.3.63"),
+           ("kpsg-nnv-40404", "myABI-LOAS-40404-PRD", "198.18.3.64")]
+MY_LISTENER = ("kpsg-sdv-40453", "Postgre-CLGRP-40453-PRD", "198.18.3.65")
+MY_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD", "198.18.3.66"),
+          ("kpsg-nnv-40452", "Postgre-PGSSQL-40452-PRD", "198.18.3.67")]
+TEAL = "#1f7a8c"
+NEUTRAL_BG = [{"from": -1e12, "value": "#1f4e6b"}]
+# 0 = all down (red), partial = degraded (amber), 100 = all up (green)
+HA_BG = [{"to": 1, "value": RED}, {"from": 1, "to": 100, "value": AMBER}, {"from": 100, "value": GREEN}]
+# down 0, stale primary / unknown 50, standby 80, primary 100
+DB_BG = [{"to": 30, "value": RED}, {"from": 30, "to": 70, "value": AMBER},
+         {"from": 70, "to": 100, "value": TEAL}, {"from": 100, "value": GREEN}]
+LAT_BG = [{"to": 500, "value": GREEN}, {"from": 500, "to": 1500, "value": AMBER}, {"from": 1500, "value": RED}]
+ERR_BG = [{"to": 5, "value": GREEN}, {"from": 5, "to": 20, "value": AMBER}, {"from": 20, "value": RED}]
+LAG_BG = [{"to": 16, "value": GREEN}, {"from": 16, "to": 64, "value": AMBER}, {"from": 64, "value": RED}]
+
+
+def _probe_stats(host):
+    return ("index=berlin_web sourcetype=port:probe host=%s | stats count as c latest(open) as o" % host)
+
+
+def myabi_data_sources():
+    ds = {}
+    ds["ds_m_e2e"] = _ds(
+        "index=berlin_web sourcetype=myabi:probe | where _time >= relative_time(now(), \"-2m\") "
+        "| stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,100,0), "
+        "status=if(v>=50,\"UP\",\"DOWN\") | table status v", "myABI end-to-end")
+    ds["ds_m_lat"] = _ds(
+        "index=berlin_web sourcetype=myabi:probe reachable=1 | stats avg(latency_ms) as raw "
+        "| eval v=round(coalesce(raw,0)), status=v | table status v", "End-to-end latency")
+    ds["ds_m_req"] = _ds(
+        "index=berlin_web sourcetype=haproxy:http host=%s | stats count as v | eval status=v | table status v"
+        % MY_VIP[0], "VIP requests")
+    ds["ds_m_err"] = _ds(
+        "index=berlin_web sourcetype=haproxy:http host=%s | stats count as n count(eval(status>=500)) as e "
+        "| eval v=if(n>0, round(100*e/n,1), 0), status=v | table status v" % MY_VIP[0], "VIP 5xx rate")
+    ds["ds_m_writes"] = _ds(
+        "index=berlin_web sourcetype=myabi:access action=create_case | stats count as n "
+        "count(eval(ok!=\"true\")) as f | eval v=if(n>0, round(100*f/n,1), 0), status=v | table status v",
+        "Case writes failing")
+    ds["ds_m_lag"] = _ds(
+        "index=berlin_db sourcetype=postgres:metrics role=primary | stats latest(repl_lag_bytes) as b "
+        "| eval v=round(coalesce(b,0)/1048576,2), status=v | table status v", "Replication lag")
+
+    vh = MY_VIP[0]
+    ds["ds_m_vip"] = _ds(
+        _probe_stats(vh) +
+        " | appendcols [ search index=berlin_web sourcetype=haproxy:stats host=%s proxy=myabi_app "
+        "server!=BACKEND earliest=-2m | stats latest(status) as st by server "
+        "| stats count(eval(match(st,\"^UP\"))) as up ]"
+        " | eval up=coalesce(up,0), v=case(c=0 OR o!=1, 0, up=%d, 100, true(), 50), "
+        "status=if(v=0, \"DOWN\", \"UP · \".up.\"/%d backends\") | table status v"
+        % (vh, len(MY_APPS), len(MY_APPS)), "VIP")
+    for i, (h, _, _) in enumerate(MY_APPS):
+        ds["ds_m_app%d" % i] = _ds(
+            _probe_stats(h) + " | eval v=if(c>0 AND o=1,100,0), status=if(v>=50,\"UP\",\"DOWN\") "
+            "| table status v", h)
+        ds["ds_m_app%d_req" % i] = _ds(
+            "index=berlin_web sourcetype=myabi:access host=%s earliest=-5m | stats count as v "
+            "| eval status=v | table status v" % h, "%s requests" % h)
+    hosts = ",".join(h for h, _, _ in MY_APPS)
+    ds["ds_m_pool"] = _ds(
+        "index=berlin_web sourcetype=port:probe host IN (%s) | stats latest(open) as o by host "
+        "| stats sum(o) as n | fillnull value=0 n | eval v=round(100*n/%d), "
+        "status=n.\"/%d NODES UP\" | table status v" % (hosts, len(MY_APPS), len(MY_APPS)),
+        "App Server Pool")
+
+    lh = MY_LISTENER[0]
+    ds["ds_m_listener"] = _ds(
+        _probe_stats(lh) +
+        " | appendcols [ search index=berlin_db sourcetype=haproxy:stats host=%s proxy=pg_primary "
+        "server!=BACKEND earliest=-2m | stats latest(status) as st by server | where match(st,\"^UP\") "
+        "| stats values(server) as to | eval to=mvjoin(to,\", \") ]"
+        " | eval v=case(c=0 OR o!=1, 0, isnull(to), 50, true(), 100), "
+        "status=case(v=0, \"DOWN\", v=50, \"UP · no primary\", true(), \"UP → \".to) | table status v" % lh,
+        "Listener")
+    for i, (h, _, _) in enumerate(MY_DBS):
+        ds["ds_m_db%d" % i] = _ds(
+            _probe_stats(h) +
+            " | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=%s earliest=-90s "
+            "| stats latest(role) as r ]"
+            " | eval r=if(c>0 AND o=1, coalesce(r,\"unknown\"), \"down\"), "
+            "v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"unknown\",50, true(),0), "
+            "status=upper(replace(r,\"_\",\" \")) | table status v" % h, h)
+        ds["ds_m_db%d_conn" % i] = _ds(
+            "index=berlin_db sourcetype=postgres:metrics host=%s earliest=-3m | stats latest(connections) as v "
+            "| eval v=coalesce(v,0), status=v | table status v" % h, "%s connections" % h)
+    dbh = ",".join(h for h, _, _ in MY_DBS)
+    ds["ds_m_cluster"] = _ds(
+        "index=berlin_db sourcetype=postgres:metrics host IN (%s) earliest=-90s | stats latest(role) as r by host "
+        "| stats count(eval(r=\"primary\")) as p count(eval(r=\"standby\")) as s "
+        "| fillnull value=0 p s | eval v=case(p=0, 0, s=0, 50, true(), 100), "
+        "status=case(p=0, \"NO PRIMARY\", s=0, \"PRIMARY · no standby\", true(), \"PRIMARY + STANDBY\") "
+        "| table status v" % dbh, "PostgreSQL Cluster")
+    ds["ds_m_proxmox"] = _ds(_reach_host("berlin_web", "proxmox-berlin"), "Proxmox Hypervisor")
+    return ds
+
+
+def _hconnect(viz, st, cid, p, c, midx):
+    """Orthogonal connector from parent right-middle p=(rx,cy) to child
+    left-middle c=(lx,cy), routed through vertical band midx."""
+    px, py = p
+    cx, cy = c
+    segs = [(px, py - 1, midx - px, 3),
+            (midx - 1, min(py, cy) - 1, 3, abs(cy - py) + 3),
+            (midx, cy - 1, cx - midx, 3)]
+    for i, (x, y, w, h) in enumerate(segs):
+        if w <= 0 or h <= 0:
+            continue
+        vid = "%s_%d" % (cid, i)
+        viz[vid] = rect(LINE, 1.0, LINE, 0)
+        st.append(pos(vid, x, y, w, h))
+
+
+def build_myabi():
+    ds = myabi_data_sources()
+    viz, st = {}, []
+    W, H = 1920, 1080
+
+    viz["bg_canvas"] = rect("#0a0e16", 1.0)
+    st.append(pos("bg_canvas", 0, 0, W, H))
+
+    viz["hdr"] = md("<div style='font:800 26px Inter,sans-serif;color:%s'>myABI &mdash; Application Health</div>"
+                    "<div style='font:600 13px monospace;color:%s;letter-spacing:.12em'>BERLIN &middot; "
+                    "VIP &rarr; APP SERVERS &rarr; PG LISTENER &rarr; POSTGRESQL CLUSTER</div>" % (INK, DIM))
+    st.append(pos("hdr", 60, 30, 1100, 90))
+    viz["mark"] = mark_img(MARK_URL)
+    st.append(pos("mark", 1420, 45, 440, 60))
+
+    # KPI strip: end-to-end hero + service KPIs
+    viz["viz_m_e2e"] = sv("%s myABI END-TO-END" % IC["app"], "ds_m_e2e", REACH_BG, font=44)
+    st.append(pos("viz_m_e2e", 60, 135, 380, 130))
+    strip = [("E2E latency", "ds_m_lat", LAT_BG, "ms"),
+             ("VIP requests", "ds_m_req", NEUTRAL_BG, None),
+             ("VIP 5xx rate", "ds_m_err", ERR_BG, "%"),
+             ("Case writes failing", "ds_m_writes", ERR_BG, "%"),
+             ("Replication lag", "ds_m_lag", LAG_BG, "MB")]
+    kx, kw, kgap = 470, 262, 16
+    for i, (label, dsid, ctx, unit) in enumerate(strip):
+        vid = "viz_m_kpi_%d" % i
+        viz[vid] = sv(label, dsid, ctx, font=30, unit=unit)
+        st.append(pos(vid, kx + i * (kw + kgap), 135, kw, 130))
+
+    # column headings
+    for i, (x, w, text) in enumerate([(90, 300, "NETSCALER VIP"), (520, 420, "APPLIKATIONS-SERVER"),
+                                      (1030, 300, "POSTGRESQL LISTENER"), (1420, 440, "POSTGRESQL DATENBANK")]):
+        vid = "col_%d" % i
+        viz[vid] = md("<div style='font:700 14px monospace;color:%s;letter-spacing:.12em'>%s</div>" % (DIM, text))
+        st.append(pos(vid, x, 300, w, 30))
+
+    # zones for the two redundant tiers
+    viz["zone_pool"] = rect("#12303a", 0.35, "#1f6f8b", 2, 14)
+    st.append(pos("zone_pool", 520, 340, 420, 600))
+    viz["zone_cluster"] = rect("#2a2438", 0.35, "#7a5cff", 2, 14)
+    st.append(pos("zone_cluster", 1420, 340, 440, 600))
+
+    vip_box = (90, 575, 300, 130)
+    lst_box = (1030, 575, 300, 130)
+    app_y = [470 + i * 115 for i in range(len(MY_APPS))]
+    db_y = [490, 700]
+
+    # connectors (under the tiles)
+    for i, y in enumerate(app_y):
+        _hconnect(viz, st, "c_vip_app%d" % i, (vip_box[0] + vip_box[2], 640), (540, y + 50), 465)
+    _hconnect(viz, st, "c_pool_lst", (940, 640), (lst_box[0], 640), 985)
+    for i, y in enumerate(db_y):
+        _hconnect(viz, st, "c_lst_db%d" % i, (lst_box[0] + lst_box[2], 640), (1440, y + 75), 1385)
+
+    vh, vci, vip = MY_VIP
+    viz["viz_m_vip"] = sv("%s %s · %s" % (IC["net"], vci, vip), "ds_m_vip", HA_BG, font=26)
+    st.append(pos("viz_m_vip", *vip_box))
+
+    viz["viz_m_pool"] = sv("App Server Pool (round robin)", "ds_m_pool", HA_BG, font=26)
+    st.append(pos("viz_m_pool", 540, 360, 380, 90))
+    for i, ((h, ci, ip), y) in enumerate(zip(MY_APPS, app_y)):
+        viz["viz_m_app%d" % i] = sv("%s %s · %s" % (IC["srv"], ci, ip), "ds_m_app%d" % i, REACH_BG, font=24)
+        st.append(pos("viz_m_app%d" % i, 540, y, 260, 100))
+        viz["viz_m_app%d_req" % i] = sv("req 5m", "ds_m_app%d_req" % i, NEUTRAL_BG, font=22)
+        st.append(pos("viz_m_app%d_req" % i, 812, y, 108, 100))
+
+    lh, lci, lip = MY_LISTENER
+    viz["viz_m_listener"] = sv("%s %s · %s" % (IC["net"], lci, lip), "ds_m_listener", HA_BG, font=22)
+    st.append(pos("viz_m_listener", *lst_box))
+
+    viz["viz_m_cluster"] = sv("PostgreSQL Cluster (streaming replication)", "ds_m_cluster", HA_BG, font=24)
+    st.append(pos("viz_m_cluster", 1440, 360, 400, 90))
+    for i, ((h, ci, ip), y) in enumerate(zip(MY_DBS, db_y)):
+        viz["viz_m_db%d" % i] = sv("%s %s · %s" % (IC["db"], ci, ip), "ds_m_db%d" % i, DB_BG, font=30)
+        st.append(pos("viz_m_db%d" % i, 1440, y, 270, 150))
+        viz["viz_m_db%d_conn" % i] = sv("connections", "ds_m_db%d_conn" % i, NEUTRAL_BG, font=24)
+        st.append(pos("viz_m_db%d_conn" % i, 1722, y, 118, 150))
+
+    viz["hv_lbl"] = md("<div style='font:600 13px monospace;color:%s;letter-spacing:.1em'>ALL 8 LXCs RUN ON</div>" % DIM)
+    st.append(pos("hv_lbl", 560, 985, 220, 30))
+    viz["viz_m_proxmox"] = sv("%s Proxmox Hypervisor · proxmox-berlin" % IC["hv"], "ds_m_proxmox", REACH_BG, font=24)
+    st.append(pos("viz_m_proxmox", 780, 960, 420, 90))
+    viz["legend"] = md("<div style='font:500 12px monospace;color:%s;line-height:1.6'>"
+                       "<span style='color:%s'>&#9632;</span> up / primary &nbsp; "
+                       "<span style='color:%s'>&#9632;</span> standby &nbsp; "
+                       "<span style='color:%s'>&#9632;</span> degraded / stale &nbsp; "
+                       "<span style='color:%s'>&#9632;</span> down</div>" % (DIM, GREEN, TEAL, AMBER, RED))
+    st.append(pos("legend", 1300, 985, 560, 40))
+
+    return wrap("dCloud - myABI Application",
+                "myABI front to back: VIP -> 4 app servers -> PostgreSQL listener -> primary + standby. "
+                "Tiles are live; DB tiles show the current replication role.",
+                W, H, st, viz, ds, label="myABI")
+
+
 BUILDERS = {
     "glass_table_noc.json": build_noc,
     "glass_table_topology.json": build_topology,
     "glass_table_exec.json": build_exec,
+    "glass_table_myabi.json": build_myabi,
 }
 
 
@@ -521,7 +741,7 @@ def seed_one(itsi, definition, owner="nobody"):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate/seed the three dCloud ITSI Glass Tables.")
+    ap = argparse.ArgumentParser(description="Generate/seed the dCloud ITSI Glass Tables.")
     ap.add_argument("--host", default=os.environ.get("SPLUNK_MGMT", "https://localhost:8089"))
     ap.add_argument("--user", default=os.environ.get("SPLUNK_ADMIN_USER", "admin"))
     ap.add_argument("--password", default=os.environ.get("SPLUNK_ADMIN_PASSWORD", "C1sco12345"))
