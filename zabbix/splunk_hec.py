@@ -58,7 +58,6 @@ def main(argv):
         "problem": a["event_name"],
         "severity": a["severity"],
         "nseverity": int(a["nseverity"]) if a["nseverity"].isdigit() else None,
-        "host": a["host"],
         "host_name": a["host_name"],
         "host_ip": a["host_ip"],
         "hostgroups": [g.strip() for g in a["hostgroups"].split(",") if g.strip()],
