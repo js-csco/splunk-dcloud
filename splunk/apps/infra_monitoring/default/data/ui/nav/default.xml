@@ -3,6 +3,7 @@
   <view name="host_metrics" />
   <view name="processes_services" />
   <view name="silent_devices" />
+  <view name="datacenter_splunk_lens" />
   <view name="zabbix_problems" />
   <view name="asset_config" />
   <view name="search" />

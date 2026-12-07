@@ -1,0 +1,2658 @@
+<dashboard version="2" theme="dark">
+  <label>Berlin Datacenter - Splunk lens</label>
+  <description>Proxmox, Case Management, Directory App and network through Splunk's lens - the same pages as the Zabbix dashboard, plus a side-by-side comparison.</description>
+  <definition><![CDATA[
+{
+  "title": "Berlin Datacenter - Splunk lens",
+  "description": "Proxmox, Case Management, Directory App and network through Splunk's lens - the same pages as the Zabbix dashboard, plus a side-by-side comparison.",
+  "dataSources": {
+    "ds_hosts": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup dcloud_host_service | search host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452)\n| join type=left max=1 host [ search (index=berlin_web OR index=london_web) sourcetype=port:probe earliest=-5m | stats latest(open) as probe_open by host ]\n| join type=left max=1 host [ search (index=berlin_metrics OR index=london_metrics) sourcetype=linux:metrics earliest=-5m | stats latest(cpu_pct) as cpu latest(mem_used_pct) as mem by host ]\n| join type=left max=1 host [ search index=*_zabbix sourcetype=zabbix:event earliest=-7d | stats latest(status) as st max(nseverity) as sev latest(problem) as problem by host event_id | where st!=\"RESOLVED\" | stats count as zbx_open max(sev) as zbx_sev values(problem) as zbx_problems by host ]\n| eval splunk_status=case(probe_open=1,\"UP\", probe_open=0,\"DOWN\", isnotnull(cpu),\"UP\", true(),\"NO DATA\"), zbx_open=coalesce(zbx_open,0), zabbix_status=if(zbx_open>0,\"PROBLEM\",\"OK\"), verdict=case(splunk_status=\"DOWN\" AND zbx_open>0,\"Both see a problem\", splunk_status=\"UP\" AND zbx_open=0,\"Both OK\", splunk_status=\"DOWN\",\"Only Splunk\", zbx_open>0,\"Only Zabbix\", true(),\"No data\")",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_hosts_up": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_hosts",
+        "query": "| stats count(eval(splunk_status=\"UP\")) as up count as n | eval v=up.\" / \".n | table v"
+      }
+    },
+    "ds_hosts_down": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_hosts",
+        "query": "| stats count(eval(splunk_status=\"DOWN\")) as v"
+      }
+    },
+    "ds_zbx_open": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_hosts",
+        "query": "| stats sum(zbx_open) as v"
+      }
+    },
+    "ds_agree": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_hosts",
+        "query": "| stats count(eval(like(verdict,\"Both%\"))) as a count(eval(verdict!=\"No data\")) as n | eval v=if(n>0,round(100*a/n),0) | table v"
+      }
+    },
+    "ds_host_table": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_hosts",
+        "query": "| eval cpu=round(cpu,1), mem=round(mem,1) | table host itsi_service splunk_status cpu mem | rename host as Host itsi_service as Service splunk_status as Status cpu as \"CPU %\" mem as \"Memory %\" | sort Status Host"
+      }
+    },
+    "ds_cpu_by_host": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_metrics OR index=london_metrics) sourcetype=linux:metrics host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452,ubuntu-berlin,ubuntu-london) | stats latest(cpu_pct) as \"CPU %\" by host | sort - \"CPU %\"",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_down_over_time": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452) | eval down=if(open=0,host,null()) | timechart span=1m dc(down) as \"Hosts down (Splunk probes)\"",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_open_problems": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=*_zabbix sourcetype=zabbix:event earliest=-7d | stats latest(status) as st latest(_time) as t latest(severity) as Severity latest(problem) as Problem latest(host_name) as CI by host event_id | where st!=\"RESOLVED\" | eval Source=\"Zabbix\" | append [ search (index=berlin_web OR index=london_web) sourcetype=port:probe host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452) earliest=-5m | stats latest(open) as o latest(_time) as t latest(target) as target by host | where o=0 | eval Source=\"Splunk probe\", Severity=\"High\", Problem=\"Port \".target.\" not answering\", CI=host ] | eval When=strftime(t,\"%H:%M:%S\") | sort - t | table When Source Severity host CI Problem | rename host as Host",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_pve_node": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=proxmox:metrics otype=node | stats latest(cpu_pct) as cpu latest(mem_used_pct) as mem latest(disk_used_pct) as disk latest(uptime_s) as up latest(running) as online",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_pve_cpu": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_pve_node",
+        "query": "| eval v=round(cpu,1) | table v"
+      }
+    },
+    "ds_pve_mem": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_pve_node",
+        "query": "| eval v=round(mem,1) | table v"
+      }
+    },
+    "ds_pve_disk": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_pve_node",
+        "query": "| eval v=round(disk,1) | table v"
+      }
+    },
+    "ds_pve_up": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_pve_node",
+        "query": "| eval v=round(up/86400,1) | table v"
+      }
+    },
+    "ds_pve_guests": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=proxmox:metrics otype=guest | stats latest(running) as r by oname | stats sum(r) as r count as n | eval v=r.\" / \".n | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_pve_api": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_proxmox sourcetype=proxmox:api | stats count as c count(eval(status=\"error\" OR status=\"not_configured\")) as e | eval v=if(c>e,\"UP\",\"DOWN\") | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_pve_trend": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=proxmox:metrics otype=node | timechart span=1m avg(cpu_pct) as \"CPU %\" avg(mem_used_pct) as \"Memory %\"",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_pve_os": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=linux:metrics host=proxmox-berlin | timechart span=1m avg(iowait_pct) as \"iowait %\" avg(cpu_pct) as \"CPU % (UF)\"",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_pve_ct": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=proxmox:metrics otype=guest | stats latest(vmid) as VMID latest(gtype) as Type latest(running) as r latest(cpu_pct) as cpu latest(mem_used_pct) as mem latest(disk_used_pct) as disk latest(uptime_s) as up by oname | eval Status=if(r=1,\"running\",\"stopped\"), \"CPU %\"=round(cpu,1), \"Memory %\"=round(mem,1), \"Disk %\"=round(disk,1), Uptime=tostring(up,\"duration\") | rename oname as Name | table VMID Type Name Status \"CPU %\" \"Memory %\" \"Disk %\" Uptime | sort num(VMID)",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_pve_ct_cpu": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=proxmox:metrics otype=guest | timechart span=1m limit=12 useother=f avg(cpu_pct) by oname",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_pve_ct_mem": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_metrics sourcetype=proxmox:metrics otype=guest | timechart span=1m limit=12 useother=f avg(mem_used_pct) by oname",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_cm_e2e": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=casemgmt:probe earliest=-2m | stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,\"UP\",\"DOWN\") | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_lat": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=casemgmt:probe reachable=1 | stats avg(latency_ms) as v | eval v=round(coalesce(v,0))",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_backends": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=haproxy:stats host=kpsg-nnv-40165 proxy=casemgmt_app server!=BACKEND earliest=-2m | stats latest(status) as st by server | stats count(eval(match(st,\"^UP\"))) as up | eval v=up.\" / 4\" | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_5xx": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=haproxy:http host=kpsg-nnv-40165 | stats count as n count(eval(status>=500)) as e | eval v=if(n>0,round(100*e/n,1),0) | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_writes": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=casemgmt:access action=create_case | stats count as n count(eval(ok!=\"true\")) as f | eval v=if(n>0,round(100*f/n,1),0) | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_lag": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics role=primary | stats latest(repl_lag_bytes) as b | eval v=round(coalesce(b,0)/1048576,2) | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_resp": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=haproxy:http host=kpsg-nnv-40165 | timechart span=1m count(eval(status<500)) as \"2xx-4xx\" count(eval(status>=500)) as \"5xx\"",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_cm_applat": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=casemgmt:access host IN (kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404) | timechart span=1m avg(latency_ms) by host",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_cm_hosts": {
+      "type": "ds.search",
+      "options": {
+        "query": "| inputlookup dcloud_host_service | search host IN (kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452) | join type=left max=1 host [ search index=berlin_web sourcetype=port:probe earliest=-5m | stats latest(open) as o by host ] | join type=left max=1 host [ search index=berlin_metrics sourcetype=linux:metrics earliest=-5m | stats latest(cpu_pct) as cpu latest(mem_used_pct) as mem by host ] | join type=left max=1 host [ search index=berlin_db sourcetype=postgres:metrics earliest=-2m | stats latest(role) as role latest(connections) as conns by host ] | eval Status=case(o=1,\"UP\",o=0,\"DOWN\",true(),\"NO DATA\"), \"CPU %\"=round(cpu,1), \"Memory %\"=round(mem,1), Role=coalesce(role,\"-\"), Connections=coalesce(conns,\"-\") | table itsi_service host Status Role \"CPU %\" \"Memory %\" Connections | rename itsi_service as CI host as Host",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_cm_lag_t": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics role=primary | eval lag_mb=round(repl_lag_bytes/1048576,2) | timechart span=1m max(lag_mb) as \"Lag MB\"",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_cm_conn_t": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_db sourcetype=postgres:metrics host IN (kpsg-nnv-40451,kpsg-nnv-40452) | timechart span=1m max(connections) by host",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_rb": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe host=cat8kv-berlin earliest=-5m | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,\"UP\",\"DOWN\") | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_rl": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe host=cat8kv-london earliest=-5m | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,\"UP\",\"DOWN\") | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_dir": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=webapp:probe earliest=-5m | stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,\"UP\",\"DOWN\") | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_dir_lat": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=webapp:probe reachable=1 | stats avg(latency_ms) as v | eval v=round(coalesce(v,0))",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_dir_db": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe host=db-berlin earliest=-5m | stats count as c latest(open) as o | eval v=if(c>0 AND o=1,\"UP\",\"DOWN\") | table v",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_net_t": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe host IN (cat8kv-berlin,cat8kv-london) | timechart span=1m min(open) by host",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_dir_t": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=berlin_web sourcetype=webapp:probe | timechart span=1m avg(latency_ms) as \"Latency ms\" min(reachable) as Reachable",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_dir_hosts": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_metrics OR index=london_metrics) sourcetype=linux:metrics host IN (webapp-berlin,db-berlin) earliest=-5m | stats latest(cpu_pct) as c latest(mem_used_pct) as m by host | eval \"CPU %\"=round(c,1), \"Memory %\"=round(m,1) | table host \"CPU %\" \"Memory %\" | rename host as Host",
+        "refresh": "30s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "-15m",
+          "latest": "now"
+        }
+      }
+    },
+    "ds_lens": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_hosts",
+        "query": "| eval \"Zabbix problems\"=if(zbx_open>0, mvjoin(zbx_problems,\"; \"), \"-\") | table host itsi_service splunk_status zabbix_status verdict \"Zabbix problems\" | rename host as Host itsi_service as CI splunk_status as Splunk zabbix_status as Zabbix verdict as Verdict | eval r=case(Verdict=\"Both see a problem\",0, Verdict=\"Only Splunk\",1, Verdict=\"Only Zabbix\",2, Verdict=\"No data\",3, true(),4) | sort r Host | fields - r"
+      }
+    },
+    "ds_lens_t": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452) | eval down=if(open=0,host,null()) | timechart span=5m dc(down) as \"Splunk: hosts down\" | appendcols [ search index=*_zabbix sourcetype=zabbix:event status=PROBLEM | timechart span=5m dc(host) as \"Zabbix: hosts with new problems\" ]",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_first": {
+      "type": "ds.search",
+      "options": {
+        "query": "(index=berlin_web OR index=london_web) sourcetype=port:probe open=0 host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452) | stats min(_time) as s by host | append [ search index=*_zabbix sourcetype=zabbix:event status=PROBLEM host IN (proxmox-berlin,cat8kv-berlin,cat8kv-london,webapp-berlin,db-berlin,kpsg-nnv-40165,kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404,kpsg-sdv-40453,kpsg-nnv-40451,kpsg-nnv-40452) | stats min(_time) as z by host ] | stats min(s) as s min(z) as z by host | eval lead=round(z-s), \"Detected first\"=case(isnull(z),\"Only Splunk\", isnull(s),\"Only Zabbix\", lead>0,\"Splunk\", lead<0,\"Zabbix\", true(),\"Same time\"), \"Splunk saw it\"=strftime(s,\"%F %T\"), \"Zabbix saw it\"=strftime(z,\"%F %T\"), \"Lead (s)\"=abs(lead) | table host \"Splunk saw it\" \"Zabbix saw it\" \"Detected first\" \"Lead (s)\" | rename host as Host",
+        "refresh": "60s",
+        "refreshType": "delay",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_first_sum": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "ds_first",
+        "query": "| stats count by \"Detected first\""
+      }
+    }
+  },
+  "visualizations": {
+    "ov_hdr": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "## Berlin Datacenter \u2014 Splunk lens\nSame hosts, same pages as the [Zabbix lens](http://198.18.3.70/zabbix.php?action=dashboard.list). Status here comes from Splunk's own probes, forwarders and API polls; the **Two lenses** tab compares both.",
+        "fontColor": "#c9d4e5",
+        "fontSize": "small"
+      }
+    },
+    "ov_up": {
+      "type": "splunk.singlevalue",
+      "title": "Hosts up",
+      "dataSources": {
+        "primary": "ds_hosts_up"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "underLabel": "reachable by Splunk probes / UF"
+      },
+      "context": {}
+    },
+    "ov_down": {
+      "type": "splunk.singlevalue",
+      "title": "Hosts down",
+      "dataSources": {
+        "primary": "ds_hosts_down"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 1
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 1
+          }
+        ]
+      }
+    },
+    "ov_zbx": {
+      "type": "splunk.singlevalue",
+      "title": "Open Zabbix problems",
+      "dataSources": {
+        "primary": "ds_zbx_open"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 1
+          },
+          {
+            "value": "#ffb547",
+            "from": 1,
+            "to": 3
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 3
+          }
+        ]
+      }
+    },
+    "ov_agree": {
+      "type": "splunk.singlevalue",
+      "title": "Lenses agree",
+      "dataSources": {
+        "primary": "ds_agree"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "%",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#ffb547",
+            "to": 80
+          },
+          {
+            "value": "#3ddc97",
+            "from": 80
+          }
+        ]
+      }
+    },
+    "ov_hosts": {
+      "type": "splunk.table",
+      "title": "Host status (Splunk)",
+      "dataSources": {
+        "primary": "ds_host_table"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "Status": {
+            "rowBackgroundColors": "> table | seriesByName(\"Status\") | matchValue(s0)"
+          },
+          "CPU %": {
+            "rowColors": "> table | seriesByName(\"CPU %\") | rangeValue(p0)"
+          },
+          "Memory %": {
+            "rowColors": "> table | seriesByName(\"Memory %\") | rangeValue(p1)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "s0": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ],
+        "p0": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ],
+        "p1": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ]
+      }
+    },
+    "ov_cpu": {
+      "type": "splunk.bar",
+      "title": "CPU utilization by host (UF)",
+      "dataSources": {
+        "primary": "ds_cpu_by_host"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "seriesColorsByField": {
+          "CPU %": "#4c9aff"
+        }
+      }
+    },
+    "ov_down_t": {
+      "type": "splunk.area",
+      "title": "Hosts down over time",
+      "dataSources": {
+        "primary": "ds_down_over_time"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "seriesColorsByField": {
+          "Hosts down (Splunk probes)": "#ff5d6c"
+        }
+      }
+    },
+    "ov_problems": {
+      "type": "splunk.table",
+      "title": "Open problems (Zabbix + Splunk probes)",
+      "dataSources": {
+        "primary": "ds_open_problems"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "Source": {
+            "rowBackgroundColors": "> table | seriesByName(\"Source\") | matchValue(s0)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "s0": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ]
+      }
+    },
+    "pve_api": {
+      "type": "splunk.singlevalue",
+      "title": "Proxmox API",
+      "dataSources": {
+        "primary": "ds_pve_api"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | matchValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "match": "UP",
+            "value": "#3ddc97"
+          },
+          {
+            "match": "DOWN",
+            "value": "#ff5d6c"
+          },
+          {
+            "value": "#5a6b85"
+          }
+        ]
+      }
+    },
+    "pve_cpu": {
+      "type": "splunk.singlevalue",
+      "title": "Node CPU",
+      "dataSources": {
+        "primary": "ds_pve_cpu"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "%",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 70
+          },
+          {
+            "value": "#ffb547",
+            "from": 70,
+            "to": 90
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 90
+          }
+        ]
+      }
+    },
+    "pve_mem": {
+      "type": "splunk.singlevalue",
+      "title": "Node memory",
+      "dataSources": {
+        "primary": "ds_pve_mem"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "%",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 70
+          },
+          {
+            "value": "#ffb547",
+            "from": 70,
+            "to": 90
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 90
+          }
+        ]
+      }
+    },
+    "pve_disk": {
+      "type": "splunk.singlevalue",
+      "title": "Root disk",
+      "dataSources": {
+        "primary": "ds_pve_disk"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "%",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 70
+          },
+          {
+            "value": "#ffb547",
+            "from": 70,
+            "to": 90
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 90
+          }
+        ]
+      }
+    },
+    "pve_up": {
+      "type": "splunk.singlevalue",
+      "title": "Uptime",
+      "dataSources": {
+        "primary": "ds_pve_up"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "days"
+      },
+      "context": {}
+    },
+    "pve_guests": {
+      "type": "splunk.singlevalue",
+      "title": "Guests running",
+      "dataSources": {
+        "primary": "ds_pve_guests"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent"
+      },
+      "context": {}
+    },
+    "pve_trend": {
+      "type": "splunk.line",
+      "title": "Node CPU / memory (Proxmox API)",
+      "dataSources": {
+        "primary": "ds_pve_trend"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "%",
+        "seriesColorsByField": {
+          "CPU %": "#4c9aff",
+          "Memory %": "#9b7bff"
+        },
+        "yAxisMax": 100,
+        "yAxisMin": 0
+      }
+    },
+    "pve_os": {
+      "type": "splunk.line",
+      "title": "Host OS \u2014 iowait / CPU (UF on the hypervisor)",
+      "dataSources": {
+        "primary": "ds_pve_os"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "%",
+        "seriesColorsByField": {
+          "iowait %": "#ffb547",
+          "CPU % (UF)": "#4cc9f0"
+        }
+      }
+    },
+    "pve_ct": {
+      "type": "splunk.table",
+      "title": "Containers + VMs",
+      "dataSources": {
+        "primary": "ds_pve_ct"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "Status": {
+            "rowBackgroundColors": "> table | seriesByName(\"Status\") | matchValue(s0)"
+          },
+          "CPU %": {
+            "rowColors": "> table | seriesByName(\"CPU %\") | rangeValue(p0)"
+          },
+          "Memory %": {
+            "rowColors": "> table | seriesByName(\"Memory %\") | rangeValue(p1)"
+          },
+          "Disk %": {
+            "rowColors": "> table | seriesByName(\"Disk %\") | rangeValue(p2)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "s0": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ],
+        "p0": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ],
+        "p1": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ],
+        "p2": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ]
+      }
+    },
+    "pve_ct_cpu": {
+      "type": "splunk.line",
+      "title": "Container CPU %",
+      "dataSources": {
+        "primary": "ds_pve_ct_cpu"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "%"
+      }
+    },
+    "pve_ct_mem": {
+      "type": "splunk.line",
+      "title": "Container memory %",
+      "dataSources": {
+        "primary": "ds_pve_ct_mem"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "%"
+      }
+    },
+    "cm_e2e": {
+      "type": "splunk.singlevalue",
+      "title": "End-to-end /healthz",
+      "dataSources": {
+        "primary": "ds_cm_e2e"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | matchValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "match": "UP",
+            "value": "#3ddc97"
+          },
+          {
+            "match": "DOWN",
+            "value": "#ff5d6c"
+          },
+          {
+            "value": "#5a6b85"
+          }
+        ]
+      }
+    },
+    "cm_lat": {
+      "type": "splunk.singlevalue",
+      "title": "Latency",
+      "dataSources": {
+        "primary": "ds_cm_lat"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "ms",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 500
+          },
+          {
+            "value": "#ffb547",
+            "from": 500,
+            "to": 1500
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 1500
+          }
+        ]
+      }
+    },
+    "cm_backends": {
+      "type": "splunk.singlevalue",
+      "title": "VIP backends up",
+      "dataSources": {
+        "primary": "ds_cm_backends"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent"
+      },
+      "context": {}
+    },
+    "cm_5xx": {
+      "type": "splunk.singlevalue",
+      "title": "5xx rate",
+      "dataSources": {
+        "primary": "ds_cm_5xx"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "%",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 5
+          },
+          {
+            "value": "#ffb547",
+            "from": 5,
+            "to": 20
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 20
+          }
+        ]
+      }
+    },
+    "cm_writes": {
+      "type": "splunk.singlevalue",
+      "title": "Failed case writes",
+      "dataSources": {
+        "primary": "ds_cm_writes"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "%",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 10
+          },
+          {
+            "value": "#ffb547",
+            "from": 10,
+            "to": 50
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 50
+          }
+        ]
+      }
+    },
+    "cm_lag": {
+      "type": "splunk.singlevalue",
+      "title": "Replication lag",
+      "dataSources": {
+        "primary": "ds_cm_lag"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "MB",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 16
+          },
+          {
+            "value": "#ffb547",
+            "from": 16,
+            "to": 64
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 64
+          }
+        ]
+      }
+    },
+    "cm_resp": {
+      "type": "splunk.column",
+      "title": "VIP responses per minute",
+      "dataSources": {
+        "primary": "ds_cm_resp"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "seriesColorsByField": {
+          "2xx-4xx": "#3ddc97",
+          "5xx": "#ff5d6c"
+        },
+        "stackMode": "stacked"
+      }
+    },
+    "cm_applat": {
+      "type": "splunk.line",
+      "title": "Latency by app server (ms)",
+      "dataSources": {
+        "primary": "ds_cm_applat"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "ms"
+      }
+    },
+    "cm_hosts": {
+      "type": "splunk.table",
+      "title": "Case Management hosts",
+      "dataSources": {
+        "primary": "ds_cm_hosts"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "Status": {
+            "rowBackgroundColors": "> table | seriesByName(\"Status\") | matchValue(s0)"
+          },
+          "Role": {
+            "rowBackgroundColors": "> table | seriesByName(\"Role\") | matchValue(s1)"
+          },
+          "CPU %": {
+            "rowColors": "> table | seriesByName(\"CPU %\") | rangeValue(p0)"
+          },
+          "Memory %": {
+            "rowColors": "> table | seriesByName(\"Memory %\") | rangeValue(p1)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "s0": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ],
+        "s1": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ],
+        "p0": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ],
+        "p1": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ]
+      }
+    },
+    "cm_lag_t": {
+      "type": "splunk.area",
+      "title": "Replication lag (MB)",
+      "dataSources": {
+        "primary": "ds_cm_lag_t"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "MB",
+        "seriesColorsByField": {
+          "Lag MB": "#ffb547"
+        }
+      }
+    },
+    "cm_conn_t": {
+      "type": "splunk.line",
+      "title": "PostgreSQL connections",
+      "dataSources": {
+        "primary": "ds_cm_conn_t"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide"
+      }
+    },
+    "net_rb": {
+      "type": "splunk.singlevalue",
+      "title": "Router Berlin",
+      "dataSources": {
+        "primary": "ds_rb"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | matchValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "match": "UP",
+            "value": "#3ddc97"
+          },
+          {
+            "match": "DOWN",
+            "value": "#ff5d6c"
+          },
+          {
+            "value": "#5a6b85"
+          }
+        ]
+      }
+    },
+    "net_rl": {
+      "type": "splunk.singlevalue",
+      "title": "Router London",
+      "dataSources": {
+        "primary": "ds_rl"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | matchValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "match": "UP",
+            "value": "#3ddc97"
+          },
+          {
+            "match": "DOWN",
+            "value": "#ff5d6c"
+          },
+          {
+            "value": "#5a6b85"
+          }
+        ]
+      }
+    },
+    "net_dir": {
+      "type": "splunk.singlevalue",
+      "title": "Directory App",
+      "dataSources": {
+        "primary": "ds_dir"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | matchValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "match": "UP",
+            "value": "#3ddc97"
+          },
+          {
+            "match": "DOWN",
+            "value": "#ff5d6c"
+          },
+          {
+            "value": "#5a6b85"
+          }
+        ]
+      }
+    },
+    "net_dir_lat": {
+      "type": "splunk.singlevalue",
+      "title": "Directory App latency",
+      "dataSources": {
+        "primary": "ds_dir_lat"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "unit": "ms",
+        "majorColor": "> majorValue | rangeValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "value": "#3ddc97",
+            "to": 500
+          },
+          {
+            "value": "#ffb547",
+            "from": 500,
+            "to": 1500
+          },
+          {
+            "value": "#ff5d6c",
+            "from": 1500
+          }
+        ]
+      }
+    },
+    "net_dir_db": {
+      "type": "splunk.singlevalue",
+      "title": "Directory DB",
+      "dataSources": {
+        "primary": "ds_dir_db"
+      },
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "backgroundColor": "transparent",
+        "majorColor": "> majorValue | matchValue(c)"
+      },
+      "context": {
+        "c": [
+          {
+            "match": "UP",
+            "value": "#3ddc97"
+          },
+          {
+            "match": "DOWN",
+            "value": "#ff5d6c"
+          },
+          {
+            "value": "#5a6b85"
+          }
+        ]
+      }
+    },
+    "net_t": {
+      "type": "splunk.line",
+      "title": "Router reachability (1 = up)",
+      "dataSources": {
+        "primary": "ds_net_t"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "yAxisMax": 1,
+        "yAxisMin": 0
+      }
+    },
+    "net_dir_t": {
+      "type": "splunk.line",
+      "title": "Directory App latency + reachability",
+      "dataSources": {
+        "primary": "ds_dir_t"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "seriesColorsByField": {
+          "Latency ms": "#4c9aff",
+          "Reachable": "#3ddc97"
+        }
+      }
+    },
+    "net_dir_hosts": {
+      "type": "splunk.table",
+      "title": "Directory App hosts",
+      "dataSources": {
+        "primary": "ds_dir_hosts"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "CPU %": {
+            "rowColors": "> table | seriesByName(\"CPU %\") | rangeValue(p0)"
+          },
+          "Memory %": {
+            "rowColors": "> table | seriesByName(\"Memory %\") | rangeValue(p1)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "p0": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ],
+        "p1": [
+          {
+            "to": 70,
+            "value": "#3ddc97"
+          },
+          {
+            "from": 70,
+            "to": 90,
+            "value": "#ffb547"
+          },
+          {
+            "from": 90,
+            "value": "#ff5d6c"
+          }
+        ]
+      }
+    },
+    "lens_hdr": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "## Two lenses, one datacenter\n**Splunk** measures from the outside and from the data (port/HTTP probes, forwarder metrics, logs, Proxmox API). **Zabbix** measures with agents, SNMP and templates and pushes every problem to Splunk via HEC. *Only Zabbix* usually means a threshold problem (CPU, memory, replication) on a host that is still reachable; *Only Splunk* means a probe fails while Zabbix has not (yet) raised a problem.",
+        "fontColor": "#c9d4e5",
+        "fontSize": "small"
+      }
+    },
+    "lens_table": {
+      "type": "splunk.table",
+      "title": "Per host: what each tool sees right now",
+      "dataSources": {
+        "primary": "ds_lens"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "Splunk": {
+            "rowBackgroundColors": "> table | seriesByName(\"Splunk\") | matchValue(s0)"
+          },
+          "Zabbix": {
+            "rowBackgroundColors": "> table | seriesByName(\"Zabbix\") | matchValue(s1)"
+          },
+          "Verdict": {
+            "rowBackgroundColors": "> table | seriesByName(\"Verdict\") | matchValue(s2)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "s0": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ],
+        "s1": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ],
+        "s2": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ]
+      }
+    },
+    "lens_t": {
+      "type": "splunk.line",
+      "title": "Problems over time \u2014 both tools",
+      "dataSources": {
+        "primary": "ds_lens_t"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide",
+        "seriesColorsByField": {
+          "Splunk: hosts down": "#4cc9f0",
+          "Zabbix: hosts with new problems": "#ffb547"
+        }
+      }
+    },
+    "lens_first": {
+      "type": "splunk.table",
+      "title": "Who detected it first (time range)",
+      "dataSources": {
+        "primary": "ds_first"
+      },
+      "options": {
+        "count": 20,
+        "columnFormat": {
+          "Detected first": {
+            "rowBackgroundColors": "> table | seriesByName(\"Detected first\") | matchValue(s0)"
+          }
+        },
+        "headerVisibility": "fixed"
+      },
+      "context": {
+        "s0": [
+          {
+            "match": "UP",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "Both OK",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "running",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "primary",
+            "value": "#1f7a4d"
+          },
+          {
+            "match": "standby",
+            "value": "#1d5f7a"
+          },
+          {
+            "match": "DOWN",
+            "value": "#a33a45"
+          },
+          {
+            "match": "PROBLEM",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Both see a problem",
+            "value": "#a33a45"
+          },
+          {
+            "match": "stopped",
+            "value": "#a33a45"
+          },
+          {
+            "match": "Only Splunk",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "Only Zabbix",
+            "value": "#9a6a14"
+          },
+          {
+            "match": "NO DATA",
+            "value": "#3d4657"
+          },
+          {
+            "match": "No data",
+            "value": "#3d4657"
+          },
+          {
+            "value": "transparent"
+          }
+        ]
+      }
+    },
+    "lens_first_sum": {
+      "type": "splunk.pie",
+      "title": "First detections",
+      "dataSources": {
+        "primary": "ds_first_sum"
+      },
+      "options": {
+        "legendDisplay": "bottom",
+        "xAxisTitleVisibility": "hide"
+      }
+    }
+  },
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-4h@m,now"
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          }
+        }
+      }
+    }
+  },
+  "layout": {
+    "globalInputs": [
+      "input_time"
+    ],
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_0",
+          "label": "Overview"
+        },
+        {
+          "layoutId": "layout_1",
+          "label": "Proxmox"
+        },
+        {
+          "layoutId": "layout_2",
+          "label": "Case Management"
+        },
+        {
+          "layoutId": "layout_3",
+          "label": "Network & Directory App"
+        },
+        {
+          "layoutId": "layout_4",
+          "label": "Two lenses"
+        }
+      ]
+    },
+    "layoutDefinitions": {
+      "layout_0": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 1200,
+          "backgroundColor": "#0b0e13"
+        },
+        "structure": [
+          {
+            "item": "ov_hdr",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 90
+            }
+          },
+          {
+            "item": "ov_up",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 90,
+              "w": 360,
+              "h": 130
+            }
+          },
+          {
+            "item": "ov_down",
+            "type": "block",
+            "position": {
+              "x": 360,
+              "y": 90,
+              "w": 360,
+              "h": 130
+            }
+          },
+          {
+            "item": "ov_zbx",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 90,
+              "w": 360,
+              "h": 130
+            }
+          },
+          {
+            "item": "ov_agree",
+            "type": "block",
+            "position": {
+              "x": 1080,
+              "y": 90,
+              "w": 360,
+              "h": 130
+            }
+          },
+          {
+            "item": "ov_hosts",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 220,
+              "w": 864,
+              "h": 420
+            }
+          },
+          {
+            "item": "ov_cpu",
+            "type": "block",
+            "position": {
+              "x": 864,
+              "y": 220,
+              "w": 576,
+              "h": 420
+            }
+          },
+          {
+            "item": "ov_down_t",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 640,
+              "w": 1440,
+              "h": 220
+            }
+          },
+          {
+            "item": "ov_problems",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 860,
+              "w": 1440,
+              "h": 320
+            }
+          }
+        ]
+      },
+      "layout_1": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 1090,
+          "backgroundColor": "#0b0e13"
+        },
+        "structure": [
+          {
+            "item": "pve_api",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "pve_cpu",
+            "type": "block",
+            "position": {
+              "x": 240,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "pve_mem",
+            "type": "block",
+            "position": {
+              "x": 480,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "pve_disk",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "pve_up",
+            "type": "block",
+            "position": {
+              "x": 960,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "pve_guests",
+            "type": "block",
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "pve_trend",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 130,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "pve_os",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 130,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "pve_ct",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 390,
+              "w": 1440,
+              "h": 400
+            }
+          },
+          {
+            "item": "pve_ct_cpu",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 790,
+              "w": 720,
+              "h": 280
+            }
+          },
+          {
+            "item": "pve_ct_mem",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 790,
+              "w": 720,
+              "h": 280
+            }
+          }
+        ]
+      },
+      "layout_2": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 1010,
+          "backgroundColor": "#0b0e13"
+        },
+        "structure": [
+          {
+            "item": "cm_e2e",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "cm_lat",
+            "type": "block",
+            "position": {
+              "x": 240,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "cm_backends",
+            "type": "block",
+            "position": {
+              "x": 480,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "cm_5xx",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "cm_writes",
+            "type": "block",
+            "position": {
+              "x": 960,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "cm_lag",
+            "type": "block",
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "w": 240,
+              "h": 130
+            }
+          },
+          {
+            "item": "cm_resp",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 130,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "cm_applat",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 130,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "cm_hosts",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 390,
+              "w": 1440,
+              "h": 340
+            }
+          },
+          {
+            "item": "cm_lag_t",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 730,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "cm_conn_t",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 730,
+              "w": 720,
+              "h": 260
+            }
+          }
+        ]
+      },
+      "layout_3": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 630,
+          "backgroundColor": "#0b0e13"
+        },
+        "structure": [
+          {
+            "item": "net_rb",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 288,
+              "h": 130
+            }
+          },
+          {
+            "item": "net_rl",
+            "type": "block",
+            "position": {
+              "x": 288,
+              "y": 0,
+              "w": 288,
+              "h": 130
+            }
+          },
+          {
+            "item": "net_dir",
+            "type": "block",
+            "position": {
+              "x": 576,
+              "y": 0,
+              "w": 288,
+              "h": 130
+            }
+          },
+          {
+            "item": "net_dir_lat",
+            "type": "block",
+            "position": {
+              "x": 864,
+              "y": 0,
+              "w": 288,
+              "h": 130
+            }
+          },
+          {
+            "item": "net_dir_db",
+            "type": "block",
+            "position": {
+              "x": 1152,
+              "y": 0,
+              "w": 288,
+              "h": 130
+            }
+          },
+          {
+            "item": "net_t",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 130,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "net_dir_t",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 130,
+              "w": 720,
+              "h": 260
+            }
+          },
+          {
+            "item": "net_dir_hosts",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 390,
+              "w": 1440,
+              "h": 220
+            }
+          }
+        ]
+      },
+      "layout_4": {
+        "type": "absolute",
+        "options": {
+          "width": 1440,
+          "height": 1110,
+          "backgroundColor": "#0b0e13"
+        },
+        "structure": [
+          {
+            "item": "lens_hdr",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 110
+            }
+          },
+          {
+            "item": "lens_table",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 110,
+              "w": 1440,
+              "h": 420
+            }
+          },
+          {
+            "item": "lens_t",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 530,
+              "w": 1440,
+              "h": 260
+            }
+          },
+          {
+            "item": "lens_first",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 790,
+              "w": 1080,
+              "h": 300
+            }
+          },
+          {
+            "item": "lens_first_sum",
+            "type": "block",
+            "position": {
+              "x": 1080,
+              "y": 790,
+              "w": 360,
+              "h": 300
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[
+{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}
+]]></meta>
+</dashboard>

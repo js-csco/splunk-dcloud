@@ -614,6 +614,28 @@ index=*_zabbix sourcetype=zabbix:event
 
 Zabbix problems also become ITSI notables and join the ITSI Episodes — next section.
 
+### Two lenses: the same datacenter in Zabbix and in Splunk
+
+Two dashboards cover the same hosts, in the same page order. Each one uses only its own
+tool's data:
+
+| Page | Zabbix — *Dashboards → Berlin Datacenter - Zabbix lens* | Splunk — *Infrastructure Monitoring → Berlin Datacenter - Splunk lens* |
+|---|---|---|
+| Overview | host availability, problems by severity, ICMP honeycomb, CPU honeycomb, open problems | hosts up/down, open Zabbix problems, % of hosts where both tools agree, host status, CPU by host, open problems from both tools |
+| Proxmox | API + node status, node CPU/iowait/memory, per-container CPU and memory (Proxmox VE by HTTP) | API status, node CPU/memory/disk/uptime, guests running, container table (Proxmox API poll), hypervisor iowait (UF) |
+| Case Management | web checks, VIP active backends, 2xx vs 5xx, host table, replication lag, DB connections, listener | end-to-end `/healthz`, latency, VIP backends, 5xx, failed writes, replication lag, latency per app server, hosts with DB role |
+| Network & Directory App | router SNMP + ping, router CPU and traffic, Directory App web checks + hosts | router reachability, Directory App health + latency, Directory App hosts |
+| **Two lenses** (Splunk only) | — | per host: Splunk status vs Zabbix status and a verdict (*Both OK*, *Both see a problem*, *Only Splunk*, *Only Zabbix*), problems over time from both tools, **which tool detected each outage first** and by how many seconds |
+
+`configure_zabbix.py` builds the Zabbix dashboard (`zabbix/dashboard.py`). It uses only host
+and item name patterns, so it works before low-level discovery has run. Regenerate the
+Splunk view with `python3 scripts/build_lens_dashboard.py`.
+
+Demo: run `demo-chaos.sh casemgmt-break-app 2` and open both dashboards side by side. The
+Splunk probe marks the node DOWN within a minute; Zabbix raises *Unavailable by ICMP ping*
+and the failing web check. The **Two lenses** tab shows *Both see a problem* and which tool
+was first. A threshold problem, such as high CPU on a DB node, shows as *Only Zabbix*.
+
 ## Service Operations (correlation, routing, maintenance, status page)
 
 The answer to "alarms are shown but nobody gets alerted": the **Service Operations** app

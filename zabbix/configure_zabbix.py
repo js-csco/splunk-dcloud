@@ -23,6 +23,8 @@ import sys
 import time
 from urllib import request, error
 
+from dashboard import ensure_dashboard
+
 API = os.environ.get("ZBX_API", "http://127.0.0.1/api_jsonrpc.php")
 ADMIN_PW = os.environ.get("ZBX_ADMIN_PW", "C1sco12345")
 ZBX_URL = os.environ.get("ZBX_URL", "http://198.18.3.70")
@@ -263,6 +265,14 @@ def main():
     if skipped:
         print("Skipped (container not created): %s" % " ".join(skipped))
     ensure_splunk_forwarding(z)
+
+    gids = {k: groups.get(name) or ensure_group(z, name)
+            for k, name in (("net", G_NET), ("dc", G_DC), ("dir", G_DIR), ("cm", G_CASEMGMT))}
+    pve = z.call("host.get", {"filter": {"host": ["proxmox-berlin"]}, "output": ["hostid"]})
+    try:
+        ensure_dashboard(z, gids, pve[0]["hostid"] if pve else None)
+    except ZabbixError as exc:
+        print("WARN: dashboard not created (%s)" % str(exc)[:300])
     print("Zabbix configured: %d hosts." % done)
 
 
