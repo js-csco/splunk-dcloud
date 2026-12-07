@@ -665,7 +665,7 @@
     "ds_cpu_ub_b": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_metrics sourcetype=linux:metrics host=ubuntu-berlin | stats latest(cpu_pct) as raw | eval v=coalesce(raw,0), status=round(v).\"%\" | table status v",
+        "query": "index=berlin_metrics sourcetype=linux:metrics host=ubuntu-berlin | stats count as n latest(cpu_pct) as raw | eval v=coalesce(raw,0), status=round(v).\"%\" | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -676,7 +676,7 @@
     "ds_cpu_ub_l": {
       "type": "ds.search",
       "options": {
-        "query": "index=london_metrics sourcetype=linux:metrics host=ubuntu-london | stats latest(cpu_pct) as raw | eval v=coalesce(raw,0), status=round(v).\"%\" | table status v",
+        "query": "index=london_metrics sourcetype=linux:metrics host=ubuntu-london | stats count as n latest(cpu_pct) as raw | eval v=coalesce(raw,0), status=round(v).\"%\" | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -1107,7 +1107,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
@@ -1136,7 +1136,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1165,7 +1165,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1194,7 +1194,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1223,7 +1223,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1252,7 +1252,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1281,7 +1281,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1310,7 +1310,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1339,7 +1339,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 20,
         "sparklineDisplay": "off",
@@ -1368,7 +1368,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 20,
         "sparklineDisplay": "off",
@@ -1397,7 +1397,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1426,7 +1426,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
@@ -1455,7 +1455,7 @@
       "type": "splunk.singlevalue",
       "options": {
         "majorValue": "> primary | seriesByName('status')",
-        "backgroundColor": "> primary | seriesByName('v') | rangeValue(bg)",
+        "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(bg)",
         "majorColor": "#ffffff",
         "majorFontSize": 22,
         "sparklineDisplay": "off",

@@ -115,7 +115,7 @@ def _hb_flag(f, idx, host):
 
 
 def _cpu(idx, host):
-    return ("index=%s sourcetype=linux:metrics host=%s | stats latest(cpu_pct) as raw "
+    return ("index=%s sourcetype=linux:metrics host=%s | stats count as n latest(cpu_pct) as raw "
             "| eval v=coalesce(raw,0), status=round(v).\"%%\" | table status v" % (idx, host))
 
 
@@ -166,7 +166,7 @@ def data_sources():
 # ---------------------------------------------------------------------------
 def sv(under, ds_id, ctx_vals, series="status", font=40, ctx="bg", unit=None):
     o = {"majorValue": "> primary | seriesByName('%s')" % series,
-         "backgroundColor": "> primary | seriesByName('v') | rangeValue(%s)" % ctx,
+         "backgroundColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(%s)" % ctx,
          "majorColor": "#ffffff", "majorFontSize": font, "sparklineDisplay": "off",
          "numberPrecision": 0, "underLabel": under, "unitPosition": "after"}
     if unit:
@@ -467,6 +467,7 @@ MY_DBS = [("kpsg-nnv-40451", "Postgre-PGSSQL-40451-PRD", "198.18.3.66"),
 # status text colors for the myABI table (status is colored text / borders on dark cards)
 S_GREEN, S_AMBER, S_RED, S_TEAL = "#3ddc97", "#ffb547", "#ff5d6c", "#4cc9f0"
 M_BG, M_CARD, M_ZONE, M_EDGE, M_LINK = "#060a13", "#0e1626", "#0b1220", "#1c2840", "#2c3d5c"
+M_SUB = "#7f93b2"
 NEUTRAL_C = [{"from": -1e12, "value": "#9db8ff"}]
 # 0 = all down (red), partial = degraded (amber), 100 = all up (green)
 HA_C = [{"to": 1, "value": S_RED}, {"from": 1, "to": 100, "value": S_AMBER}, {"from": 100, "value": S_GREEN}]
@@ -490,7 +491,7 @@ def myabi_data_sources():
         "| stats count as c latest(reachable) as r | eval v=if(c>0 AND r=1,100,0), "
         "status=if(v>=50,\"UP\",\"DOWN\") | table status v", "myABI end-to-end")
     ds["ds_m_lat"] = _ds(
-        "index=berlin_web sourcetype=myabi:probe reachable=1 | stats avg(latency_ms) as raw "
+        "index=berlin_web sourcetype=myabi:probe reachable=1 | stats count as n avg(latency_ms) as raw "
         "| eval v=round(coalesce(raw,0)), status=v | table status v", "End-to-end latency")
     ds["ds_m_req"] = _ds(
         "index=berlin_web sourcetype=haproxy:http host=%s | stats count as v | eval status=v | table status v"
@@ -503,7 +504,7 @@ def myabi_data_sources():
         "count(eval(ok!=\"true\")) as f | eval v=if(n>0, round(100*f/n,1), 0), status=v | table status v",
         "Case writes failing")
     ds["ds_m_lag"] = _ds(
-        "index=berlin_db sourcetype=postgres:metrics role=primary | stats latest(repl_lag_bytes) as b "
+        "index=berlin_db sourcetype=postgres:metrics role=primary | stats count as n latest(repl_lag_bytes) as b "
         "| eval v=round(coalesce(b,0)/1048576,2), status=v | table status v", "Replication lag")
 
     vh = MY_VIP[0]
@@ -525,7 +526,7 @@ def myabi_data_sources():
     hosts = ",".join(h for h, _, _ in MY_APPS)
     ds["ds_m_pool"] = _ds(
         "index=berlin_web sourcetype=port:probe host IN (%s) | stats latest(open) as o by host "
-        "| stats sum(o) as n | fillnull value=0 n | eval v=round(100*n/%d), "
+        "| stats count as k sum(o) as n | fillnull value=0 n | eval v=round(100*n/%d), "
         "status=n.\"/%d NODES UP\" | table status v" % (hosts, len(MY_APPS), len(MY_APPS)),
         "App Server Pool")
 
@@ -541,26 +542,28 @@ def myabi_data_sources():
     for i, (h, _, _) in enumerate(MY_DBS):
         ds["ds_m_db%d" % i] = _ds(
             _probe_stats(h) +
-            " | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=%s earliest=-90s "
+            " | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=%s earliest=-2m "
             "| stats latest(role) as r ]"
-            " | eval r=if(c>0 AND o=1, coalesce(r,\"unknown\"), \"down\"), "
-            "v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"unknown\",50, true(),0), "
+            " | eval r=if(c>0 AND o=1, coalesce(r,\"no_data\"), \"down\"), "
+            "v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"no_data\",50, true(),0), "
             "status=upper(replace(r,\"_\",\" \")) | table status v" % h, h)
         ds["ds_m_db%d_conn" % i] = _ds(
-            "index=berlin_db sourcetype=postgres:metrics host=%s earliest=-3m | stats latest(connections) as v "
+            "index=berlin_db sourcetype=postgres:metrics host=%s earliest=-2m | stats count as n latest(connections) as v "
             "| eval v=coalesce(v,0), status=v | table status v" % h, "%s connections" % h)
     dbh = ",".join(h for h, _, _ in MY_DBS)
     ds["ds_m_cluster"] = _ds(
-        "index=berlin_db sourcetype=postgres:metrics host IN (%s) earliest=-90s | stats latest(role) as r by host "
+        "index=berlin_db sourcetype=postgres:metrics host IN (%s) earliest=-2m | stats latest(role) as r by host "
         "| stats count(eval(r=\"primary\")) as p count(eval(r=\"standby\")) as s "
         "| fillnull value=0 p s | eval v=case(p=0, 0, s=0, 50, true(), 100), "
-        "status=case(p=0, \"NO PRIMARY\", s=0, \"PRIMARY · no standby\", true(), \"PRIMARY + STANDBY\") "
+        "status=case(p=0, \"NO PRIMARY\", s=0, \"NO STANDBY\", true(), \"PRIMARY + STANDBY\") "
         "| table status v" % dbh, "PostgreSQL Cluster")
     ds["ds_m_proxmox"] = _ds(_reach_host("berlin_web", "proxmox-berlin"), "Proxmox Hypervisor")
     return ds
 
 
-_DYN = "> primary | seriesByName('v') | rangeValue(c)"
+# Colors must reduce the column to one value (lastPoint) before rangeValue,
+# otherwise Dashboard Studio falls back to the default color.
+_DYN = "> primary | seriesByName('v') | lastPoint() | rangeValue(c)"
 
 
 def dyn_rect(dsid, ctx, fill=None, stroke=None, sw=0, opacity=1.0, rounding=0):
@@ -579,39 +582,45 @@ def text(t, color=DIM, size="small"):
     return {"type": "splunk.markdown", "options": {"markdown": t, "fontColor": color, "fontSize": size}}
 
 
-def sv_text(under, dsid, ctx, font, unit=None):
-    """Single value with no fill: the status drives the text color, not the tile."""
-    o = {"majorValue": "> primary | seriesByName('status')",
+def sv_text(dsid, ctx, font, unit=None):
+    """Value only, no fill, no title or under-label (they collide in small cards):
+    the status drives the text color; card() draws the labels as markdown."""
+    o = {"majorValue": "> primary | seriesByName('status') | lastPoint()",
          "majorColor": _DYN, "backgroundColor": "transparent",
-         "majorFontSize": font, "sparklineDisplay": "off", "numberPrecision": 0,
-         "underLabel": under, "underLabelFontSize": 13, "unitPosition": "after"}
+         "majorFontSize": font, "sparklineDisplay": "off", "trendDisplay": "off",
+         "numberPrecision": 0, "unitPosition": "after"}
     if unit:
         o["unit"] = unit
     return {"type": "splunk.singlevalue", "options": o,
-            "context": {"c": ctx}, "dataSources": {"primary": dsid}, "title": under}
+            "context": {"c": ctx}, "dataSources": {"primary": dsid}}
 
 
-def card(viz, st, cid, box, dsid, ctx, kicker, under, font, unit=None, side=None):
-    """Glass card: soft status glow, status-colored border + accent bar, a small
-    kicker line and the live value. side=(label, dsid, ctx) adds a right column."""
+def card(viz, st, cid, box, dsid, ctx, kicker, sub, font, unit=None, side=None):
+    """Glass card: soft status glow, status-colored border + accent bar, a kicker
+    line, a static sub-line and the live value below them.
+    side=(label, dsid, ctx) adds a right-hand column with its own value."""
     x, y, w, h = box
-    viz[cid + "_glow"] = dyn_rect(dsid, ctx, fill="dyn", opacity=0.10, rounding=24)
+    viz[cid + "_glow"] = dyn_rect(dsid, ctx, fill="dyn", opacity=0.12, rounding=24)
     st.append(pos(cid + "_glow", x - 8, y - 8, w + 16, h + 16))
     viz[cid + "_base"] = dyn_rect(dsid, ctx, fill=M_CARD, stroke="dyn", sw=2, rounding=16)
     st.append(pos(cid + "_base", x, y, w, h))
     viz[cid + "_bar"] = dyn_rect(dsid, ctx, fill="dyn", rounding=2)
-    st.append(pos(cid + "_bar", x + 10, y + 18, 4, h - 36))
-    viz[cid + "_k"] = text(kicker)
-    st.append(pos(cid + "_k", x + 26, y + 10, w - 40, 26))
-    main_w = w - 36 if not side else w - 150
-    viz[cid] = sv_text(under, dsid, ctx, font, unit=unit)
-    st.append(pos(cid, x + 22, y + 34, main_w, h - 40))
+    st.append(pos(cid + "_bar", x + 10, y + 16, 4, h - 32))
+    main_w = w - 40 if not side else w - 156
+    viz[cid + "_k"] = text(kicker, INK, "small")
+    st.append(pos(cid + "_k", x + 24, y + 8, main_w, 24))
+    viz[cid + "_s"] = text(sub, M_SUB, "extraSmall")
+    st.append(pos(cid + "_s", x + 24, y + 30, main_w, 22))
+    viz[cid] = sv_text(dsid, ctx, font, unit=unit)
+    st.append(pos(cid, x + 20, y + 52, main_w, h - 58))
     if side:
         slabel, sds, sctx = side
         viz[cid + "_div"] = rect(M_EDGE, 1.0)
-        st.append(pos(cid + "_div", x + w - 124, y + 22, 1, h - 44))
-        viz[cid + "_side"] = sv_text(slabel, sds, sctx, 26)
-        st.append(pos(cid + "_side", x + w - 118, y + 34, 106, h - 40))
+        st.append(pos(cid + "_div", x + w - 126, y + 16, 1, h - 32))
+        viz[cid + "_sl"] = text(slabel, M_SUB, "extraSmall")
+        st.append(pos(cid + "_sl", x + w - 114, y + 8, 104, 22))
+        viz[cid + "_side"] = sv_text(sds, sctx, 26)
+        st.append(pos(cid + "_side", x + w - 120, y + 34, 108, h - 40))
 
 
 def _hconnect(viz, st, cid, p, c, midx, color=M_LINK):
@@ -664,11 +673,11 @@ def build_myabi():
                         DIM, "default")
     st.append(pos("hdr_s", 64, 118, 1200, 30))
     viz["mark"] = mark_img(MARK_URL)
-    st.append(pos("mark", 1500, 50, 360, 50))
+    st.append(pos("mark", 1500, 40, 360, 80))
 
     # KPI strip
     card(viz, st, "m_e2e", (64, 172, 400, 124), "ds_m_e2e", UP_C, "END-TO-END  ·  /healthz via VIP",
-         "VIP → app → listener → writable primary", 48)
+         "VIP → app → listener → writable primary", 44)
     strip = [("LATENCY", "ds_m_lat", LAT_C, "ms", "avg end-to-end"),
              ("REQUESTS", "ds_m_req", NEUTRAL_C, None, "through the VIP"),
              ("5XX RATE", "ds_m_err", ERR_C, "%", "VIP responses"),
@@ -683,15 +692,15 @@ def build_myabi():
     st.append(pos("zone_pool", 500, 340, 440, 600))
     viz["zone_pool_k"] = text("APPLIKATIONS-SERVER", DIM)
     st.append(pos("zone_pool_k", 522, 352, 200, 26))
-    viz["viz_m_pool"] = sv_text("", "ds_m_pool", HA_C, 20)
+    viz["viz_m_pool"] = sv_text("ds_m_pool", HA_C, 20)
     st.append(pos("viz_m_pool", 740, 346, 190, 50))
 
     viz["zone_cluster"] = dyn_rect("ds_m_cluster", HA_C, fill=M_ZONE, stroke="dyn", sw=1, opacity=0.85, rounding=22)
     st.append(pos("zone_cluster", 1440, 340, 416, 600))
     viz["zone_cluster_k"] = text("POSTGRESQL DATENBANK", DIM)
     st.append(pos("zone_cluster_k", 1462, 352, 200, 26))
-    viz["viz_m_cluster"] = sv_text("", "ds_m_cluster", HA_C, 16)
-    st.append(pos("viz_m_cluster", 1656, 346, 190, 50))
+    viz["viz_m_cluster"] = sv_text("ds_m_cluster", HA_C, 16)
+    st.append(pos("viz_m_cluster", 1660, 346, 186, 50))
 
     vip_box = (64, 560, 330, 150)
     lst_box = (1030, 560, 330, 150)

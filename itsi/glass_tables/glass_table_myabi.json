@@ -594,9 +594,9 @@
             "type": "block",
             "position": {
               "x": 1500,
-              "y": 50,
+              "y": 40,
               "w": 360,
-              "h": 50
+              "h": 80
             }
           },
           {
@@ -624,29 +624,39 @@
             "type": "block",
             "position": {
               "x": 74,
-              "y": 190,
+              "y": 188,
               "w": 4,
-              "h": 88
+              "h": 92
             }
           },
           {
             "item": "m_e2e_k",
             "type": "block",
             "position": {
-              "x": 90,
-              "y": 182,
+              "x": 88,
+              "y": 180,
               "w": 360,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_e2e_s",
+            "type": "block",
+            "position": {
+              "x": 88,
+              "y": 202,
+              "w": 360,
+              "h": 22
             }
           },
           {
             "item": "m_e2e",
             "type": "block",
             "position": {
-              "x": 86,
-              "y": 206,
-              "w": 364,
-              "h": 84
+              "x": 84,
+              "y": 224,
+              "w": 360,
+              "h": 66
             }
           },
           {
@@ -674,29 +684,39 @@
             "type": "block",
             "position": {
               "x": 502,
-              "y": 190,
+              "y": 188,
               "w": 4,
-              "h": 88
+              "h": 92
             }
           },
           {
             "item": "m_kpi0_k",
             "type": "block",
             "position": {
-              "x": 518,
-              "y": 182,
+              "x": 516,
+              "y": 180,
               "w": 216,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_kpi0_s",
+            "type": "block",
+            "position": {
+              "x": 516,
+              "y": 202,
+              "w": 216,
+              "h": 22
             }
           },
           {
             "item": "m_kpi0",
             "type": "block",
             "position": {
-              "x": 514,
-              "y": 206,
-              "w": 220,
-              "h": 84
+              "x": 512,
+              "y": 224,
+              "w": 216,
+              "h": 66
             }
           },
           {
@@ -724,29 +744,39 @@
             "type": "block",
             "position": {
               "x": 776,
-              "y": 190,
+              "y": 188,
               "w": 4,
-              "h": 88
+              "h": 92
             }
           },
           {
             "item": "m_kpi1_k",
             "type": "block",
             "position": {
-              "x": 792,
-              "y": 182,
+              "x": 790,
+              "y": 180,
               "w": 216,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_kpi1_s",
+            "type": "block",
+            "position": {
+              "x": 790,
+              "y": 202,
+              "w": 216,
+              "h": 22
             }
           },
           {
             "item": "m_kpi1",
             "type": "block",
             "position": {
-              "x": 788,
-              "y": 206,
-              "w": 220,
-              "h": 84
+              "x": 786,
+              "y": 224,
+              "w": 216,
+              "h": 66
             }
           },
           {
@@ -774,29 +804,39 @@
             "type": "block",
             "position": {
               "x": 1050,
-              "y": 190,
+              "y": 188,
               "w": 4,
-              "h": 88
+              "h": 92
             }
           },
           {
             "item": "m_kpi2_k",
             "type": "block",
             "position": {
-              "x": 1066,
-              "y": 182,
+              "x": 1064,
+              "y": 180,
               "w": 216,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_kpi2_s",
+            "type": "block",
+            "position": {
+              "x": 1064,
+              "y": 202,
+              "w": 216,
+              "h": 22
             }
           },
           {
             "item": "m_kpi2",
             "type": "block",
             "position": {
-              "x": 1062,
-              "y": 206,
-              "w": 220,
-              "h": 84
+              "x": 1060,
+              "y": 224,
+              "w": 216,
+              "h": 66
             }
           },
           {
@@ -824,29 +864,39 @@
             "type": "block",
             "position": {
               "x": 1324,
-              "y": 190,
+              "y": 188,
               "w": 4,
-              "h": 88
+              "h": 92
             }
           },
           {
             "item": "m_kpi3_k",
             "type": "block",
             "position": {
-              "x": 1340,
-              "y": 182,
+              "x": 1338,
+              "y": 180,
               "w": 216,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_kpi3_s",
+            "type": "block",
+            "position": {
+              "x": 1338,
+              "y": 202,
+              "w": 216,
+              "h": 22
             }
           },
           {
             "item": "m_kpi3",
             "type": "block",
             "position": {
-              "x": 1336,
-              "y": 206,
-              "w": 220,
-              "h": 84
+              "x": 1334,
+              "y": 224,
+              "w": 216,
+              "h": 66
             }
           },
           {
@@ -874,29 +924,39 @@
             "type": "block",
             "position": {
               "x": 1598,
-              "y": 190,
+              "y": 188,
               "w": 4,
-              "h": 88
+              "h": 92
             }
           },
           {
             "item": "m_kpi4_k",
             "type": "block",
             "position": {
-              "x": 1614,
-              "y": 182,
+              "x": 1612,
+              "y": 180,
               "w": 216,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_kpi4_s",
+            "type": "block",
+            "position": {
+              "x": 1612,
+              "y": 202,
+              "w": 216,
+              "h": 22
             }
           },
           {
             "item": "m_kpi4",
             "type": "block",
             "position": {
-              "x": 1610,
-              "y": 206,
-              "w": 220,
-              "h": 84
+              "x": 1608,
+              "y": 224,
+              "w": 216,
+              "h": 66
             }
           },
           {
@@ -953,9 +1013,9 @@
             "item": "viz_m_cluster",
             "type": "block",
             "position": {
-              "x": 1656,
+              "x": 1660,
               "y": 346,
-              "w": 190,
+              "w": 186,
               "h": 50
             }
           },
@@ -1304,29 +1364,39 @@
             "type": "block",
             "position": {
               "x": 74,
-              "y": 578,
+              "y": 576,
               "w": 4,
-              "h": 114
+              "h": 118
             }
           },
           {
             "item": "m_vip_k",
             "type": "block",
             "position": {
-              "x": 90,
-              "y": 570,
+              "x": 88,
+              "y": 568,
               "w": 290,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_vip_s",
+            "type": "block",
+            "position": {
+              "x": 88,
+              "y": 590,
+              "w": 290,
+              "h": 22
             }
           },
           {
             "item": "m_vip",
             "type": "block",
             "position": {
-              "x": 86,
-              "y": 594,
-              "w": 294,
-              "h": 110
+              "x": 84,
+              "y": 612,
+              "w": 290,
+              "h": 92
             }
           },
           {
@@ -1354,48 +1424,68 @@
             "type": "block",
             "position": {
               "x": 530,
-              "y": 428,
+              "y": 426,
               "w": 4,
-              "h": 74
+              "h": 78
             }
           },
           {
             "item": "m_app0_k",
             "type": "block",
             "position": {
-              "x": 546,
-              "y": 420,
-              "w": 360,
-              "h": 26
+              "x": 544,
+              "y": 418,
+              "w": 244,
+              "h": 24
+            }
+          },
+          {
+            "item": "m_app0_s",
+            "type": "block",
+            "position": {
+              "x": 544,
+              "y": 440,
+              "w": 244,
+              "h": 22
             }
           },
           {
             "item": "m_app0",
             "type": "block",
             "position": {
-              "x": 542,
-              "y": 444,
-              "w": 250,
-              "h": 70
+              "x": 540,
+              "y": 462,
+              "w": 244,
+              "h": 52
             }
           },
           {
             "item": "m_app0_div",
             "type": "block",
             "position": {
-              "x": 796,
-              "y": 432,
+              "x": 794,
+              "y": 426,
               "w": 1,
-              "h": 66
+              "h": 78
+            }
+          },
+          {
+            "item": "m_app0_sl",
+            "type": "block",
+            "position": {
+              "x": 806,
+              "y": 418,
+              "w": 104,
+              "h": 22
             }
           },
           {
             "item": "m_app0_side",
             "type": "block",
             "position": {
-              "x": 802,
+              "x": 800,
               "y": 444,
-              "w": 106,
+              "w": 108,
               "h": 70
             }
           },
@@ -1424,48 +1514,68 @@
             "type": "block",
             "position": {
               "x": 530,
-              "y": 556,
+              "y": 554,
               "w": 4,
-              "h": 74
+              "h": 78
             }
           },
           {
             "item": "m_app1_k",
             "type": "block",
             "position": {
-              "x": 546,
-              "y": 548,
-              "w": 360,
-              "h": 26
+              "x": 544,
+              "y": 546,
+              "w": 244,
+              "h": 24
+            }
+          },
+          {
+            "item": "m_app1_s",
+            "type": "block",
+            "position": {
+              "x": 544,
+              "y": 568,
+              "w": 244,
+              "h": 22
             }
           },
           {
             "item": "m_app1",
             "type": "block",
             "position": {
-              "x": 542,
-              "y": 572,
-              "w": 250,
-              "h": 70
+              "x": 540,
+              "y": 590,
+              "w": 244,
+              "h": 52
             }
           },
           {
             "item": "m_app1_div",
             "type": "block",
             "position": {
-              "x": 796,
-              "y": 560,
+              "x": 794,
+              "y": 554,
               "w": 1,
-              "h": 66
+              "h": 78
+            }
+          },
+          {
+            "item": "m_app1_sl",
+            "type": "block",
+            "position": {
+              "x": 806,
+              "y": 546,
+              "w": 104,
+              "h": 22
             }
           },
           {
             "item": "m_app1_side",
             "type": "block",
             "position": {
-              "x": 802,
+              "x": 800,
               "y": 572,
-              "w": 106,
+              "w": 108,
               "h": 70
             }
           },
@@ -1494,48 +1604,68 @@
             "type": "block",
             "position": {
               "x": 530,
-              "y": 684,
+              "y": 682,
               "w": 4,
-              "h": 74
+              "h": 78
             }
           },
           {
             "item": "m_app2_k",
             "type": "block",
             "position": {
-              "x": 546,
-              "y": 676,
-              "w": 360,
-              "h": 26
+              "x": 544,
+              "y": 674,
+              "w": 244,
+              "h": 24
+            }
+          },
+          {
+            "item": "m_app2_s",
+            "type": "block",
+            "position": {
+              "x": 544,
+              "y": 696,
+              "w": 244,
+              "h": 22
             }
           },
           {
             "item": "m_app2",
             "type": "block",
             "position": {
-              "x": 542,
-              "y": 700,
-              "w": 250,
-              "h": 70
+              "x": 540,
+              "y": 718,
+              "w": 244,
+              "h": 52
             }
           },
           {
             "item": "m_app2_div",
             "type": "block",
             "position": {
-              "x": 796,
-              "y": 688,
+              "x": 794,
+              "y": 682,
               "w": 1,
-              "h": 66
+              "h": 78
+            }
+          },
+          {
+            "item": "m_app2_sl",
+            "type": "block",
+            "position": {
+              "x": 806,
+              "y": 674,
+              "w": 104,
+              "h": 22
             }
           },
           {
             "item": "m_app2_side",
             "type": "block",
             "position": {
-              "x": 802,
+              "x": 800,
               "y": 700,
-              "w": 106,
+              "w": 108,
               "h": 70
             }
           },
@@ -1564,48 +1694,68 @@
             "type": "block",
             "position": {
               "x": 530,
-              "y": 812,
+              "y": 810,
               "w": 4,
-              "h": 74
+              "h": 78
             }
           },
           {
             "item": "m_app3_k",
             "type": "block",
             "position": {
-              "x": 546,
-              "y": 804,
-              "w": 360,
-              "h": 26
+              "x": 544,
+              "y": 802,
+              "w": 244,
+              "h": 24
+            }
+          },
+          {
+            "item": "m_app3_s",
+            "type": "block",
+            "position": {
+              "x": 544,
+              "y": 824,
+              "w": 244,
+              "h": 22
             }
           },
           {
             "item": "m_app3",
             "type": "block",
             "position": {
-              "x": 542,
-              "y": 828,
-              "w": 250,
-              "h": 70
+              "x": 540,
+              "y": 846,
+              "w": 244,
+              "h": 52
             }
           },
           {
             "item": "m_app3_div",
             "type": "block",
             "position": {
-              "x": 796,
-              "y": 816,
+              "x": 794,
+              "y": 810,
               "w": 1,
-              "h": 66
+              "h": 78
+            }
+          },
+          {
+            "item": "m_app3_sl",
+            "type": "block",
+            "position": {
+              "x": 806,
+              "y": 802,
+              "w": 104,
+              "h": 22
             }
           },
           {
             "item": "m_app3_side",
             "type": "block",
             "position": {
-              "x": 802,
+              "x": 800,
               "y": 828,
-              "w": 106,
+              "w": 108,
               "h": 70
             }
           },
@@ -1634,29 +1784,39 @@
             "type": "block",
             "position": {
               "x": 1040,
-              "y": 578,
+              "y": 576,
               "w": 4,
-              "h": 114
+              "h": 118
             }
           },
           {
             "item": "m_listener_k",
             "type": "block",
             "position": {
-              "x": 1056,
-              "y": 570,
+              "x": 1054,
+              "y": 568,
               "w": 290,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_listener_s",
+            "type": "block",
+            "position": {
+              "x": 1054,
+              "y": 590,
+              "w": 290,
+              "h": 22
             }
           },
           {
             "item": "m_listener",
             "type": "block",
             "position": {
-              "x": 1052,
-              "y": 594,
-              "w": 294,
-              "h": 110
+              "x": 1050,
+              "y": 612,
+              "w": 290,
+              "h": 92
             }
           },
           {
@@ -1684,48 +1844,68 @@
             "type": "block",
             "position": {
               "x": 1470,
-              "y": 438,
+              "y": 436,
               "w": 4,
-              "h": 144
+              "h": 148
             }
           },
           {
             "item": "m_db0_k",
             "type": "block",
             "position": {
-              "x": 1486,
-              "y": 430,
-              "w": 336,
-              "h": 26
+              "x": 1484,
+              "y": 428,
+              "w": 220,
+              "h": 24
+            }
+          },
+          {
+            "item": "m_db0_s",
+            "type": "block",
+            "position": {
+              "x": 1484,
+              "y": 450,
+              "w": 220,
+              "h": 22
             }
           },
           {
             "item": "m_db0",
             "type": "block",
             "position": {
-              "x": 1482,
-              "y": 454,
-              "w": 226,
-              "h": 140
+              "x": 1480,
+              "y": 472,
+              "w": 220,
+              "h": 122
             }
           },
           {
             "item": "m_db0_div",
             "type": "block",
             "position": {
-              "x": 1712,
-              "y": 442,
+              "x": 1710,
+              "y": 436,
               "w": 1,
-              "h": 136
+              "h": 148
+            }
+          },
+          {
+            "item": "m_db0_sl",
+            "type": "block",
+            "position": {
+              "x": 1722,
+              "y": 428,
+              "w": 104,
+              "h": 22
             }
           },
           {
             "item": "m_db0_side",
             "type": "block",
             "position": {
-              "x": 1718,
+              "x": 1716,
               "y": 454,
-              "w": 106,
+              "w": 108,
               "h": 140
             }
           },
@@ -1754,48 +1934,68 @@
             "type": "block",
             "position": {
               "x": 1470,
-              "y": 738,
+              "y": 736,
               "w": 4,
-              "h": 144
+              "h": 148
             }
           },
           {
             "item": "m_db1_k",
             "type": "block",
             "position": {
-              "x": 1486,
-              "y": 730,
-              "w": 336,
-              "h": 26
+              "x": 1484,
+              "y": 728,
+              "w": 220,
+              "h": 24
+            }
+          },
+          {
+            "item": "m_db1_s",
+            "type": "block",
+            "position": {
+              "x": 1484,
+              "y": 750,
+              "w": 220,
+              "h": 22
             }
           },
           {
             "item": "m_db1",
             "type": "block",
             "position": {
-              "x": 1482,
-              "y": 754,
-              "w": 226,
-              "h": 140
+              "x": 1480,
+              "y": 772,
+              "w": 220,
+              "h": 122
             }
           },
           {
             "item": "m_db1_div",
             "type": "block",
             "position": {
-              "x": 1712,
-              "y": 742,
+              "x": 1710,
+              "y": 736,
               "w": 1,
-              "h": 136
+              "h": 148
+            }
+          },
+          {
+            "item": "m_db1_sl",
+            "type": "block",
+            "position": {
+              "x": 1722,
+              "y": 728,
+              "w": 104,
+              "h": 22
             }
           },
           {
             "item": "m_db1_side",
             "type": "block",
             "position": {
-              "x": 1718,
+              "x": 1716,
               "y": 754,
-              "w": 106,
+              "w": 108,
               "h": 140
             }
           },
@@ -1824,29 +2024,39 @@
             "type": "block",
             "position": {
               "x": 74,
-              "y": 980,
+              "y": 978,
               "w": 4,
-              "h": 64
+              "h": 68
             }
           },
           {
             "item": "m_proxmox_k",
             "type": "block",
             "position": {
-              "x": 90,
-              "y": 972,
+              "x": 88,
+              "y": 970,
               "w": 420,
-              "h": 26
+              "h": 24
+            }
+          },
+          {
+            "item": "m_proxmox_s",
+            "type": "block",
+            "position": {
+              "x": 88,
+              "y": 992,
+              "w": 420,
+              "h": 22
             }
           },
           {
             "item": "m_proxmox",
             "type": "block",
             "position": {
-              "x": 86,
-              "y": 996,
-              "w": 424,
-              "h": 60
+              "x": 84,
+              "y": 1014,
+              "w": 420,
+              "h": 42
             }
           },
           {
@@ -1948,7 +2158,7 @@
     "ds_m_lat": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=myabi:probe reachable=1 | stats avg(latency_ms) as raw | eval v=round(coalesce(raw,0)), status=v | table status v",
+        "query": "index=berlin_web sourcetype=myabi:probe reachable=1 | stats count as n avg(latency_ms) as raw | eval v=round(coalesce(raw,0)), status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -1992,7 +2202,7 @@
     "ds_m_lag": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_db sourcetype=postgres:metrics role=primary | stats latest(repl_lag_bytes) as b | eval v=round(coalesce(b,0)/1048576,2), status=v | table status v",
+        "query": "index=berlin_db sourcetype=postgres:metrics role=primary | stats count as n latest(repl_lag_bytes) as b | eval v=round(coalesce(b,0)/1048576,2), status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2102,7 +2312,7 @@
     "ds_m_pool": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=port:probe host IN (kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404) | stats latest(open) as o by host | stats sum(o) as n | fillnull value=0 n | eval v=round(100*n/4), status=n.\"/4 NODES UP\" | table status v",
+        "query": "index=berlin_web sourcetype=port:probe host IN (kpsg-nnv-40401,kpsg-nnv-40402,kpsg-nnv-40403,kpsg-nnv-40404) | stats latest(open) as o by host | stats count as k sum(o) as n | fillnull value=0 n | eval v=round(100*n/4), status=n.\"/4 NODES UP\" | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2124,7 +2334,7 @@
     "ds_m_db0": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40451 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40451 earliest=-90s | stats latest(role) as r ] | eval r=if(c>0 AND o=1, coalesce(r,\"unknown\"), \"down\"), v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"unknown\",50, true(),0), status=upper(replace(r,\"_\",\" \")) | table status v",
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40451 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40451 earliest=-2m | stats latest(role) as r ] | eval r=if(c>0 AND o=1, coalesce(r,\"no_data\"), \"down\"), v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"no_data\",50, true(),0), status=upper(replace(r,\"_\",\" \")) | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2135,7 +2345,7 @@
     "ds_m_db0_conn": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40451 earliest=-3m | stats latest(connections) as v | eval v=coalesce(v,0), status=v | table status v",
+        "query": "index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40451 earliest=-2m | stats count as n latest(connections) as v | eval v=coalesce(v,0), status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2146,7 +2356,7 @@
     "ds_m_db1": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40452 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40452 earliest=-90s | stats latest(role) as r ] | eval r=if(c>0 AND o=1, coalesce(r,\"unknown\"), \"down\"), v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"unknown\",50, true(),0), status=upper(replace(r,\"_\",\" \")) | table status v",
+        "query": "index=berlin_web sourcetype=port:probe host=kpsg-nnv-40452 | stats count as c latest(open) as o | appendcols [ search index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40452 earliest=-2m | stats latest(role) as r ] | eval r=if(c>0 AND o=1, coalesce(r,\"no_data\"), \"down\"), v=case(r=\"primary\",100, r=\"standby\",80, r=\"stale_primary\" OR r=\"no_data\",50, true(),0), status=upper(replace(r,\"_\",\" \")) | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2157,7 +2367,7 @@
     "ds_m_db1_conn": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40452 earliest=-3m | stats latest(connections) as v | eval v=coalesce(v,0), status=v | table status v",
+        "query": "index=berlin_db sourcetype=postgres:metrics host=kpsg-nnv-40452 earliest=-2m | stats count as n latest(connections) as v | eval v=coalesce(v,0), status=v | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2168,7 +2378,7 @@
     "ds_m_cluster": {
       "type": "ds.search",
       "options": {
-        "query": "index=berlin_db sourcetype=postgres:metrics host IN (kpsg-nnv-40451,kpsg-nnv-40452) earliest=-90s | stats latest(role) as r by host | stats count(eval(r=\"primary\")) as p count(eval(r=\"standby\")) as s | fillnull value=0 p s | eval v=case(p=0, 0, s=0, 50, true(), 100), status=case(p=0, \"NO PRIMARY\", s=0, \"PRIMARY \u00b7 no standby\", true(), \"PRIMARY + STANDBY\") | table status v",
+        "query": "index=berlin_db sourcetype=postgres:metrics host IN (kpsg-nnv-40451,kpsg-nnv-40452) earliest=-2m | stats latest(role) as r by host | stats count(eval(r=\"primary\")) as p count(eval(r=\"standby\")) as s | fillnull value=0 p s | eval v=case(p=0, 0, s=0, 50, true(), 100), status=case(p=0, \"NO PRIMARY\", s=0, \"NO STANDBY\", true(), \"PRIMARY + STANDBY\") | table status v",
         "queryParameters": {
           "earliest": "-15m",
           "latest": "now"
@@ -2690,10 +2900,10 @@
     "m_e2e_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -2718,7 +2928,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -2742,8 +2952,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -2766,21 +2976,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "END-TO-END  \u00b7  /healthz via VIP",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_e2e_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "VIP \u2192 app \u2192 listener \u2192 writable primary",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_e2e": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
-        "majorFontSize": 48,
+        "majorFontSize": 44,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "VIP \u2192 app \u2192 listener \u2192 writable primary",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -2797,16 +3014,15 @@
       },
       "dataSources": {
         "primary": "ds_m_e2e"
-      },
-      "title": "VIP \u2192 app \u2192 listener \u2192 writable primary"
+      }
     },
     "m_kpi0_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -2836,7 +3052,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -2865,8 +3081,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -2894,21 +3110,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "LATENCY",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_kpi0_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "avg end-to-end",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_kpi0": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 36,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "avg end-to-end",
-        "underLabelFontSize": 13,
         "unitPosition": "after",
         "unit": "ms"
       },
@@ -2931,16 +3154,15 @@
       },
       "dataSources": {
         "primary": "ds_m_lat"
-      },
-      "title": "avg end-to-end"
+      }
     },
     "m_kpi1_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -2961,7 +3183,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -2981,8 +3203,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -3001,21 +3223,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "REQUESTS",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_kpi1_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "through the VIP",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_kpi1": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 36,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "through the VIP",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -3028,16 +3257,15 @@
       },
       "dataSources": {
         "primary": "ds_m_req"
-      },
-      "title": "through the VIP"
+      }
     },
     "m_kpi2_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -3067,7 +3295,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -3096,8 +3324,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -3125,21 +3353,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "5XX RATE",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_kpi2_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "VIP responses",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_kpi2": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 36,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "VIP responses",
-        "underLabelFontSize": 13,
         "unitPosition": "after",
         "unit": "%"
       },
@@ -3162,16 +3397,15 @@
       },
       "dataSources": {
         "primary": "ds_m_err"
-      },
-      "title": "VIP responses"
+      }
     },
     "m_kpi3_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -3201,7 +3435,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -3230,8 +3464,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -3259,21 +3493,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "FAILED WRITES",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_kpi3_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "case creates",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_kpi3": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 36,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "case creates",
-        "underLabelFontSize": 13,
         "unitPosition": "after",
         "unit": "%"
       },
@@ -3296,16 +3537,15 @@
       },
       "dataSources": {
         "primary": "ds_m_writes"
-      },
-      "title": "case creates"
+      }
     },
     "m_kpi4_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -3335,7 +3575,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -3364,8 +3604,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -3393,21 +3633,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "REPLICATION LAG",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_kpi4_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "primary \u2192 standby",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_kpi4": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 36,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "primary \u2192 standby",
-        "underLabelFontSize": 13,
         "unitPosition": "after",
         "unit": "MB"
       },
@@ -3430,8 +3677,7 @@
       },
       "dataSources": {
         "primary": "ds_m_lag"
-      },
-      "title": "primary \u2192 standby"
+      }
     },
     "zone_pool": {
       "type": "splunk.rectangle",
@@ -3439,7 +3685,7 @@
         "fillOpacity": 0.85,
         "strokeWidth": 1,
         "fillColor": "#0b1220",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 22
       },
       "context": {
@@ -3474,14 +3720,13 @@
     "viz_m_pool": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 20,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -3503,8 +3748,7 @@
       },
       "dataSources": {
         "primary": "ds_m_pool"
-      },
-      "title": ""
+      }
     },
     "zone_cluster": {
       "type": "splunk.rectangle",
@@ -3512,7 +3756,7 @@
         "fillOpacity": 0.85,
         "strokeWidth": 1,
         "fillColor": "#0b1220",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 22
       },
       "context": {
@@ -3547,14 +3791,13 @@
     "viz_m_cluster": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 16,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -3576,8 +3819,7 @@
       },
       "dataSources": {
         "primary": "ds_m_cluster"
-      },
-      "title": ""
+      }
     },
     "c_vip_app0_0": {
       "type": "splunk.rectangle",
@@ -3870,10 +4112,10 @@
     "m_vip_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -3903,7 +4145,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -3932,8 +4174,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -3961,21 +4203,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "NETSCALER VIP  \u00b7  HAProxy",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_vip_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "myABI-VIPGB-40165-PRD \u00b7 198.18.3.60",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_vip": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 28,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "myABI-VIPGB-40165-PRD \u00b7 198.18.3.60",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -3997,16 +4246,15 @@
       },
       "dataSources": {
         "primary": "ds_m_vip"
-      },
-      "title": "myABI-VIPGB-40165-PRD \u00b7 198.18.3.60"
+      }
     },
     "m_app0_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4031,7 +4279,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4055,8 +4303,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -4079,21 +4327,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "APP SERVER 1  \u00b7  198.18.3.61",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_app0_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "myABI-LOAS-40401-PRD",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_app0": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 30,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "myABI-LOAS-40401-PRD",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4110,8 +4365,7 @@
       },
       "dataSources": {
         "primary": "ds_m_app0"
-      },
-      "title": "myABI-LOAS-40401-PRD"
+      }
     },
     "m_app0_div": {
       "type": "splunk.rectangle",
@@ -4122,17 +4376,24 @@
         "strokeWidth": 0
       }
     },
+    "m_app0_sl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "req \u00b7 5m",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
+      }
+    },
     "m_app0_side": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "req \u00b7 5m",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4145,16 +4406,15 @@
       },
       "dataSources": {
         "primary": "ds_m_app0_req"
-      },
-      "title": "req \u00b7 5m"
+      }
     },
     "m_app1_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4179,7 +4439,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4203,8 +4463,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -4227,21 +4487,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "APP SERVER 2  \u00b7  198.18.3.62",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_app1_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "myABI-LOAS-40402-PRD",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_app1": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 30,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "myABI-LOAS-40402-PRD",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4258,8 +4525,7 @@
       },
       "dataSources": {
         "primary": "ds_m_app1"
-      },
-      "title": "myABI-LOAS-40402-PRD"
+      }
     },
     "m_app1_div": {
       "type": "splunk.rectangle",
@@ -4270,17 +4536,24 @@
         "strokeWidth": 0
       }
     },
+    "m_app1_sl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "req \u00b7 5m",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
+      }
+    },
     "m_app1_side": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "req \u00b7 5m",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4293,16 +4566,15 @@
       },
       "dataSources": {
         "primary": "ds_m_app1_req"
-      },
-      "title": "req \u00b7 5m"
+      }
     },
     "m_app2_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4327,7 +4599,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4351,8 +4623,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -4375,21 +4647,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "APP SERVER 3  \u00b7  198.18.3.63",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_app2_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "myABI-LOAS-40403-PRD",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_app2": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 30,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "myABI-LOAS-40403-PRD",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4406,8 +4685,7 @@
       },
       "dataSources": {
         "primary": "ds_m_app2"
-      },
-      "title": "myABI-LOAS-40403-PRD"
+      }
     },
     "m_app2_div": {
       "type": "splunk.rectangle",
@@ -4418,17 +4696,24 @@
         "strokeWidth": 0
       }
     },
+    "m_app2_sl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "req \u00b7 5m",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
+      }
+    },
     "m_app2_side": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "req \u00b7 5m",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4441,16 +4726,15 @@
       },
       "dataSources": {
         "primary": "ds_m_app2_req"
-      },
-      "title": "req \u00b7 5m"
+      }
     },
     "m_app3_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4475,7 +4759,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4499,8 +4783,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -4523,21 +4807,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "APP SERVER 4  \u00b7  198.18.3.64",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_app3_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "myABI-LOAS-40404-PRD",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_app3": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 30,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "myABI-LOAS-40404-PRD",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4554,8 +4845,7 @@
       },
       "dataSources": {
         "primary": "ds_m_app3"
-      },
-      "title": "myABI-LOAS-40404-PRD"
+      }
     },
     "m_app3_div": {
       "type": "splunk.rectangle",
@@ -4566,17 +4856,24 @@
         "strokeWidth": 0
       }
     },
+    "m_app3_sl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "req \u00b7 5m",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
+      }
+    },
     "m_app3_side": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "req \u00b7 5m",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4589,16 +4886,15 @@
       },
       "dataSources": {
         "primary": "ds_m_app3_req"
-      },
-      "title": "req \u00b7 5m"
+      }
     },
     "m_listener_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4628,7 +4924,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4657,8 +4953,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -4686,21 +4982,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "POSTGRESQL LISTENER  \u00b7  HAProxy",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_listener_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_listener": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4722,16 +5025,15 @@
       },
       "dataSources": {
         "primary": "ds_m_listener"
-      },
-      "title": "Postgre-CLGRP-40453-PRD \u00b7 198.18.3.65"
+      }
     },
     "m_db0_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4766,7 +5068,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4800,8 +5102,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -4834,21 +5136,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "DB NODE 1  \u00b7  198.18.3.66",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_db0_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Postgre-PGSSQL-40451-PRD",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_db0": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 34,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "Postgre-PGSSQL-40451-PRD",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4875,8 +5184,7 @@
       },
       "dataSources": {
         "primary": "ds_m_db0"
-      },
-      "title": "Postgre-PGSSQL-40451-PRD"
+      }
     },
     "m_db0_div": {
       "type": "splunk.rectangle",
@@ -4887,17 +5195,24 @@
         "strokeWidth": 0
       }
     },
+    "m_db0_sl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "connections",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
+      }
+    },
     "m_db0_side": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "connections",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -4910,16 +5225,15 @@
       },
       "dataSources": {
         "primary": "ds_m_db0_conn"
-      },
-      "title": "connections"
+      }
     },
     "m_db1_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -4954,7 +5268,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -4988,8 +5302,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -5022,21 +5336,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "DB NODE 2  \u00b7  198.18.3.67",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_db1_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Postgre-PGSSQL-40452-PRD",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_db1": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 34,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "Postgre-PGSSQL-40452-PRD",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -5063,8 +5384,7 @@
       },
       "dataSources": {
         "primary": "ds_m_db1"
-      },
-      "title": "Postgre-PGSSQL-40452-PRD"
+      }
     },
     "m_db1_div": {
       "type": "splunk.rectangle",
@@ -5075,17 +5395,24 @@
         "strokeWidth": 0
       }
     },
+    "m_db1_sl": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "connections",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
+      }
+    },
     "m_db1_side": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 26,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "connections",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -5098,16 +5425,15 @@
       },
       "dataSources": {
         "primary": "ds_m_db1_conn"
-      },
-      "title": "connections"
+      }
     },
     "m_proxmox_glow": {
       "type": "splunk.rectangle",
       "options": {
-        "fillOpacity": 0.1,
+        "fillOpacity": 0.12,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 24
       },
       "context": {
@@ -5132,7 +5458,7 @@
         "fillOpacity": 1.0,
         "strokeWidth": 2,
         "fillColor": "#0e1626",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 16
       },
       "context": {
@@ -5156,8 +5482,8 @@
       "options": {
         "fillOpacity": 1.0,
         "strokeWidth": 0,
-        "fillColor": "> primary | seriesByName('v') | rangeValue(c)",
-        "strokeColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "fillColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
+        "strokeColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "rounding": 2
       },
       "context": {
@@ -5180,21 +5506,28 @@
       "type": "splunk.markdown",
       "options": {
         "markdown": "HYPERVISOR  \u00b7  ALL 8 LXCs",
-        "fontColor": "#9fb0c6",
+        "fontColor": "#e8edf5",
         "fontSize": "small"
+      }
+    },
+    "m_proxmox_s": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "proxmox-berlin \u00b7 198.18.3.11",
+        "fontColor": "#7f93b2",
+        "fontSize": "extraSmall"
       }
     },
     "m_proxmox": {
       "type": "splunk.singlevalue",
       "options": {
-        "majorValue": "> primary | seriesByName('status')",
-        "majorColor": "> primary | seriesByName('v') | rangeValue(c)",
+        "majorValue": "> primary | seriesByName('status') | lastPoint()",
+        "majorColor": "> primary | seriesByName('v') | lastPoint() | rangeValue(c)",
         "backgroundColor": "transparent",
         "majorFontSize": 22,
         "sparklineDisplay": "off",
+        "trendDisplay": "off",
         "numberPrecision": 0,
-        "underLabel": "proxmox-berlin \u00b7 198.18.3.11",
-        "underLabelFontSize": 13,
         "unitPosition": "after"
       },
       "context": {
@@ -5211,8 +5544,7 @@
       },
       "dataSources": {
         "primary": "ds_m_proxmox"
-      },
-      "title": "proxmox-berlin \u00b7 198.18.3.11"
+      }
     },
     "lg_dot0": {
       "type": "splunk.rectangle",
