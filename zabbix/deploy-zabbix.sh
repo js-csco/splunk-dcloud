@@ -41,8 +41,11 @@ if ! dpkg -s zabbix-release >/dev/null 2>&1; then
   dpkg -i "/tmp/${deb}"; rm -f "/tmp/${deb}"
 fi
 apt-get update -y -q
-apt-get install -y -q postgresql zabbix-server-pgsql zabbix-frontend-php php8.1-pgsql zabbix-nginx-conf \
+# php-pgsql / php-fpm resolve to the distro's PHP (8.1 on 22.04, 8.3 on 24.04).
+apt-get install -y -q postgresql zabbix-server-pgsql zabbix-frontend-php php-pgsql php-fpm zabbix-nginx-conf \
   zabbix-sql-scripts zabbix-agent2 fping python3
+PHP_FPM="$(systemctl list-unit-files 'php*-fpm.service' --no-legend 2>/dev/null | awk '{print $1; exit}')"
+PHP_FPM="${PHP_FPM%.service}"; PHP_FPM="${PHP_FPM:-php-fpm}"
 
 # --- database ---------------------------------------------------------------
 systemctl enable --now postgresql >/dev/null 2>&1 || true
@@ -111,8 +114,8 @@ set_conf /etc/zabbix/zabbix_agent2.conf Server "127.0.0.1"
 set_conf /etc/zabbix/zabbix_agent2.conf ServerActive "127.0.0.1"
 set_conf /etc/zabbix/zabbix_agent2.conf Hostname "Zabbix server"
 
-systemctl enable zabbix-server zabbix-agent2 nginx php8.1-fpm >/dev/null 2>&1
-systemctl restart zabbix-server zabbix-agent2 php8.1-fpm nginx
+systemctl enable zabbix-server zabbix-agent2 nginx "${PHP_FPM}" >/dev/null 2>&1
+systemctl restart zabbix-server zabbix-agent2 "${PHP_FPM}" nginx
 
 # --- keepalive: keep this container's MAC learned upstream (see deploy-webapp.sh)
 GW="$(ip route 2>/dev/null | awk '/^default/{print $3; exit}')"
@@ -133,6 +136,7 @@ systemctl enable --now dcloud-keepalive.service >/dev/null 2>&1 || true
 
 # --- API configuration --------------------------------------------------------
 curl -fsSL "${RAW}/zabbix/configure_zabbix.py" -o /usr/local/sbin/configure_zabbix.py
+curl -fsSL "${RAW}/zabbix/dashboard.py" -o /usr/local/sbin/dashboard.py
 python3 /usr/local/sbin/configure_zabbix.py
 
 echo "Done. Zabbix UI: ${ZBX_URL}/  (Admin / ${LAB_PW})"
