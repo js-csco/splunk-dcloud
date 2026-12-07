@@ -636,6 +636,56 @@ Splunk probe marks the node DOWN within a minute; Zabbix raises *Unavailable by 
 and the failing web check. The **Two lenses** tab shows *Both see a problem* and which tool
 was first. A threshold problem, such as high CPU on a DB node, shows as *Only Zabbix*.
 
+### Zabbix Bridge: Splunk ITSI ⇄ Zabbix (augmented problems)
+
+The `zabbix_bridge` app writes Splunk's context back into Zabbix, so a Zabbix operator sees
+what only Splunk knows without leaving Zabbix. Everything runs as one custom alert action,
+`bin/zabbix_bridge.py`.
+
+| Direction | Search (every minute) | What happens in Zabbix |
+|---|---|---|
+| **Augment problems** | `dcloud - Zabbix problem augmentation` | Every open problem gets a `[Splunk]` comment (`event.acknowledge`, add message), as shown below. If a **Tier 1 business service is down for users**, the problem is raised to **Disaster** (Tier 2: High). |
+| **ITSI health → Zabbix** | `dcloud - ITSI health to Zabbix` | The host *ITSI Business Services* (group `dCloud/Business Services`) receives `itsi.health["<service>"]` and `itsi.status["<service>"]` for all 8 business services (`history.push`). Triggers raise *ITSI: Directory App - major outage* (Disaster for Tier 1), *partial outage* and *degraded*. A further trigger fires if Splunk stops pushing for 10 min. |
+| **Episode → Zabbix** | ITSI Episode Review → Actions → *Zabbix bridge* (mode `ack`) | Every Zabbix problem in the episode is acknowledged with the owner and message. With *Close* set, they are also closed if the trigger allows manual closing. |
+
+A comment as it appears in Zabbix (*Problems → event → Actions*):
+
+```text
+[Splunk] Business service: Directory App (Tier 1, HR)
+User impact: YES - end-to-end check failing (HTTP 502)
+Likely cause: host is up, application errors in its logs - service-level failure
+Logs (15 min): 49 error line(s) on webapp-berlin
+ITSI: health 12 - episode ep-DirectoryApp-6b8560 (5 events)
+Routing (Pikett / on-call): Immediate - Pikett paged (call-out)
+Severity raised by Splunk: High -> Disaster (Tier 1 service down for users)
+```
+
+The likely cause comes from data Zabbix does not have:
+- the Proxmox container state (*container stopped in Proxmox (CT 212)*);
+- the Splunk port probe and host metrics (*host down*, or *Splunk sees the host up - service-level issue or a Zabbix-side check problem*);
+- error lines in the host's logs;
+- VIP redundancy (*3/4 app servers UP behind the VIP*);
+- how much earlier the Splunk probe saw the outage.
+
+A problem is commented once, and again only when its impact, cause or episode changes (at most every 10 min; a severity raise is written at once). The state is kept in the KV store `dcloud_zabbix_augment`.
+
+Splunk → *Zabbix Bridge* app shows:
+- every comment written;
+- the round trip (Zabbix forwards each comment back as an UPDATE event);
+- the health pushed;
+- the ITSI-raised Zabbix problems;
+- a live preview of the comment for each open problem.
+
+The Zabbix dashboard *Berlin Datacenter - Zabbix lens* has a fifth page, **Business Services (ITSI)**, with health and status honeycombs, health over time, the ITSI problems, and all open problems with Splunk's comments in the *Actions* column.
+
+No loop: the *ITSI Business Services* host is tagged `source=itsi`. The augmentation search and
+the `dcloud - Zabbix problem (ITSI notable)` correlation search both skip these problems. The correlation search now also carries
+`zabbix_event_id`, which is how an episode finds its Zabbix problems.
+
+**Credentials.** The Zabbix API is read from `$SPLUNK_HOME/var/lib/dcloud/zabbix.env`. Use either `ZABBIX_TOKEN` or `ZABBIX_USER` and `ZABBIX_PASSWORD`, plus `ZABBIX_API`. `apply.sh` writes the file when those variables are set; without them it uses the lab defaults `http://198.18.3.70/api_jsonrpc.php` and Admin. Re-run `configure_zabbix.py` (or `deploy-zabbix.sh`) once to create the *ITSI Business Services* host and the dashboard page.
+
+**Demo.** Run `demo-chaos.sh casemgmt-break-app 2`. In Zabbix, the problems on that app server get a Splunk comment within two minutes: *no user impact, 3/4 app servers UP, container stopped in Proxmox, Splunk saw it N s earlier*. Run `break-web` and the Directory App problems are commented *User impact: YES* and raised to Disaster. Once ITSI's health drops, *ITSI: Directory App - major outage* appears in Zabbix.
+
 ## Service Operations (correlation, routing, maintenance, status page)
 
 The answer to "alarms are shown but nobody gets alerted": the **Service Operations** app
