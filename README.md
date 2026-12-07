@@ -402,6 +402,22 @@ sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi/seed_g
 (Or seed via the API — `seed_glass_table.py --seed --verbose` — best-effort and
 reset-proof, but the GTv2 API schema shifts between versions, so import-by-hand always works.)
 
+### myABI Deep Dive
+
+`itsi/seed_deep_dive.py` creates **myABI - Deep Dive** (ITSI → *Deep Dives*): 22 lanes,
+user impact first, then front to back. The first lanes cover the myABI health score,
+end-to-end `/healthz`, latency, 5xx rate and failing case writes. Next come the VIP
+(backends up %, response time, requests), the app pool (nodes up %, error rate,
+slowest node, requests/min) and the database (listener sessions, primary available,
+replicas streaming, replication lag and connections per node, DB log errors). The last
+lanes show Zabbix problems and Proxmox. It copies the time range, lane style and lane
+format of your existing *Directory App* deep dive, so both look the same; use
+`--template "<title>"` to pick another one. Re-run after every `seed_itsi_demo.py`:
+
+```bash
+sudo -u splunk /opt/splunk/bin/splunk cmd python3 /opt/dcloud-splunk/itsi/seed_deep_dive.py --verbose
+```
+
 ## Asset Configuration (inventory + enrichment)
 
 The **Infrastructure Monitoring** app has an **Asset Configuration** view — describe a
